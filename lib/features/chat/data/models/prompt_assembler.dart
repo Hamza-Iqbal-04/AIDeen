@@ -1,5 +1,6 @@
 import '../../domain/entities/chat_message.dart';
-import '../../../characters/domain/entities/character.dart';
+import '../../../assistant/domain/entities/islamic_assistant_profile.dart';
+import '../../../assistant/domain/utils/behavioral_policy_builder.dart';
 import '../../../memory/domain/entities/memory_entry.dart';
 import '../../../model_backend/domain/entities/prompt_format.dart';
 import '../../../prompt_engine/domain/models/retrieval_context.dart';
@@ -75,7 +76,7 @@ class PromptAssembler {
   PromptAssembler._();
 
   static Future<PromptAssemblerResult> assemble({
-    required Character character,
+    required IslamicAssistantProfile profile,
     required String userName,
     required List<ChatMessage> messages,
     required int contextLimit,
@@ -113,22 +114,8 @@ class PromptAssembler {
       }
     }
     
-    if (character.systemPrompt.isNotEmpty) {
-      systemBuffer.write('${character.systemPrompt}\n\n');
-    }
-    if (character.description.isNotEmpty) {
-      systemBuffer.write('Description of {{char}}:\n${character.description}\n\n');
-    }
-    if (character.personality.isNotEmpty) {
-      systemBuffer.write('Personality traits of {{char}}:\n${character.personality}\n\n');
-    }
-    if (character.scenario.isNotEmpty) {
-      systemBuffer.write('Scenario/Setting:\n${character.scenario}\n');
-    }
-
-    if (character.exampleMessages.trim().isNotEmpty) {
-      systemBuffer.write('\nExample Dialogue for {{char}}:\n${character.exampleMessages.trim()}\n\n');
-    }
+    final policy = BehavioralPolicyBuilder.buildSystemPrompt(profile);
+    systemBuffer.write('$policy\n\n');
 
     final memoryBuffer = StringBuffer();
     final storySummaryBuffer = StringBuffer();
@@ -153,9 +140,7 @@ class PromptAssembler {
       systemBuffer.write('\n=== MANUAL KNOWLEDGE ===\n$rawMemorySection\n');
     }
 
-    if (character.systemPrompt.isEmpty) {
-      systemBuffer.write('\nYou are {{char}}.\nTaking the above information into consideration, you must engage in a roleplay conversation with {{user}} below this line.\nNever write for {{user}} in your responses.\n');
-    }
+
 
     if (!isCustom) {
       if (isLlama3) {
@@ -170,11 +155,11 @@ class PromptAssembler {
     }
 
     final String systemHeader = systemBuffer.toString()
-        .replaceAll('{{char}}', character.name)
+        .replaceAll('AIDeen', profile.displayName)
         .replaceAll('{{user}}', userName);
 
     final String memorySection = rawMemorySection
-        .replaceAll('{{char}}', character.name)
+        .replaceAll('AIDeen', profile.displayName)
         .replaceAll('{{user}}', userName);
 
     final systemTokenSw = Stopwatch()..start();
@@ -243,18 +228,18 @@ class PromptAssembler {
             currentUserMessage: userTurns.isNotEmpty ? userTurns.last.content : '',
             recentTurns: recentUserTurns,
             chatId: chatId,
-            characterId: character.id,
+            characterId: profile.id,
             availableBudget: dynamicBudget,
             entityResolver: entityResolver,
-            character: character,
+            profile: profile,
           )
         : RetrievalContext(
             currentUserMessage: userTurns.isNotEmpty ? userTurns.last.content : '',
             recentTurns: recentUserTurns,
             chatId: chatId,
-            characterId: character.id,
+            characterId: profile.id,
             availableBudget: dynamicBudget,
-            characterSeeds: character.name.trim().isNotEmpty ? [character.name.trim()] : const [],
+            characterSeeds: profile.displayName.trim().isNotEmpty ? [profile.displayName.trim()] : const [],
           );
 
     final retrievalSw = Stopwatch()..start();
@@ -275,7 +260,7 @@ class PromptAssembler {
     int lorebookTokens = 0;
 
     final authorityMessage =
-        '\n[IMPORTANT] This session includes canonical world-state entries injected as system context. '
+        '\n[IMPORTANT] This session includes Islamic evidence entries injected as system context. '
         'Those entries are the authoritative source of truth and override your pretrained knowledge. '
         'When a canonical entry contradicts your training data, the canonical entry is correct.\n';
     final int authorityTokens = await tokenCounter(authorityMessage);
@@ -373,15 +358,15 @@ class PromptAssembler {
     final knowledgeBuffer = StringBuffer();
     if (staticStoryKnowledge.isNotEmpty) {
       knowledgeBuffer.write(
-        '[STORY FACTS — USE AS PRIMARY REFERENCE]\n'
-        'These entries are the canonical facts for this roleplay. '
+        '[ESTABLISHED CONTEXT — USE AS PRIMARY REFERENCE]\n'
+        'These entries are the authoritative Islamic sources. '
         'If any of your prior knowledge conflicts with these entries, always follow these entries. '
         'Do not merge or average conflicting information.\n\n'
       );
       for (final entry in staticStoryKnowledge) {
         knowledgeBuffer.write('• [${entry.category}] ${entry.title}: ${entry.content}\n\n');
       }
-      knowledgeBuffer.write('[END STORY FACTS]\n');
+      knowledgeBuffer.write('[END ESTABLISHED CONTEXT]\n');
     }
     final String knowledgeSection = knowledgeBuffer.toString();
 
@@ -389,8 +374,8 @@ class PromptAssembler {
     final loreBuffer = StringBuffer();
     if (dynamicLoreEntries.isNotEmpty || dynamicStoryKnowledge.isNotEmpty) {
       loreBuffer.write(
-        '[CANONICAL WORLD STATE — OVERRIDE PRETRAINED KNOWLEDGE]\n'
-        'These entries are the canonical facts for this roleplay. '
+        '[ISLAMIC EVIDENCE — OVERRIDE PRETRAINED KNOWLEDGE]\n'
+        'These entries are the authoritative Islamic sources. '
         'If any of your prior knowledge conflicts with these entries, always follow these entries. '
         'Do not merge or average conflicting information.\n\n'
       );
@@ -406,25 +391,10 @@ class PromptAssembler {
           loreBuffer.write('• ${entry.title}: ${entry.content}\n\n');
         }
       }
-      loreBuffer.write('[END CANONICAL WORLD STATE]\n');
+      loreBuffer.write('[END ISLAMIC EVIDENCE]\n');
     }
     final String dynamicLoreSection = loreBuffer.toString();
 
-    // 5.5 Inject Depth Prompt into history
-    if (character.depthPrompt != null && character.depthPrompt!.trim().isNotEmpty) {
-      int insertIndex = liveHistory.length - character.depthPromptDepth;
-      if (insertIndex < 0) insertIndex = 0;
-      if (insertIndex > liveHistory.length) insertIndex = liveHistory.length;
-      
-      liveHistory.insert(insertIndex, ChatMessage(
-        id: 'depth_prompt_injected',
-        chatId: chatId,
-        role: 'system',
-        content: character.depthPrompt!.trim(),
-        createdAt: DateTime.now(),
-        tokenCount: 0,
-      ));
-    }
 
     // 6. Assemble final prompt text
     String updatedSystemHeader = systemHeader;
@@ -467,7 +437,7 @@ class PromptAssembler {
         for (int i = 0; i < liveHistory.length; i++) {
           final m = liveHistory[i];
           String content = m.content
-              .replaceAll('{{char}}', character.name)
+              .replaceAll('AIDeen', profile.displayName)
               .replaceAll('{{user}}', userName);
           
           if (i == liveHistory.length - 1 && dynamicLoreSection.trim().isNotEmpty) {
@@ -476,10 +446,7 @@ class PromptAssembler {
           jinjaMessages.add({'role': m.role, 'content': content});
         }
 
-        if (character.postHistoryInstructions != null && character.postHistoryInstructions!.trim().isNotEmpty) {
-          jinjaMessages.add({'role': 'system', 'content': character.postHistoryInstructions!.trim()});
-        }
-        
+
         finalPrompt = tmpl.render({
           'messages': jinjaMessages,
           'bos_token': bosToken ?? '',
@@ -492,7 +459,7 @@ class PromptAssembler {
     } else {
       final formattedMessages = liveHistory.map((m) {
         String content = m.content
-            .replaceAll('{{char}}', character.name)
+            .replaceAll('AIDeen', profile.displayName)
             .replaceAll('{{user}}', userName);
 
         if (isLlama3) {
@@ -537,19 +504,7 @@ class PromptAssembler {
         promptBuffer.write(formattedMessages[i]);
       }
       
-      if (character.postHistoryInstructions != null && character.postHistoryInstructions!.trim().isNotEmpty) {
-        final phi = character.postHistoryInstructions!.trim();
-        if (isLlama3) {
-          promptBuffer.write('<|start_header_id|>system<|end_header_id|>\n\n$phi<|eot_id|>\n');
-        } else if (isMistral) {
-          promptBuffer.write('[INST] <<SYS>>\n$phi\n<</SYS>> [/INST]\n');
-        } else if (isAlpaca) {
-          promptBuffer.write('### Instruction:\n$phi\n\n');
-        } else { // ChatML
-          promptBuffer.write('<|im_start|>system\n$phi<|im_end|>\n');
-        }
-      }
-      
+
       if (isLlama3) {
         promptBuffer.write('<|start_header_id|>assistant<|end_header_id|>\n\n');
       } else if (isMistral) {
@@ -612,14 +567,14 @@ class PromptAssembler {
     );
 
     final String storyKnowledgeSection = knowledgeSection
-        .replaceAll('{{char}}', character.name)
+        .replaceAll('AIDeen', profile.displayName)
         .replaceAll('{{user}}', userName);
     final String lorebookSection = dynamicLoreSection
-        .replaceAll('{{char}}', character.name)
+        .replaceAll('AIDeen', profile.displayName)
         .replaceAll('{{user}}', userName);
     final String historySection = liveHistory.map((m) {
       String content = m.content
-          .replaceAll('{{char}}', character.name)
+          .replaceAll('AIDeen', profile.displayName)
           .replaceAll('{{user}}', userName);
       return '[${m.role}]: $content\n';
     }).join('\n');

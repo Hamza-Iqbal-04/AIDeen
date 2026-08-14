@@ -2,7 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../presentation/providers/voice_providers.dart';
 import 'speech_synthesis_service.dart';
 import '../../../../features/settings/presentation/providers/chat_defaults_provider.dart';
-import '../../../../features/characters/presentation/providers/character_providers.dart';
+import '../../../../features/assistant/data/repositories/assistant_profile_repository.dart';
+import '../../../../features/assistant/domain/entities/islamic_assistant_profile.dart';
 
 final chatVoiceServiceProvider = Provider<ChatVoiceService>((ref) {
   return ChatVoiceService(
@@ -24,21 +25,21 @@ class ChatVoiceService {
     String? characterId,
     double speedFactor = 1.0,
   }) async {
-    bool skipRoleplayNarration = _ref.read(chatDefaultsProvider).skipRoleplayNarration;
+    bool skipAnnotationText = _ref.read(chatDefaultsProvider).skipAnnotationText;
     
     if (characterId != null) {
       try {
-        final repo = _ref.read(characterRepositoryProvider);
-        final character = await repo.getCharacterById(characterId);
-        if (character != null && character.voicePlaybackSettings?.skipRoleplayNarration != null) {
-          skipRoleplayNarration = character.voicePlaybackSettings!.skipRoleplayNarration!;
+        final repo = _ref.read(assistantProfileRepositoryProvider);
+        final profile = await repo.getProfile();
+        if (profile != null && profile.voiceSettings?.skipAnnotationText != null) {
+          skipAnnotationText = profile.voiceSettings!.skipAnnotationText!;
         }
       } catch (_) {
         // Fallback to global default
       }
     }
     
-    if (skipRoleplayNarration) {
+    if (skipAnnotationText) {
       text = text.replaceAll(RegExp(r'\*[^*]*\*'), ' ');
       text = text.replaceAll(RegExp(r'\s+'), ' ').trim();
     }

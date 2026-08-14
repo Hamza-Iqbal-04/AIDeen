@@ -12,7 +12,7 @@ class SpeechChunkAccumulator {
   final int commaSplitThreshold;
   final Duration flushTimeout;
   final Duration graceWindow;
-  final bool skipRoleplayNarration;
+  final bool skipAnnotationText;
 
   String _buffer = '';
   Timer? _flushTimer;
@@ -35,7 +35,7 @@ class SpeechChunkAccumulator {
     this.commaSplitThreshold = 100,
     this.flushTimeout = const Duration(milliseconds: 1500),
     this.graceWindow = const Duration(milliseconds: 300),
-    this.skipRoleplayNarration = false,
+    this.skipAnnotationText = false,
   });
 
   void addText(String text) {
@@ -43,7 +43,7 @@ class SpeechChunkAccumulator {
 
     // Filter roleplay narration if enabled
     String processedText;
-    if (skipRoleplayNarration) {
+    if (skipAnnotationText) {
       final buffer = StringBuffer();
       for (int i = 0; i < text.length; i++) {
         if (text[i] == '*') {

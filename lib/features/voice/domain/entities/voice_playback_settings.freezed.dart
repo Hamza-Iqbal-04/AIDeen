@@ -29,7 +29,7 @@ mixin _$VoicePlaybackSettings {
       throw _privateConstructorUsedError; // null = use global default (range 0.5-2.0)
   double? get volume =>
       throw _privateConstructorUsedError; // null = use global default (range 0.0-1.0)
-  bool? get skipRoleplayNarration => throw _privateConstructorUsedError;
+  bool? get skipAnnotationText => throw _privateConstructorUsedError;
 
   /// Serializes this VoicePlaybackSettings to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -52,7 +52,7 @@ abstract class $VoicePlaybackSettingsCopyWith<$Res> {
     bool? autoPlay,
     double? speed,
     double? volume,
-    bool? skipRoleplayNarration,
+    bool? skipAnnotationText,
   });
 }
 
@@ -77,7 +77,7 @@ class _$VoicePlaybackSettingsCopyWithImpl<
     Object? autoPlay = freezed,
     Object? speed = freezed,
     Object? volume = freezed,
-    Object? skipRoleplayNarration = freezed,
+    Object? skipAnnotationText = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -93,9 +93,9 @@ class _$VoicePlaybackSettingsCopyWithImpl<
                 ? _value.volume
                 : volume // ignore: cast_nullable_to_non_nullable
                       as double?,
-            skipRoleplayNarration: freezed == skipRoleplayNarration
-                ? _value.skipRoleplayNarration
-                : skipRoleplayNarration // ignore: cast_nullable_to_non_nullable
+            skipAnnotationText: freezed == skipAnnotationText
+                ? _value.skipAnnotationText
+                : skipAnnotationText // ignore: cast_nullable_to_non_nullable
                       as bool?,
           )
           as $Val,
@@ -116,7 +116,7 @@ abstract class _$$VoicePlaybackSettingsImplCopyWith<$Res>
     bool? autoPlay,
     double? speed,
     double? volume,
-    bool? skipRoleplayNarration,
+    bool? skipAnnotationText,
   });
 }
 
@@ -138,7 +138,7 @@ class __$$VoicePlaybackSettingsImplCopyWithImpl<$Res>
     Object? autoPlay = freezed,
     Object? speed = freezed,
     Object? volume = freezed,
-    Object? skipRoleplayNarration = freezed,
+    Object? skipAnnotationText = freezed,
   }) {
     return _then(
       _$VoicePlaybackSettingsImpl(
@@ -154,9 +154,9 @@ class __$$VoicePlaybackSettingsImplCopyWithImpl<$Res>
             ? _value.volume
             : volume // ignore: cast_nullable_to_non_nullable
                   as double?,
-        skipRoleplayNarration: freezed == skipRoleplayNarration
-            ? _value.skipRoleplayNarration
-            : skipRoleplayNarration // ignore: cast_nullable_to_non_nullable
+        skipAnnotationText: freezed == skipAnnotationText
+            ? _value.skipAnnotationText
+            : skipAnnotationText // ignore: cast_nullable_to_non_nullable
                   as bool?,
       ),
     );
@@ -170,7 +170,7 @@ class _$VoicePlaybackSettingsImpl implements _VoicePlaybackSettings {
     this.autoPlay,
     this.speed,
     this.volume,
-    this.skipRoleplayNarration,
+    this.skipAnnotationText,
   });
 
   factory _$VoicePlaybackSettingsImpl.fromJson(Map<String, dynamic> json) =>
@@ -186,11 +186,11 @@ class _$VoicePlaybackSettingsImpl implements _VoicePlaybackSettings {
   final double? volume;
   // null = use global default (range 0.0-1.0)
   @override
-  final bool? skipRoleplayNarration;
+  final bool? skipAnnotationText;
 
   @override
   String toString() {
-    return 'VoicePlaybackSettings(autoPlay: $autoPlay, speed: $speed, volume: $volume, skipRoleplayNarration: $skipRoleplayNarration)';
+    return 'VoicePlaybackSettings(autoPlay: $autoPlay, speed: $speed, volume: $volume, skipAnnotationText: $skipAnnotationText)';
   }
 
   @override
@@ -202,14 +202,14 @@ class _$VoicePlaybackSettingsImpl implements _VoicePlaybackSettings {
                 other.autoPlay == autoPlay) &&
             (identical(other.speed, speed) || other.speed == speed) &&
             (identical(other.volume, volume) || other.volume == volume) &&
-            (identical(other.skipRoleplayNarration, skipRoleplayNarration) ||
-                other.skipRoleplayNarration == skipRoleplayNarration));
+            (identical(other.skipAnnotationText, skipAnnotationText) ||
+                other.skipAnnotationText == skipAnnotationText));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode =>
-      Object.hash(runtimeType, autoPlay, speed, volume, skipRoleplayNarration);
+      Object.hash(runtimeType, autoPlay, speed, volume, skipAnnotationText);
 
   /// Create a copy of VoicePlaybackSettings
   /// with the given fields replaced by the non-null parameter values.
@@ -234,7 +234,7 @@ abstract class _VoicePlaybackSettings implements VoicePlaybackSettings {
     final bool? autoPlay,
     final double? speed,
     final double? volume,
-    final bool? skipRoleplayNarration,
+    final bool? skipAnnotationText,
   }) = _$VoicePlaybackSettingsImpl;
 
   factory _VoicePlaybackSettings.fromJson(Map<String, dynamic> json) =
@@ -247,7 +247,7 @@ abstract class _VoicePlaybackSettings implements VoicePlaybackSettings {
   @override
   double? get volume; // null = use global default (range 0.0-1.0)
   @override
-  bool? get skipRoleplayNarration;
+  bool? get skipAnnotationText;
 
   /// Create a copy of VoicePlaybackSettings
   /// with the given fields replaced by the non-null parameter values.

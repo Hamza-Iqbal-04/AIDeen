@@ -18,6 +18,8 @@ import 'tables/story_knowledge_table.dart';
 import 'tables/chat_detected_entities_table.dart';
 import 'tables/voice_library_table.dart';
 import 'tables/tts_audio_cache_table.dart';
+import 'tables/assistant_profile_table.dart';
+import 'tables/privacy_settings_table.dart';
 
 part 'app_database.g.dart';
 
@@ -41,13 +43,15 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   ChatDetectedEntitiesTable,
   VoiceLibraryTable,
   TtsAudioCacheTable,
+  AssistantProfileTable,
+  PrivacySettingsTable,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
   AppDatabase.forTesting(QueryExecutor executor) : super(executor);
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -172,6 +176,10 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(charactersTable, charactersTable.postHistoryInstructions);
             await m.addColumn(charactersTable, charactersTable.depthPrompt);
             await m.addColumn(charactersTable, charactersTable.depthPromptDepth);
+          }
+          if (from < 17) {
+            await m.createTable(assistantProfileTable);
+            await m.createTable(privacySettingsTable);
           }
         },
         beforeOpen: (details) async {

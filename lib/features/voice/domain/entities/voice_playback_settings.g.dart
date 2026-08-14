@@ -12,7 +12,7 @@ _$VoicePlaybackSettingsImpl _$$VoicePlaybackSettingsImplFromJson(
   autoPlay: json['autoPlay'] as bool?,
   speed: (json['speed'] as num?)?.toDouble(),
   volume: (json['volume'] as num?)?.toDouble(),
-  skipRoleplayNarration: json['skipRoleplayNarration'] as bool?,
+  skipAnnotationText: json['skipAnnotationText'] as bool?,
 );
 
 Map<String, dynamic> _$$VoicePlaybackSettingsImplToJson(
@@ -21,5 +21,5 @@ Map<String, dynamic> _$$VoicePlaybackSettingsImplToJson(
   'autoPlay': instance.autoPlay,
   'speed': instance.speed,
   'volume': instance.volume,
-  'skipRoleplayNarration': instance.skipRoleplayNarration,
+  'skipAnnotationText': instance.skipAnnotationText,
 };

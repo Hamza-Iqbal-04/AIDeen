@@ -1,5 +1,5 @@
 import 'package:uuid/uuid.dart';
-import '../../../characters/data/datasources/character_local_datasource.dart';
+
 import '../../domain/entities/chat_session.dart';
 import '../../domain/entities/chat_message.dart';
 import '../../domain/entities/history_summary.dart';
@@ -8,13 +8,11 @@ import '../datasources/chat_local_datasource.dart';
 
 class ChatRepositoryImpl implements ChatRepository {
   final ChatLocalDatasource _chatLocalDatasource;
-  final CharacterLocalDatasource _characterLocalDatasource;
+  
 
   ChatRepositoryImpl({
     required ChatLocalDatasource chatLocalDatasource,
-    required CharacterLocalDatasource characterLocalDatasource,
-  })  : _chatLocalDatasource = chatLocalDatasource,
-        _characterLocalDatasource = characterLocalDatasource;
+  }) : _chatLocalDatasource = chatLocalDatasource;
 
   @override
   Future<List<ChatSession>> getChats({String? characterId}) async {
@@ -41,37 +39,17 @@ class ChatRepositoryImpl implements ChatRepository {
     // 1. Save chat session
     await _chatLocalDatasource.saveChat(chatSession);
 
-    // 2. Fetch character details to insert default greeting
-    final character = await _characterLocalDatasource.getCharacterById(characterId);
-    if (character != null) {
-      // System message pre-load
-      if (character.systemPrompt.isNotEmpty) {
-        final systemMsg = ChatMessage(
-          id: const Uuid().v4(),
-          chatId: chatSession.id,
-          role: 'system',
-          content: character.systemPrompt,
-          tokenCount: 0, // Calculated dynamically during execution
-          isSummary: false,
-          createdAt: now.subtract(const Duration(seconds: 1)),
-        );
-        await _chatLocalDatasource.saveMessage(systemMsg);
-      }
-
-      // First Greeting pre-load
-      if (character.greetings.isNotEmpty) {
-        final greetingMsg = ChatMessage(
-          id: const Uuid().v4(),
-          chatId: chatSession.id,
-          role: 'assistant',
-          content: character.greetings.first,
-          tokenCount: 0, // Calculated dynamically during execution
-          isSummary: false,
-          createdAt: now,
-        );
-        await _chatLocalDatasource.saveMessage(greetingMsg);
-      }
-    }
+    // Default Greeting pre-load
+    final greetingMsg = ChatMessage(
+      id: const Uuid().v4(),
+      chatId: chatSession.id,
+      role: 'assistant',
+      content: 'As-salamu alaykum! I am AIDeen, your private Islamic AI assistant. How can I help you today?',
+      tokenCount: 0, 
+      isSummary: false,
+      createdAt: now,
+    );
+    await _chatLocalDatasource.saveMessage(greetingMsg);
 
     return chatSession;
   }

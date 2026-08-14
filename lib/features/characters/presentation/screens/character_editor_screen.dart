@@ -52,7 +52,7 @@ class _CharacterEditorScreenState extends ConsumerState<CharacterEditorScreen> w
   String _fandomWiki = '';
   String? _voiceId;
   bool _autoPlayVoice = false;
-  bool? _skipRoleplayNarration;
+  bool? _skipAnnotationText;
   String _postHistoryInstructions = '';
   String _depthPrompt = '';
   int _depthPromptDepth = 0;
@@ -126,7 +126,7 @@ class _CharacterEditorScreenState extends ConsumerState<CharacterEditorScreen> w
         _fandomWiki = character.fandomWiki ?? '';
         _voiceId = character.voiceId;
         _autoPlayVoice = character.voicePlaybackSettings?.autoPlay ?? false;
-        _skipRoleplayNarration = character.voicePlaybackSettings?.skipRoleplayNarration;
+        _skipAnnotationText = character.voicePlaybackSettings?.skipAnnotationText;
         _postHistoryInstructions = character.postHistoryInstructions ?? '';
         _depthPrompt = character.depthPrompt ?? '';
         _depthPromptDepth = character.depthPromptDepth;
@@ -468,7 +468,7 @@ class _CharacterEditorScreenState extends ConsumerState<CharacterEditorScreen> w
                 Text('Skip Roleplay Narration (*...*)', style: AppTypography.titleSmall.copyWith(color: AppColors.textPrimary)),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<bool?>(
-                  value: _skipRoleplayNarration,
+                  value: _skipAnnotationText,
                   decoration: InputDecoration(
                     filled: true,
                     fillColor: AppColors.surfaceLight,
@@ -494,7 +494,7 @@ class _CharacterEditorScreenState extends ConsumerState<CharacterEditorScreen> w
                     ),
                   ],
                   onChanged: (val) {
-                    setState(() => _skipRoleplayNarration = val);
+                    setState(() => _skipAnnotationText = val);
                   },
                 ),
               ],
@@ -851,7 +851,7 @@ class _CharacterEditorScreenState extends ConsumerState<CharacterEditorScreen> w
       voiceId: _voiceId,
       voicePlaybackSettings: VoicePlaybackSettings(
         autoPlay: _autoPlayVoice,
-        skipRoleplayNarration: _skipRoleplayNarration,
+        skipAnnotationText: _skipAnnotationText,
       ),
       postHistoryInstructions: _postHistoryInstructions.isEmpty ? null : _postHistoryInstructions,
       depthPrompt: _depthPrompt.isEmpty ? null : _depthPrompt,

@@ -1,5 +1,5 @@
 import '../../../chat/domain/entities/chat_message.dart';
-import '../../../characters/domain/entities/character.dart';
+import '../../../assistant/domain/entities/islamic_assistant_profile.dart';
 import '../models/retrieval_context.dart';
 import 'entity_resolver.dart';
 
@@ -11,15 +11,15 @@ class RetrievalContextBuilder {
     required String? characterId,
     required int availableBudget,
     required EntityResolver entityResolver,
-    required Character? character,
+    required IslamicAssistantProfile profile,
   }) {
     // 1. Extract explicit entities detected in current user message
     final extractedEntities = entityResolver.extractEntities(currentUserMessage);
 
     // 2. Character seeds (character.name ONLY, no tags or descriptions as per requirement 1)
     final List<String> characterSeeds = [];
-    if (character != null && character.name.trim().isNotEmpty) {
-      characterSeeds.add(character.name.trim());
+    if (profile.displayName.trim().isNotEmpty) {
+      characterSeeds.add(profile.displayName.trim());
     }
 
     // 3. Assemble enriched RetrievalContext

@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../model_backend/domain/entities/inference_audit_data.dart';
 import '../../../../database/app_database.dart';
-import '../../../characters/presentation/providers/character_providers.dart';
+import '../../../assistant/data/repositories/assistant_profile_repository.dart';
+import '../../../assistant/domain/entities/islamic_assistant_profile.dart';
 import '../../data/datasources/chat_local_datasource.dart';
 import '../../data/repositories/chat_repository_impl.dart';
 import '../../domain/entities/chat_session.dart';
@@ -44,10 +45,8 @@ final chatLocalDatasourceProvider = Provider<ChatLocalDatasource>((ref) {
 
 final chatRepositoryProvider = Provider<ChatRepository>((ref) {
   final chatLocal = ref.watch(chatLocalDatasourceProvider);
-  final charLocal = ref.watch(characterLocalDatasourceProvider);
   return ChatRepositoryImpl(
     chatLocalDatasource: chatLocal,
-    characterLocalDatasource: charLocal,
   );
 });
 
@@ -330,12 +329,10 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
 
     sw.reset();
     sw.start();
-    final characterRepo = _ref.read(characterRepositoryProvider);
-    final character = await characterRepo.getCharacterById(
-      chatSession.characterId,
-    );
+    final profileRepo = _ref.read(assistantProfileRepositoryProvider);
+    final profile = await profileRepo.getProfile();
     timingsRef.loadCharacterMs = sw.elapsedMilliseconds;
-    if (character == null) return;
+    
 
     final settings = _ref.read(modelSettingsProvider);
     final sampling = _ref.read(samplingParamsProvider);
@@ -355,7 +352,7 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
       sw.reset();
       sw.start();
       final loreRepo = _ref.read(lorebookRepositoryProvider);
-      final books = await loreRepo.getLorebooks(characterId: character.id);
+      final books = await loreRepo.getLorebooks(characterId: profile.id);
       final List<LoreEntry> loreEntries = [];
       for (final book in books) {
         if (!book.enabled) continue;
@@ -393,8 +390,8 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
           df[kw] = (df[kw] ?? 0) + 1;
         }
       }
-      if (character.name.trim().isNotEmpty) {
-        index[character.name.trim().toLowerCase()] = '__character__';
+      if (profile.displayName.trim().isNotEmpty) {
+        index[profile.displayName.trim().toLowerCase()] = '__character__';
       }
       _entityResolver.setEntityIndex(index);
       _entityResolver.setKeywordStatistics(df, activeLoreCount);
@@ -489,7 +486,7 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
       sw.reset();
       sw.start();
       final assemblerResult = await PromptAssembler.assemble(
-        character: character,
+        profile: profile,
         userName: chatSession.userName,
         format: activeFormat,
         customTemplate: modelRepo.activeModel?.customPromptTemplate,
@@ -795,8 +792,8 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
         stopSequences.add('\n${chatSession.userName}:');
         stopSequences.add('${chatSession.userName}:');
       }
-      if (character.name.isNotEmpty) {
-        stopSequences.add('\n${character.name}:');
+      if (profile.displayName.isNotEmpty) {
+        stopSequences.add('\n${profile.displayName}:');
       }
       stopSequences.addAll([
         '\nUser:',
@@ -880,19 +877,19 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
       int timeAfterTtsMs = 0;
       int lastTokenTime = 0;
 
-      final voiceSettings = character.voicePlaybackSettings;
+      final voiceSettings = profile.voiceSettings;
       final bool autoPlay = voiceSettings?.autoPlay ?? false;
 
       TtsStreamingSession? ttsSession;
       SpeechChunkAccumulator? ttsAccumulator;
       if (autoPlay &&
-          character.voiceId != null &&
-          character.voiceId!.isNotEmpty) {
+          profile.voiceId != null &&
+          profile.voiceId!.isNotEmpty) {
         ttsSession = _ref
             .read(chatVoiceServiceProvider)
-            .startStreamingSession(voiceId: character.voiceId!);
-        final bool skipNarrationOverride = voiceSettings?.skipRoleplayNarration ?? 
-            _ref.read(chatDefaultsProvider).skipRoleplayNarration;
+            .startStreamingSession(voiceId: profile.voiceId!);
+        final bool skipNarrationOverride = voiceSettings?.skipAnnotationText ?? 
+            _ref.read(chatDefaultsProvider).skipAnnotationText;
 
         ttsAccumulator = SpeechChunkAccumulator(
           onChunkEmitted: (chunk) => ttsSession!.addTextChunk(chunk),
@@ -911,7 +908,7 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
           commaSplitThreshold: 100,
           flushTimeout: const Duration(milliseconds: 1500),
           graceWindow: const Duration(milliseconds: 300),
-          skipRoleplayNarration: skipNarrationOverride,
+          skipAnnotationText: skipNarrationOverride,
         );
         _activeTtsSession = ttsSession;
         _activeTtsAccumulator = ttsAccumulator;
@@ -1059,7 +1056,7 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
                     '',
                     tokenCount,
                     chatSession.userName,
-                    character.name,
+                    profile.displayName,
                   );
                   return; // Break out of listen callback
                 }
@@ -1111,7 +1108,7 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
                 '',
                 tokenCount,
                 chatSession.userName,
-                character.name,
+                profile.displayName,
               );
               ttsAccumulator?.complete();
               if (ttsSession != null) {
@@ -2043,9 +2040,9 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
     try {
       final chatSession = await _repository.getChatById(chatId);
       if (chatSession != null) {
-        final charRepo = _ref.read(characterRepositoryProvider);
-        final character = await charRepo.getCharacterById(chatSession.characterId);
-        activeCharName = character?.name;
+        final profileRepo = _ref.read(assistantProfileRepositoryProvider);
+        final profileData = await profileRepo.getProfile();
+        activeCharName = profileData.displayName;
       }
     } catch (_) {}
 

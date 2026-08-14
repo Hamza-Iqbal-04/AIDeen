@@ -9,7 +9,7 @@ class VoicePlaybackSettings with _$VoicePlaybackSettings {
     bool? autoPlay, // null = use global default
     double? speed, // null = use global default (range 0.5-2.0)
     double? volume, // null = use global default (range 0.0-1.0)
-    bool? skipRoleplayNarration, // null = use global default
+    bool? skipAnnotationText, // null = use global default
   }) = _VoicePlaybackSettings;
 
   factory VoicePlaybackSettings.fromJson(Map<String, dynamic> json) => _$VoicePlaybackSettingsFromJson(json);

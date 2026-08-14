@@ -22,6 +22,8 @@ import 'package:go_router/go_router.dart';
 import '../providers/chat_defaults_provider.dart';
 import '../providers/debug_mode_provider.dart';
 import '../providers/use_pocket_tts_provider.dart';
+import '../../../../core/privacy/presentation/providers/privacy_mode_provider.dart';
+import '../../../../core/privacy/domain/entities/privacy_settings.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -223,6 +225,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
           const SizedBox(height: 32),
 
+          
+          // ─── Privacy Section ───
+          _buildSectionHeader(
+            icon: CupertinoIcons.lock_shield,
+            title: 'Privacy & Network',
+            subtitle: 'Manage local inference and web search permissions',
+          ),
+          const SizedBox(height: 8),
+          _buildPrivacyCard(),
+
+          const SizedBox(height: 32),
+
           // ─── About Section ───
           _buildSectionHeader(
             icon: CupertinoIcons.info,
@@ -358,7 +372,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             Consumer(
               builder: (context, ref, child) {
-                final skipNarration = ref.watch(chatDefaultsProvider).skipRoleplayNarration;
+                final skipNarration = ref.watch(chatDefaultsProvider).skipAnnotationText;
                 return CupertinoSwitch(
                   value: skipNarration,
                   activeColor: AppColors.primary,
@@ -874,6 +888,80 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         );
       }).toList(),
+    );
+  }
+
+  
+  Widget _buildPrivacyCard() {
+    final privacyAsync = ref.watch(privacySettingsProvider);
+    final notifier = ref.read(privacySettingsProvider.notifier);
+
+    return _buildSettingsGroup(
+      children: [
+        privacyAsync.when(
+          data: (settings) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Privacy Mode', style: AppTypography.titleSmall),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Control if AIDeen can connect to the internet for web searches.',
+                            style: AppTypography.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceLight,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.border, width: 0.5),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<PrivacyMode>(
+                      isExpanded: true,
+                      dropdownColor: AppColors.surface,
+                      value: settings.mode,
+                      items: const [
+                        DropdownMenuItem(
+                          value: PrivacyMode.privateOnly,
+                          child: Text('Private Only (100% Offline)', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                        ),
+                        DropdownMenuItem(
+                          value: PrivacyMode.askBeforeWeb,
+                          child: Text('Ask Before Web Search', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                        ),
+                        DropdownMenuItem(
+                          value: PrivacyMode.webEnabled,
+                          child: Text('Web Enabled', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                        ),
+                      ],
+                      onChanged: (val) {
+                        if (val != null) notifier.updateMode(val);
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+          loading: () => const Center(child: CupertinoActivityIndicator()),
+          error: (e, st) => Text('Error loading privacy settings', style: TextStyle(color: AppColors.error)),
+        ),
+      ],
     );
   }
 

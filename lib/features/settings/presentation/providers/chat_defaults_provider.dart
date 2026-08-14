@@ -16,7 +16,7 @@ class ChatDefaultsState {
   final int skCompactionThreshold;
   final int skCompactionTarget;
   final bool experimentalPromptLayout;
-  final bool skipRoleplayNarration;
+  final bool skipAnnotationText;
 
   const ChatDefaultsState({
     required this.freeContext,
@@ -31,7 +31,7 @@ class ChatDefaultsState {
     required this.skCompactionThreshold,
     required this.skCompactionTarget,
     required this.experimentalPromptLayout,
-    required this.skipRoleplayNarration,
+    required this.skipAnnotationText,
   });
 
   ChatDefaultsState copyWith({
@@ -47,7 +47,7 @@ class ChatDefaultsState {
     int? skCompactionThreshold,
     int? skCompactionTarget,
     bool? experimentalPromptLayout,
-    bool? skipRoleplayNarration,
+    bool? skipAnnotationText,
   }) {
     return ChatDefaultsState(
       freeContext: freeContext ?? this.freeContext,
@@ -62,7 +62,7 @@ class ChatDefaultsState {
       skCompactionThreshold: skCompactionThreshold ?? this.skCompactionThreshold,
       skCompactionTarget: skCompactionTarget ?? this.skCompactionTarget,
       experimentalPromptLayout: experimentalPromptLayout ?? this.experimentalPromptLayout,
-      skipRoleplayNarration: skipRoleplayNarration ?? this.skipRoleplayNarration,
+      skipAnnotationText: skipAnnotationText ?? this.skipAnnotationText,
     );
   }
 }
@@ -84,7 +84,7 @@ class ChatDefaultsNotifier extends StateNotifier<ChatDefaultsState> {
           skCompactionThreshold: 300,
           skCompactionTarget: 200,
           experimentalPromptLayout: false,
-          skipRoleplayNarration: true,
+          skipAnnotationText: true,
         )) {
     _loadSettings();
   }
@@ -104,7 +104,7 @@ class ChatDefaultsNotifier extends StateNotifier<ChatDefaultsState> {
       int skCompactionThreshold = 300;
       int skCompactionTarget = 200;
       bool experimentalPromptLayout = false;
-      bool skipRoleplayNarration = true;
+      bool skipAnnotationText = true;
 
       for (final row in settings) {
         if (row.key == 'free_context') {
@@ -132,7 +132,7 @@ class ChatDefaultsNotifier extends StateNotifier<ChatDefaultsState> {
         } else if (row.key == 'experimental_prompt_layout') {
           experimentalPromptLayout = row.value == 'true';
         } else if (row.key == 'skip_roleplay_narration') {
-          skipRoleplayNarration = row.value == 'true';
+          skipAnnotationText = row.value == 'true';
         }
       }
 
@@ -149,7 +149,7 @@ class ChatDefaultsNotifier extends StateNotifier<ChatDefaultsState> {
         skCompactionThreshold: skCompactionThreshold,
         skCompactionTarget: skCompactionTarget,
         experimentalPromptLayout: experimentalPromptLayout,
-        skipRoleplayNarration: skipRoleplayNarration,
+        skipAnnotationText: skipAnnotationText,
       );
     } catch (_) {}
   }
@@ -215,7 +215,7 @@ class ChatDefaultsNotifier extends StateNotifier<ChatDefaultsState> {
   }
 
   Future<void> updateSkipRoleplayNarration(bool val) async {
-    state = state.copyWith(skipRoleplayNarration: val);
+    state = state.copyWith(skipAnnotationText: val);
     await _saveSetting('skip_roleplay_narration', val.toString());
   }
 

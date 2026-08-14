@@ -8700,6 +8700,1344 @@ class TtsAudioCacheTableCompanion
   }
 }
 
+class $AssistantProfileTableTable extends AssistantProfileTable
+    with TableInfo<$AssistantProfileTableTable, AssistantProfileTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AssistantProfileTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _customSystemPromptMeta =
+      const VerificationMeta('customSystemPrompt');
+  @override
+  late final GeneratedColumn<String> customSystemPrompt =
+      GeneratedColumn<String>(
+        'custom_system_prompt',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _defaultMadhhabMeta = const VerificationMeta(
+    'defaultMadhhab',
+  );
+  @override
+  late final GeneratedColumn<String> defaultMadhhab = GeneratedColumn<String>(
+    'default_madhhab',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('general'),
+  );
+  static const VerificationMeta _perspectiveModeMeta = const VerificationMeta(
+    'perspectiveMode',
+  );
+  @override
+  late final GeneratedColumn<String> perspectiveMode = GeneratedColumn<String>(
+    'perspective_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('general'),
+  );
+  static const VerificationMeta _citationStyleMeta = const VerificationMeta(
+    'citationStyle',
+  );
+  @override
+  late final GeneratedColumn<String> citationStyle = GeneratedColumn<String>(
+    'citation_style',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('inline_ids'),
+  );
+  static const VerificationMeta _confidenceModeMeta = const VerificationMeta(
+    'confidenceMode',
+  );
+  @override
+  late final GeneratedColumn<String> confidenceMode = GeneratedColumn<String>(
+    'confidence_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('when_low'),
+  );
+  static const VerificationMeta _responseStyleMeta = const VerificationMeta(
+    'responseStyle',
+  );
+  @override
+  late final GeneratedColumn<String> responseStyle = GeneratedColumn<String>(
+    'response_style',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('detailed'),
+  );
+  static const VerificationMeta _languagePreferenceMeta =
+      const VerificationMeta('languagePreference');
+  @override
+  late final GeneratedColumn<String> languagePreference =
+      GeneratedColumn<String>(
+        'language_preference',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('en'),
+      );
+  static const VerificationMeta _ttsEnabledMeta = const VerificationMeta(
+    'ttsEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> ttsEnabled = GeneratedColumn<bool>(
+    'tts_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("tts_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _voiceIdMeta = const VerificationMeta(
+    'voiceId',
+  );
+  @override
+  late final GeneratedColumn<String> voiceId = GeneratedColumn<String>(
+    'voice_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _voicePlaybackSettingsJsonMeta =
+      const VerificationMeta('voicePlaybackSettingsJson');
+  @override
+  late final GeneratedColumn<String> voicePlaybackSettingsJson =
+      GeneratedColumn<String>(
+        'voice_playback_settings_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    displayName,
+    customSystemPrompt,
+    defaultMadhhab,
+    perspectiveMode,
+    citationStyle,
+    confidenceMode,
+    responseStyle,
+    languagePreference,
+    ttsEnabled,
+    voiceId,
+    voicePlaybackSettingsJson,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'assistant_profile_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AssistantProfileTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_displayNameMeta);
+    }
+    if (data.containsKey('custom_system_prompt')) {
+      context.handle(
+        _customSystemPromptMeta,
+        customSystemPrompt.isAcceptableOrUnknown(
+          data['custom_system_prompt']!,
+          _customSystemPromptMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_madhhab')) {
+      context.handle(
+        _defaultMadhhabMeta,
+        defaultMadhhab.isAcceptableOrUnknown(
+          data['default_madhhab']!,
+          _defaultMadhhabMeta,
+        ),
+      );
+    }
+    if (data.containsKey('perspective_mode')) {
+      context.handle(
+        _perspectiveModeMeta,
+        perspectiveMode.isAcceptableOrUnknown(
+          data['perspective_mode']!,
+          _perspectiveModeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('citation_style')) {
+      context.handle(
+        _citationStyleMeta,
+        citationStyle.isAcceptableOrUnknown(
+          data['citation_style']!,
+          _citationStyleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('confidence_mode')) {
+      context.handle(
+        _confidenceModeMeta,
+        confidenceMode.isAcceptableOrUnknown(
+          data['confidence_mode']!,
+          _confidenceModeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('response_style')) {
+      context.handle(
+        _responseStyleMeta,
+        responseStyle.isAcceptableOrUnknown(
+          data['response_style']!,
+          _responseStyleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('language_preference')) {
+      context.handle(
+        _languagePreferenceMeta,
+        languagePreference.isAcceptableOrUnknown(
+          data['language_preference']!,
+          _languagePreferenceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tts_enabled')) {
+      context.handle(
+        _ttsEnabledMeta,
+        ttsEnabled.isAcceptableOrUnknown(data['tts_enabled']!, _ttsEnabledMeta),
+      );
+    }
+    if (data.containsKey('voice_id')) {
+      context.handle(
+        _voiceIdMeta,
+        voiceId.isAcceptableOrUnknown(data['voice_id']!, _voiceIdMeta),
+      );
+    }
+    if (data.containsKey('voice_playback_settings_json')) {
+      context.handle(
+        _voicePlaybackSettingsJsonMeta,
+        voicePlaybackSettingsJson.isAcceptableOrUnknown(
+          data['voice_playback_settings_json']!,
+          _voicePlaybackSettingsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AssistantProfileTableData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AssistantProfileTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      customSystemPrompt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}custom_system_prompt'],
+      ),
+      defaultMadhhab: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}default_madhhab'],
+      )!,
+      perspectiveMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}perspective_mode'],
+      )!,
+      citationStyle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}citation_style'],
+      )!,
+      confidenceMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}confidence_mode'],
+      )!,
+      responseStyle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}response_style'],
+      )!,
+      languagePreference: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}language_preference'],
+      )!,
+      ttsEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}tts_enabled'],
+      )!,
+      voiceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}voice_id'],
+      ),
+      voicePlaybackSettingsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}voice_playback_settings_json'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AssistantProfileTableTable createAlias(String alias) {
+    return $AssistantProfileTableTable(attachedDatabase, alias);
+  }
+}
+
+class AssistantProfileTableData extends DataClass
+    implements Insertable<AssistantProfileTableData> {
+  final String id;
+  final String displayName;
+  final String? customSystemPrompt;
+  final String defaultMadhhab;
+  final String perspectiveMode;
+  final String citationStyle;
+  final String confidenceMode;
+  final String responseStyle;
+  final String languagePreference;
+  final bool ttsEnabled;
+  final String? voiceId;
+  final String? voicePlaybackSettingsJson;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const AssistantProfileTableData({
+    required this.id,
+    required this.displayName,
+    this.customSystemPrompt,
+    required this.defaultMadhhab,
+    required this.perspectiveMode,
+    required this.citationStyle,
+    required this.confidenceMode,
+    required this.responseStyle,
+    required this.languagePreference,
+    required this.ttsEnabled,
+    this.voiceId,
+    this.voicePlaybackSettingsJson,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['display_name'] = Variable<String>(displayName);
+    if (!nullToAbsent || customSystemPrompt != null) {
+      map['custom_system_prompt'] = Variable<String>(customSystemPrompt);
+    }
+    map['default_madhhab'] = Variable<String>(defaultMadhhab);
+    map['perspective_mode'] = Variable<String>(perspectiveMode);
+    map['citation_style'] = Variable<String>(citationStyle);
+    map['confidence_mode'] = Variable<String>(confidenceMode);
+    map['response_style'] = Variable<String>(responseStyle);
+    map['language_preference'] = Variable<String>(languagePreference);
+    map['tts_enabled'] = Variable<bool>(ttsEnabled);
+    if (!nullToAbsent || voiceId != null) {
+      map['voice_id'] = Variable<String>(voiceId);
+    }
+    if (!nullToAbsent || voicePlaybackSettingsJson != null) {
+      map['voice_playback_settings_json'] = Variable<String>(
+        voicePlaybackSettingsJson,
+      );
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  AssistantProfileTableCompanion toCompanion(bool nullToAbsent) {
+    return AssistantProfileTableCompanion(
+      id: Value(id),
+      displayName: Value(displayName),
+      customSystemPrompt: customSystemPrompt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customSystemPrompt),
+      defaultMadhhab: Value(defaultMadhhab),
+      perspectiveMode: Value(perspectiveMode),
+      citationStyle: Value(citationStyle),
+      confidenceMode: Value(confidenceMode),
+      responseStyle: Value(responseStyle),
+      languagePreference: Value(languagePreference),
+      ttsEnabled: Value(ttsEnabled),
+      voiceId: voiceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(voiceId),
+      voicePlaybackSettingsJson:
+          voicePlaybackSettingsJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(voicePlaybackSettingsJson),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory AssistantProfileTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AssistantProfileTableData(
+      id: serializer.fromJson<String>(json['id']),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      customSystemPrompt: serializer.fromJson<String?>(
+        json['customSystemPrompt'],
+      ),
+      defaultMadhhab: serializer.fromJson<String>(json['defaultMadhhab']),
+      perspectiveMode: serializer.fromJson<String>(json['perspectiveMode']),
+      citationStyle: serializer.fromJson<String>(json['citationStyle']),
+      confidenceMode: serializer.fromJson<String>(json['confidenceMode']),
+      responseStyle: serializer.fromJson<String>(json['responseStyle']),
+      languagePreference: serializer.fromJson<String>(
+        json['languagePreference'],
+      ),
+      ttsEnabled: serializer.fromJson<bool>(json['ttsEnabled']),
+      voiceId: serializer.fromJson<String?>(json['voiceId']),
+      voicePlaybackSettingsJson: serializer.fromJson<String?>(
+        json['voicePlaybackSettingsJson'],
+      ),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'displayName': serializer.toJson<String>(displayName),
+      'customSystemPrompt': serializer.toJson<String?>(customSystemPrompt),
+      'defaultMadhhab': serializer.toJson<String>(defaultMadhhab),
+      'perspectiveMode': serializer.toJson<String>(perspectiveMode),
+      'citationStyle': serializer.toJson<String>(citationStyle),
+      'confidenceMode': serializer.toJson<String>(confidenceMode),
+      'responseStyle': serializer.toJson<String>(responseStyle),
+      'languagePreference': serializer.toJson<String>(languagePreference),
+      'ttsEnabled': serializer.toJson<bool>(ttsEnabled),
+      'voiceId': serializer.toJson<String?>(voiceId),
+      'voicePlaybackSettingsJson': serializer.toJson<String?>(
+        voicePlaybackSettingsJson,
+      ),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  AssistantProfileTableData copyWith({
+    String? id,
+    String? displayName,
+    Value<String?> customSystemPrompt = const Value.absent(),
+    String? defaultMadhhab,
+    String? perspectiveMode,
+    String? citationStyle,
+    String? confidenceMode,
+    String? responseStyle,
+    String? languagePreference,
+    bool? ttsEnabled,
+    Value<String?> voiceId = const Value.absent(),
+    Value<String?> voicePlaybackSettingsJson = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => AssistantProfileTableData(
+    id: id ?? this.id,
+    displayName: displayName ?? this.displayName,
+    customSystemPrompt: customSystemPrompt.present
+        ? customSystemPrompt.value
+        : this.customSystemPrompt,
+    defaultMadhhab: defaultMadhhab ?? this.defaultMadhhab,
+    perspectiveMode: perspectiveMode ?? this.perspectiveMode,
+    citationStyle: citationStyle ?? this.citationStyle,
+    confidenceMode: confidenceMode ?? this.confidenceMode,
+    responseStyle: responseStyle ?? this.responseStyle,
+    languagePreference: languagePreference ?? this.languagePreference,
+    ttsEnabled: ttsEnabled ?? this.ttsEnabled,
+    voiceId: voiceId.present ? voiceId.value : this.voiceId,
+    voicePlaybackSettingsJson: voicePlaybackSettingsJson.present
+        ? voicePlaybackSettingsJson.value
+        : this.voicePlaybackSettingsJson,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  AssistantProfileTableData copyWithCompanion(
+    AssistantProfileTableCompanion data,
+  ) {
+    return AssistantProfileTableData(
+      id: data.id.present ? data.id.value : this.id,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      customSystemPrompt: data.customSystemPrompt.present
+          ? data.customSystemPrompt.value
+          : this.customSystemPrompt,
+      defaultMadhhab: data.defaultMadhhab.present
+          ? data.defaultMadhhab.value
+          : this.defaultMadhhab,
+      perspectiveMode: data.perspectiveMode.present
+          ? data.perspectiveMode.value
+          : this.perspectiveMode,
+      citationStyle: data.citationStyle.present
+          ? data.citationStyle.value
+          : this.citationStyle,
+      confidenceMode: data.confidenceMode.present
+          ? data.confidenceMode.value
+          : this.confidenceMode,
+      responseStyle: data.responseStyle.present
+          ? data.responseStyle.value
+          : this.responseStyle,
+      languagePreference: data.languagePreference.present
+          ? data.languagePreference.value
+          : this.languagePreference,
+      ttsEnabled: data.ttsEnabled.present
+          ? data.ttsEnabled.value
+          : this.ttsEnabled,
+      voiceId: data.voiceId.present ? data.voiceId.value : this.voiceId,
+      voicePlaybackSettingsJson: data.voicePlaybackSettingsJson.present
+          ? data.voicePlaybackSettingsJson.value
+          : this.voicePlaybackSettingsJson,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AssistantProfileTableData(')
+          ..write('id: $id, ')
+          ..write('displayName: $displayName, ')
+          ..write('customSystemPrompt: $customSystemPrompt, ')
+          ..write('defaultMadhhab: $defaultMadhhab, ')
+          ..write('perspectiveMode: $perspectiveMode, ')
+          ..write('citationStyle: $citationStyle, ')
+          ..write('confidenceMode: $confidenceMode, ')
+          ..write('responseStyle: $responseStyle, ')
+          ..write('languagePreference: $languagePreference, ')
+          ..write('ttsEnabled: $ttsEnabled, ')
+          ..write('voiceId: $voiceId, ')
+          ..write('voicePlaybackSettingsJson: $voicePlaybackSettingsJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    displayName,
+    customSystemPrompt,
+    defaultMadhhab,
+    perspectiveMode,
+    citationStyle,
+    confidenceMode,
+    responseStyle,
+    languagePreference,
+    ttsEnabled,
+    voiceId,
+    voicePlaybackSettingsJson,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AssistantProfileTableData &&
+          other.id == this.id &&
+          other.displayName == this.displayName &&
+          other.customSystemPrompt == this.customSystemPrompt &&
+          other.defaultMadhhab == this.defaultMadhhab &&
+          other.perspectiveMode == this.perspectiveMode &&
+          other.citationStyle == this.citationStyle &&
+          other.confidenceMode == this.confidenceMode &&
+          other.responseStyle == this.responseStyle &&
+          other.languagePreference == this.languagePreference &&
+          other.ttsEnabled == this.ttsEnabled &&
+          other.voiceId == this.voiceId &&
+          other.voicePlaybackSettingsJson == this.voicePlaybackSettingsJson &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class AssistantProfileTableCompanion
+    extends UpdateCompanion<AssistantProfileTableData> {
+  final Value<String> id;
+  final Value<String> displayName;
+  final Value<String?> customSystemPrompt;
+  final Value<String> defaultMadhhab;
+  final Value<String> perspectiveMode;
+  final Value<String> citationStyle;
+  final Value<String> confidenceMode;
+  final Value<String> responseStyle;
+  final Value<String> languagePreference;
+  final Value<bool> ttsEnabled;
+  final Value<String?> voiceId;
+  final Value<String?> voicePlaybackSettingsJson;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const AssistantProfileTableCompanion({
+    this.id = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.customSystemPrompt = const Value.absent(),
+    this.defaultMadhhab = const Value.absent(),
+    this.perspectiveMode = const Value.absent(),
+    this.citationStyle = const Value.absent(),
+    this.confidenceMode = const Value.absent(),
+    this.responseStyle = const Value.absent(),
+    this.languagePreference = const Value.absent(),
+    this.ttsEnabled = const Value.absent(),
+    this.voiceId = const Value.absent(),
+    this.voicePlaybackSettingsJson = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AssistantProfileTableCompanion.insert({
+    required String id,
+    required String displayName,
+    this.customSystemPrompt = const Value.absent(),
+    this.defaultMadhhab = const Value.absent(),
+    this.perspectiveMode = const Value.absent(),
+    this.citationStyle = const Value.absent(),
+    this.confidenceMode = const Value.absent(),
+    this.responseStyle = const Value.absent(),
+    this.languagePreference = const Value.absent(),
+    this.ttsEnabled = const Value.absent(),
+    this.voiceId = const Value.absent(),
+    this.voicePlaybackSettingsJson = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       displayName = Value(displayName),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<AssistantProfileTableData> custom({
+    Expression<String>? id,
+    Expression<String>? displayName,
+    Expression<String>? customSystemPrompt,
+    Expression<String>? defaultMadhhab,
+    Expression<String>? perspectiveMode,
+    Expression<String>? citationStyle,
+    Expression<String>? confidenceMode,
+    Expression<String>? responseStyle,
+    Expression<String>? languagePreference,
+    Expression<bool>? ttsEnabled,
+    Expression<String>? voiceId,
+    Expression<String>? voicePlaybackSettingsJson,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (displayName != null) 'display_name': displayName,
+      if (customSystemPrompt != null)
+        'custom_system_prompt': customSystemPrompt,
+      if (defaultMadhhab != null) 'default_madhhab': defaultMadhhab,
+      if (perspectiveMode != null) 'perspective_mode': perspectiveMode,
+      if (citationStyle != null) 'citation_style': citationStyle,
+      if (confidenceMode != null) 'confidence_mode': confidenceMode,
+      if (responseStyle != null) 'response_style': responseStyle,
+      if (languagePreference != null) 'language_preference': languagePreference,
+      if (ttsEnabled != null) 'tts_enabled': ttsEnabled,
+      if (voiceId != null) 'voice_id': voiceId,
+      if (voicePlaybackSettingsJson != null)
+        'voice_playback_settings_json': voicePlaybackSettingsJson,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AssistantProfileTableCompanion copyWith({
+    Value<String>? id,
+    Value<String>? displayName,
+    Value<String?>? customSystemPrompt,
+    Value<String>? defaultMadhhab,
+    Value<String>? perspectiveMode,
+    Value<String>? citationStyle,
+    Value<String>? confidenceMode,
+    Value<String>? responseStyle,
+    Value<String>? languagePreference,
+    Value<bool>? ttsEnabled,
+    Value<String?>? voiceId,
+    Value<String?>? voicePlaybackSettingsJson,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return AssistantProfileTableCompanion(
+      id: id ?? this.id,
+      displayName: displayName ?? this.displayName,
+      customSystemPrompt: customSystemPrompt ?? this.customSystemPrompt,
+      defaultMadhhab: defaultMadhhab ?? this.defaultMadhhab,
+      perspectiveMode: perspectiveMode ?? this.perspectiveMode,
+      citationStyle: citationStyle ?? this.citationStyle,
+      confidenceMode: confidenceMode ?? this.confidenceMode,
+      responseStyle: responseStyle ?? this.responseStyle,
+      languagePreference: languagePreference ?? this.languagePreference,
+      ttsEnabled: ttsEnabled ?? this.ttsEnabled,
+      voiceId: voiceId ?? this.voiceId,
+      voicePlaybackSettingsJson:
+          voicePlaybackSettingsJson ?? this.voicePlaybackSettingsJson,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (customSystemPrompt.present) {
+      map['custom_system_prompt'] = Variable<String>(customSystemPrompt.value);
+    }
+    if (defaultMadhhab.present) {
+      map['default_madhhab'] = Variable<String>(defaultMadhhab.value);
+    }
+    if (perspectiveMode.present) {
+      map['perspective_mode'] = Variable<String>(perspectiveMode.value);
+    }
+    if (citationStyle.present) {
+      map['citation_style'] = Variable<String>(citationStyle.value);
+    }
+    if (confidenceMode.present) {
+      map['confidence_mode'] = Variable<String>(confidenceMode.value);
+    }
+    if (responseStyle.present) {
+      map['response_style'] = Variable<String>(responseStyle.value);
+    }
+    if (languagePreference.present) {
+      map['language_preference'] = Variable<String>(languagePreference.value);
+    }
+    if (ttsEnabled.present) {
+      map['tts_enabled'] = Variable<bool>(ttsEnabled.value);
+    }
+    if (voiceId.present) {
+      map['voice_id'] = Variable<String>(voiceId.value);
+    }
+    if (voicePlaybackSettingsJson.present) {
+      map['voice_playback_settings_json'] = Variable<String>(
+        voicePlaybackSettingsJson.value,
+      );
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AssistantProfileTableCompanion(')
+          ..write('id: $id, ')
+          ..write('displayName: $displayName, ')
+          ..write('customSystemPrompt: $customSystemPrompt, ')
+          ..write('defaultMadhhab: $defaultMadhhab, ')
+          ..write('perspectiveMode: $perspectiveMode, ')
+          ..write('citationStyle: $citationStyle, ')
+          ..write('confidenceMode: $confidenceMode, ')
+          ..write('responseStyle: $responseStyle, ')
+          ..write('languagePreference: $languagePreference, ')
+          ..write('ttsEnabled: $ttsEnabled, ')
+          ..write('voiceId: $voiceId, ')
+          ..write('voicePlaybackSettingsJson: $voicePlaybackSettingsJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PrivacySettingsTableTable extends PrivacySettingsTable
+    with TableInfo<$PrivacySettingsTableTable, PrivacySettingsTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PrivacySettingsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _modeIndexMeta = const VerificationMeta(
+    'modeIndex',
+  );
+  @override
+  late final GeneratedColumn<int> modeIndex = GeneratedColumn<int>(
+    'mode_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _userAcknowledgedWebDisclosureMeta =
+      const VerificationMeta('userAcknowledgedWebDisclosure');
+  @override
+  late final GeneratedColumn<bool> userAcknowledgedWebDisclosure =
+      GeneratedColumn<bool>(
+        'user_acknowledged_web_disclosure',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("user_acknowledged_web_disclosure" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
+  static const VerificationMeta _lastModeChangeAtMeta = const VerificationMeta(
+    'lastModeChangeAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastModeChangeAt =
+      GeneratedColumn<DateTime>(
+        'last_mode_change_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _configuredSearchProviderMeta =
+      const VerificationMeta('configuredSearchProvider');
+  @override
+  late final GeneratedColumn<String> configuredSearchProvider =
+      GeneratedColumn<String>(
+        'configured_search_provider',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    modeIndex,
+    userAcknowledgedWebDisclosure,
+    lastModeChangeAt,
+    configuredSearchProvider,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'privacy_settings_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PrivacySettingsTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('mode_index')) {
+      context.handle(
+        _modeIndexMeta,
+        modeIndex.isAcceptableOrUnknown(data['mode_index']!, _modeIndexMeta),
+      );
+    }
+    if (data.containsKey('user_acknowledged_web_disclosure')) {
+      context.handle(
+        _userAcknowledgedWebDisclosureMeta,
+        userAcknowledgedWebDisclosure.isAcceptableOrUnknown(
+          data['user_acknowledged_web_disclosure']!,
+          _userAcknowledgedWebDisclosureMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_mode_change_at')) {
+      context.handle(
+        _lastModeChangeAtMeta,
+        lastModeChangeAt.isAcceptableOrUnknown(
+          data['last_mode_change_at']!,
+          _lastModeChangeAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('configured_search_provider')) {
+      context.handle(
+        _configuredSearchProviderMeta,
+        configuredSearchProvider.isAcceptableOrUnknown(
+          data['configured_search_provider']!,
+          _configuredSearchProviderMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PrivacySettingsTableData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PrivacySettingsTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      modeIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}mode_index'],
+      )!,
+      userAcknowledgedWebDisclosure: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}user_acknowledged_web_disclosure'],
+      )!,
+      lastModeChangeAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_mode_change_at'],
+      ),
+      configuredSearchProvider: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}configured_search_provider'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PrivacySettingsTableTable createAlias(String alias) {
+    return $PrivacySettingsTableTable(attachedDatabase, alias);
+  }
+}
+
+class PrivacySettingsTableData extends DataClass
+    implements Insertable<PrivacySettingsTableData> {
+  final String id;
+  final int modeIndex;
+  final bool userAcknowledgedWebDisclosure;
+  final DateTime? lastModeChangeAt;
+  final String? configuredSearchProvider;
+  final DateTime updatedAt;
+  const PrivacySettingsTableData({
+    required this.id,
+    required this.modeIndex,
+    required this.userAcknowledgedWebDisclosure,
+    this.lastModeChangeAt,
+    this.configuredSearchProvider,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['mode_index'] = Variable<int>(modeIndex);
+    map['user_acknowledged_web_disclosure'] = Variable<bool>(
+      userAcknowledgedWebDisclosure,
+    );
+    if (!nullToAbsent || lastModeChangeAt != null) {
+      map['last_mode_change_at'] = Variable<DateTime>(lastModeChangeAt);
+    }
+    if (!nullToAbsent || configuredSearchProvider != null) {
+      map['configured_search_provider'] = Variable<String>(
+        configuredSearchProvider,
+      );
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  PrivacySettingsTableCompanion toCompanion(bool nullToAbsent) {
+    return PrivacySettingsTableCompanion(
+      id: Value(id),
+      modeIndex: Value(modeIndex),
+      userAcknowledgedWebDisclosure: Value(userAcknowledgedWebDisclosure),
+      lastModeChangeAt: lastModeChangeAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastModeChangeAt),
+      configuredSearchProvider: configuredSearchProvider == null && nullToAbsent
+          ? const Value.absent()
+          : Value(configuredSearchProvider),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory PrivacySettingsTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PrivacySettingsTableData(
+      id: serializer.fromJson<String>(json['id']),
+      modeIndex: serializer.fromJson<int>(json['modeIndex']),
+      userAcknowledgedWebDisclosure: serializer.fromJson<bool>(
+        json['userAcknowledgedWebDisclosure'],
+      ),
+      lastModeChangeAt: serializer.fromJson<DateTime?>(
+        json['lastModeChangeAt'],
+      ),
+      configuredSearchProvider: serializer.fromJson<String?>(
+        json['configuredSearchProvider'],
+      ),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'modeIndex': serializer.toJson<int>(modeIndex),
+      'userAcknowledgedWebDisclosure': serializer.toJson<bool>(
+        userAcknowledgedWebDisclosure,
+      ),
+      'lastModeChangeAt': serializer.toJson<DateTime?>(lastModeChangeAt),
+      'configuredSearchProvider': serializer.toJson<String?>(
+        configuredSearchProvider,
+      ),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  PrivacySettingsTableData copyWith({
+    String? id,
+    int? modeIndex,
+    bool? userAcknowledgedWebDisclosure,
+    Value<DateTime?> lastModeChangeAt = const Value.absent(),
+    Value<String?> configuredSearchProvider = const Value.absent(),
+    DateTime? updatedAt,
+  }) => PrivacySettingsTableData(
+    id: id ?? this.id,
+    modeIndex: modeIndex ?? this.modeIndex,
+    userAcknowledgedWebDisclosure:
+        userAcknowledgedWebDisclosure ?? this.userAcknowledgedWebDisclosure,
+    lastModeChangeAt: lastModeChangeAt.present
+        ? lastModeChangeAt.value
+        : this.lastModeChangeAt,
+    configuredSearchProvider: configuredSearchProvider.present
+        ? configuredSearchProvider.value
+        : this.configuredSearchProvider,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  PrivacySettingsTableData copyWithCompanion(
+    PrivacySettingsTableCompanion data,
+  ) {
+    return PrivacySettingsTableData(
+      id: data.id.present ? data.id.value : this.id,
+      modeIndex: data.modeIndex.present ? data.modeIndex.value : this.modeIndex,
+      userAcknowledgedWebDisclosure: data.userAcknowledgedWebDisclosure.present
+          ? data.userAcknowledgedWebDisclosure.value
+          : this.userAcknowledgedWebDisclosure,
+      lastModeChangeAt: data.lastModeChangeAt.present
+          ? data.lastModeChangeAt.value
+          : this.lastModeChangeAt,
+      configuredSearchProvider: data.configuredSearchProvider.present
+          ? data.configuredSearchProvider.value
+          : this.configuredSearchProvider,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrivacySettingsTableData(')
+          ..write('id: $id, ')
+          ..write('modeIndex: $modeIndex, ')
+          ..write(
+            'userAcknowledgedWebDisclosure: $userAcknowledgedWebDisclosure, ',
+          )
+          ..write('lastModeChangeAt: $lastModeChangeAt, ')
+          ..write('configuredSearchProvider: $configuredSearchProvider, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    modeIndex,
+    userAcknowledgedWebDisclosure,
+    lastModeChangeAt,
+    configuredSearchProvider,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PrivacySettingsTableData &&
+          other.id == this.id &&
+          other.modeIndex == this.modeIndex &&
+          other.userAcknowledgedWebDisclosure ==
+              this.userAcknowledgedWebDisclosure &&
+          other.lastModeChangeAt == this.lastModeChangeAt &&
+          other.configuredSearchProvider == this.configuredSearchProvider &&
+          other.updatedAt == this.updatedAt);
+}
+
+class PrivacySettingsTableCompanion
+    extends UpdateCompanion<PrivacySettingsTableData> {
+  final Value<String> id;
+  final Value<int> modeIndex;
+  final Value<bool> userAcknowledgedWebDisclosure;
+  final Value<DateTime?> lastModeChangeAt;
+  final Value<String?> configuredSearchProvider;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const PrivacySettingsTableCompanion({
+    this.id = const Value.absent(),
+    this.modeIndex = const Value.absent(),
+    this.userAcknowledgedWebDisclosure = const Value.absent(),
+    this.lastModeChangeAt = const Value.absent(),
+    this.configuredSearchProvider = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PrivacySettingsTableCompanion.insert({
+    required String id,
+    this.modeIndex = const Value.absent(),
+    this.userAcknowledgedWebDisclosure = const Value.absent(),
+    this.lastModeChangeAt = const Value.absent(),
+    this.configuredSearchProvider = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       updatedAt = Value(updatedAt);
+  static Insertable<PrivacySettingsTableData> custom({
+    Expression<String>? id,
+    Expression<int>? modeIndex,
+    Expression<bool>? userAcknowledgedWebDisclosure,
+    Expression<DateTime>? lastModeChangeAt,
+    Expression<String>? configuredSearchProvider,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (modeIndex != null) 'mode_index': modeIndex,
+      if (userAcknowledgedWebDisclosure != null)
+        'user_acknowledged_web_disclosure': userAcknowledgedWebDisclosure,
+      if (lastModeChangeAt != null) 'last_mode_change_at': lastModeChangeAt,
+      if (configuredSearchProvider != null)
+        'configured_search_provider': configuredSearchProvider,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PrivacySettingsTableCompanion copyWith({
+    Value<String>? id,
+    Value<int>? modeIndex,
+    Value<bool>? userAcknowledgedWebDisclosure,
+    Value<DateTime?>? lastModeChangeAt,
+    Value<String?>? configuredSearchProvider,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return PrivacySettingsTableCompanion(
+      id: id ?? this.id,
+      modeIndex: modeIndex ?? this.modeIndex,
+      userAcknowledgedWebDisclosure:
+          userAcknowledgedWebDisclosure ?? this.userAcknowledgedWebDisclosure,
+      lastModeChangeAt: lastModeChangeAt ?? this.lastModeChangeAt,
+      configuredSearchProvider:
+          configuredSearchProvider ?? this.configuredSearchProvider,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (modeIndex.present) {
+      map['mode_index'] = Variable<int>(modeIndex.value);
+    }
+    if (userAcknowledgedWebDisclosure.present) {
+      map['user_acknowledged_web_disclosure'] = Variable<bool>(
+        userAcknowledgedWebDisclosure.value,
+      );
+    }
+    if (lastModeChangeAt.present) {
+      map['last_mode_change_at'] = Variable<DateTime>(lastModeChangeAt.value);
+    }
+    if (configuredSearchProvider.present) {
+      map['configured_search_provider'] = Variable<String>(
+        configuredSearchProvider.value,
+      );
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrivacySettingsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('modeIndex: $modeIndex, ')
+          ..write(
+            'userAcknowledgedWebDisclosure: $userAcknowledgedWebDisclosure, ',
+          )
+          ..write('lastModeChangeAt: $lastModeChangeAt, ')
+          ..write('configuredSearchProvider: $configuredSearchProvider, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -8728,6 +10066,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $ChatDetectedEntitiesTableTable(this);
   late final $TtsAudioCacheTableTable ttsAudioCacheTable =
       $TtsAudioCacheTableTable(this);
+  late final $AssistantProfileTableTable assistantProfileTable =
+      $AssistantProfileTableTable(this);
+  late final $PrivacySettingsTableTable privacySettingsTable =
+      $PrivacySettingsTableTable(this);
   late final Index idxMessagesChatIdProcessed = Index(
     'idx_messages_chat_id_processed',
     'CREATE INDEX idx_messages_chat_id_processed ON messages_table (chat_id, story_knowledge_processed)',
@@ -8758,6 +10100,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     storyKnowledgeTable,
     chatDetectedEntitiesTable,
     ttsAudioCacheTable,
+    assistantProfileTable,
+    privacySettingsTable,
     idxMessagesChatIdProcessed,
     idxStoryKnowledgeChatId,
     idxChatDetectedEntitiesChatId,
@@ -15297,6 +16641,659 @@ typedef $$TtsAudioCacheTableTableProcessedTableManager =
       TtsAudioCacheTableData,
       PrefetchHooks Function()
     >;
+typedef $$AssistantProfileTableTableCreateCompanionBuilder =
+    AssistantProfileTableCompanion Function({
+      required String id,
+      required String displayName,
+      Value<String?> customSystemPrompt,
+      Value<String> defaultMadhhab,
+      Value<String> perspectiveMode,
+      Value<String> citationStyle,
+      Value<String> confidenceMode,
+      Value<String> responseStyle,
+      Value<String> languagePreference,
+      Value<bool> ttsEnabled,
+      Value<String?> voiceId,
+      Value<String?> voicePlaybackSettingsJson,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$AssistantProfileTableTableUpdateCompanionBuilder =
+    AssistantProfileTableCompanion Function({
+      Value<String> id,
+      Value<String> displayName,
+      Value<String?> customSystemPrompt,
+      Value<String> defaultMadhhab,
+      Value<String> perspectiveMode,
+      Value<String> citationStyle,
+      Value<String> confidenceMode,
+      Value<String> responseStyle,
+      Value<String> languagePreference,
+      Value<bool> ttsEnabled,
+      Value<String?> voiceId,
+      Value<String?> voicePlaybackSettingsJson,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$AssistantProfileTableTableFilterComposer
+    extends Composer<_$AppDatabase, $AssistantProfileTableTable> {
+  $$AssistantProfileTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customSystemPrompt => $composableBuilder(
+    column: $table.customSystemPrompt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get defaultMadhhab => $composableBuilder(
+    column: $table.defaultMadhhab,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get perspectiveMode => $composableBuilder(
+    column: $table.perspectiveMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get citationStyle => $composableBuilder(
+    column: $table.citationStyle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get confidenceMode => $composableBuilder(
+    column: $table.confidenceMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get responseStyle => $composableBuilder(
+    column: $table.responseStyle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get languagePreference => $composableBuilder(
+    column: $table.languagePreference,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get ttsEnabled => $composableBuilder(
+    column: $table.ttsEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get voiceId => $composableBuilder(
+    column: $table.voiceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get voicePlaybackSettingsJson => $composableBuilder(
+    column: $table.voicePlaybackSettingsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AssistantProfileTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $AssistantProfileTableTable> {
+  $$AssistantProfileTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customSystemPrompt => $composableBuilder(
+    column: $table.customSystemPrompt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get defaultMadhhab => $composableBuilder(
+    column: $table.defaultMadhhab,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get perspectiveMode => $composableBuilder(
+    column: $table.perspectiveMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get citationStyle => $composableBuilder(
+    column: $table.citationStyle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get confidenceMode => $composableBuilder(
+    column: $table.confidenceMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get responseStyle => $composableBuilder(
+    column: $table.responseStyle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get languagePreference => $composableBuilder(
+    column: $table.languagePreference,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get ttsEnabled => $composableBuilder(
+    column: $table.ttsEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get voiceId => $composableBuilder(
+    column: $table.voiceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get voicePlaybackSettingsJson => $composableBuilder(
+    column: $table.voicePlaybackSettingsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AssistantProfileTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AssistantProfileTableTable> {
+  $$AssistantProfileTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get customSystemPrompt => $composableBuilder(
+    column: $table.customSystemPrompt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get defaultMadhhab => $composableBuilder(
+    column: $table.defaultMadhhab,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get perspectiveMode => $composableBuilder(
+    column: $table.perspectiveMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get citationStyle => $composableBuilder(
+    column: $table.citationStyle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get confidenceMode => $composableBuilder(
+    column: $table.confidenceMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get responseStyle => $composableBuilder(
+    column: $table.responseStyle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get languagePreference => $composableBuilder(
+    column: $table.languagePreference,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get ttsEnabled => $composableBuilder(
+    column: $table.ttsEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get voiceId =>
+      $composableBuilder(column: $table.voiceId, builder: (column) => column);
+
+  GeneratedColumn<String> get voicePlaybackSettingsJson => $composableBuilder(
+    column: $table.voicePlaybackSettingsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$AssistantProfileTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AssistantProfileTableTable,
+          AssistantProfileTableData,
+          $$AssistantProfileTableTableFilterComposer,
+          $$AssistantProfileTableTableOrderingComposer,
+          $$AssistantProfileTableTableAnnotationComposer,
+          $$AssistantProfileTableTableCreateCompanionBuilder,
+          $$AssistantProfileTableTableUpdateCompanionBuilder,
+          (
+            AssistantProfileTableData,
+            BaseReferences<
+              _$AppDatabase,
+              $AssistantProfileTableTable,
+              AssistantProfileTableData
+            >,
+          ),
+          AssistantProfileTableData,
+          PrefetchHooks Function()
+        > {
+  $$AssistantProfileTableTableTableManager(
+    _$AppDatabase db,
+    $AssistantProfileTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AssistantProfileTableTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$AssistantProfileTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$AssistantProfileTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
+                Value<String?> customSystemPrompt = const Value.absent(),
+                Value<String> defaultMadhhab = const Value.absent(),
+                Value<String> perspectiveMode = const Value.absent(),
+                Value<String> citationStyle = const Value.absent(),
+                Value<String> confidenceMode = const Value.absent(),
+                Value<String> responseStyle = const Value.absent(),
+                Value<String> languagePreference = const Value.absent(),
+                Value<bool> ttsEnabled = const Value.absent(),
+                Value<String?> voiceId = const Value.absent(),
+                Value<String?> voicePlaybackSettingsJson = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AssistantProfileTableCompanion(
+                id: id,
+                displayName: displayName,
+                customSystemPrompt: customSystemPrompt,
+                defaultMadhhab: defaultMadhhab,
+                perspectiveMode: perspectiveMode,
+                citationStyle: citationStyle,
+                confidenceMode: confidenceMode,
+                responseStyle: responseStyle,
+                languagePreference: languagePreference,
+                ttsEnabled: ttsEnabled,
+                voiceId: voiceId,
+                voicePlaybackSettingsJson: voicePlaybackSettingsJson,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String displayName,
+                Value<String?> customSystemPrompt = const Value.absent(),
+                Value<String> defaultMadhhab = const Value.absent(),
+                Value<String> perspectiveMode = const Value.absent(),
+                Value<String> citationStyle = const Value.absent(),
+                Value<String> confidenceMode = const Value.absent(),
+                Value<String> responseStyle = const Value.absent(),
+                Value<String> languagePreference = const Value.absent(),
+                Value<bool> ttsEnabled = const Value.absent(),
+                Value<String?> voiceId = const Value.absent(),
+                Value<String?> voicePlaybackSettingsJson = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => AssistantProfileTableCompanion.insert(
+                id: id,
+                displayName: displayName,
+                customSystemPrompt: customSystemPrompt,
+                defaultMadhhab: defaultMadhhab,
+                perspectiveMode: perspectiveMode,
+                citationStyle: citationStyle,
+                confidenceMode: confidenceMode,
+                responseStyle: responseStyle,
+                languagePreference: languagePreference,
+                ttsEnabled: ttsEnabled,
+                voiceId: voiceId,
+                voicePlaybackSettingsJson: voicePlaybackSettingsJson,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AssistantProfileTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AssistantProfileTableTable,
+      AssistantProfileTableData,
+      $$AssistantProfileTableTableFilterComposer,
+      $$AssistantProfileTableTableOrderingComposer,
+      $$AssistantProfileTableTableAnnotationComposer,
+      $$AssistantProfileTableTableCreateCompanionBuilder,
+      $$AssistantProfileTableTableUpdateCompanionBuilder,
+      (
+        AssistantProfileTableData,
+        BaseReferences<
+          _$AppDatabase,
+          $AssistantProfileTableTable,
+          AssistantProfileTableData
+        >,
+      ),
+      AssistantProfileTableData,
+      PrefetchHooks Function()
+    >;
+typedef $$PrivacySettingsTableTableCreateCompanionBuilder =
+    PrivacySettingsTableCompanion Function({
+      required String id,
+      Value<int> modeIndex,
+      Value<bool> userAcknowledgedWebDisclosure,
+      Value<DateTime?> lastModeChangeAt,
+      Value<String?> configuredSearchProvider,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$PrivacySettingsTableTableUpdateCompanionBuilder =
+    PrivacySettingsTableCompanion Function({
+      Value<String> id,
+      Value<int> modeIndex,
+      Value<bool> userAcknowledgedWebDisclosure,
+      Value<DateTime?> lastModeChangeAt,
+      Value<String?> configuredSearchProvider,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$PrivacySettingsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $PrivacySettingsTableTable> {
+  $$PrivacySettingsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get modeIndex => $composableBuilder(
+    column: $table.modeIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get userAcknowledgedWebDisclosure => $composableBuilder(
+    column: $table.userAcknowledgedWebDisclosure,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastModeChangeAt => $composableBuilder(
+    column: $table.lastModeChangeAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get configuredSearchProvider => $composableBuilder(
+    column: $table.configuredSearchProvider,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PrivacySettingsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $PrivacySettingsTableTable> {
+  $$PrivacySettingsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get modeIndex => $composableBuilder(
+    column: $table.modeIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get userAcknowledgedWebDisclosure => $composableBuilder(
+    column: $table.userAcknowledgedWebDisclosure,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastModeChangeAt => $composableBuilder(
+    column: $table.lastModeChangeAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get configuredSearchProvider => $composableBuilder(
+    column: $table.configuredSearchProvider,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PrivacySettingsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PrivacySettingsTableTable> {
+  $$PrivacySettingsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get modeIndex =>
+      $composableBuilder(column: $table.modeIndex, builder: (column) => column);
+
+  GeneratedColumn<bool> get userAcknowledgedWebDisclosure => $composableBuilder(
+    column: $table.userAcknowledgedWebDisclosure,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastModeChangeAt => $composableBuilder(
+    column: $table.lastModeChangeAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get configuredSearchProvider => $composableBuilder(
+    column: $table.configuredSearchProvider,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$PrivacySettingsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PrivacySettingsTableTable,
+          PrivacySettingsTableData,
+          $$PrivacySettingsTableTableFilterComposer,
+          $$PrivacySettingsTableTableOrderingComposer,
+          $$PrivacySettingsTableTableAnnotationComposer,
+          $$PrivacySettingsTableTableCreateCompanionBuilder,
+          $$PrivacySettingsTableTableUpdateCompanionBuilder,
+          (
+            PrivacySettingsTableData,
+            BaseReferences<
+              _$AppDatabase,
+              $PrivacySettingsTableTable,
+              PrivacySettingsTableData
+            >,
+          ),
+          PrivacySettingsTableData,
+          PrefetchHooks Function()
+        > {
+  $$PrivacySettingsTableTableTableManager(
+    _$AppDatabase db,
+    $PrivacySettingsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PrivacySettingsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PrivacySettingsTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PrivacySettingsTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> modeIndex = const Value.absent(),
+                Value<bool> userAcknowledgedWebDisclosure =
+                    const Value.absent(),
+                Value<DateTime?> lastModeChangeAt = const Value.absent(),
+                Value<String?> configuredSearchProvider = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PrivacySettingsTableCompanion(
+                id: id,
+                modeIndex: modeIndex,
+                userAcknowledgedWebDisclosure: userAcknowledgedWebDisclosure,
+                lastModeChangeAt: lastModeChangeAt,
+                configuredSearchProvider: configuredSearchProvider,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<int> modeIndex = const Value.absent(),
+                Value<bool> userAcknowledgedWebDisclosure =
+                    const Value.absent(),
+                Value<DateTime?> lastModeChangeAt = const Value.absent(),
+                Value<String?> configuredSearchProvider = const Value.absent(),
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PrivacySettingsTableCompanion.insert(
+                id: id,
+                modeIndex: modeIndex,
+                userAcknowledgedWebDisclosure: userAcknowledgedWebDisclosure,
+                lastModeChangeAt: lastModeChangeAt,
+                configuredSearchProvider: configuredSearchProvider,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PrivacySettingsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PrivacySettingsTableTable,
+      PrivacySettingsTableData,
+      $$PrivacySettingsTableTableFilterComposer,
+      $$PrivacySettingsTableTableOrderingComposer,
+      $$PrivacySettingsTableTableAnnotationComposer,
+      $$PrivacySettingsTableTableCreateCompanionBuilder,
+      $$PrivacySettingsTableTableUpdateCompanionBuilder,
+      (
+        PrivacySettingsTableData,
+        BaseReferences<
+          _$AppDatabase,
+          $PrivacySettingsTableTable,
+          PrivacySettingsTableData
+        >,
+      ),
+      PrivacySettingsTableData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -15330,4 +17327,8 @@ class $AppDatabaseManager {
       );
   $$TtsAudioCacheTableTableTableManager get ttsAudioCacheTable =>
       $$TtsAudioCacheTableTableTableManager(_db, _db.ttsAudioCacheTable);
+  $$AssistantProfileTableTableTableManager get assistantProfileTable =>
+      $$AssistantProfileTableTableTableManager(_db, _db.assistantProfileTable);
+  $$PrivacySettingsTableTableTableManager get privacySettingsTable =>
+      $$PrivacySettingsTableTableTableManager(_db, _db.privacySettingsTable);
 }
