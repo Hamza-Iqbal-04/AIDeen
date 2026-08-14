@@ -1,0 +1,24 @@
+## 0.0.6
+
+* Updated Apple SwiftPM native pin to `leehack/llamadart-native@b9803`.
+
+## 0.0.5
+
+* Updated Apple SwiftPM native pin to `leehack/llamadart-native@b9776`.
+
+## 0.0.4
+
+* Updated Apple SwiftPM native pin to `leehack/llamadart-native@b9744`.
+
+## 0.0.3
+
+* Updated Apple SwiftPM native pin to `leehack/llamadart-native@b9694`.
+
+## 0.0.2
+
+* Updated Apple SwiftPM native pin to `leehack/llamadart-native@b9587`.
+
+## 0.0.1
+
+* Initial Flutter Apple SwiftPM companion package for `llamadart` llama.cpp /
+  GGUF runtime linking, pinned to `leehack/llamadart-native@b9547`.
