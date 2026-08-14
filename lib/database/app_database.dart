@@ -184,7 +184,11 @@ class AppDatabase extends _$AppDatabase {
 QueryExecutor _openConnection() {
   return LazyDatabase(() async {
     final dbFolder = await getApplicationDocumentsDirectory();
-    final file = File(p.join(dbFolder.path, 'private_tavern.sqlite'));
-    return NativeDatabase.createInBackground(file);
+    final newFile = File(p.join(dbFolder.path, 'aideen.sqlite'));
+    final oldFile = File(p.join(dbFolder.path, 'private_tavern.sqlite'));
+    if (!await newFile.exists() && await oldFile.exists()) {
+      await oldFile.rename(newFile.path);
+    }
+    return NativeDatabase.createInBackground(newFile);
   });
 }

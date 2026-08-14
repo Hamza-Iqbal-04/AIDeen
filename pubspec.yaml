@@ -1,4 +1,4 @@
-name: private_tavern
+name: aideen
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -47,7 +47,6 @@ dependencies:
   # FFI & Local AI
   llamadart: ^0.8.10
   gguf: ^0.1.0
-  dinja: ^1.0.0
 
   # Utility & JSON Serialization
   ffi: ^2.2.0
@@ -131,7 +130,7 @@ flutter:
 flutter_launcher_icons:
   android: false
   ios: true
-  image_path: "assets/images/PT.png"
+  image_path: "assets/images/aideen.png"
   remove_alpha_ios: true
 
 dependency_overrides:

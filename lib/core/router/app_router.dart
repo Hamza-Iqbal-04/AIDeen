@@ -10,11 +10,8 @@ import '../../features/characters/presentation/screens/character_editor_screen.d
 import '../../features/chat/presentation/screens/chat_list_screen.dart';
 import '../../features/chat/presentation/screens/chat_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
-import '../../features/lorebook/presentation/screens/lorebook_editor_screen.dart';
 import '../../features/prompt_engine/presentation/screens/prompt_inspector_screen.dart';
 import '../../features/prompt_engine/presentation/screens/context_manager_screen.dart';
-import '../../features/lorebook/presentation/screens/lore_inspector_screen.dart';
-import '../../features/story_knowledge/presentation/screens/story_knowledge_screen.dart';
 import '../../features/voice/presentation/screens/voice_library_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -48,14 +45,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                   return CharacterEditorScreen(characterId: id);
                 },
               ),
-              GoRoute(
-                path: 'lorebook/:id',
-                parentNavigatorKey: _rootNavigatorKey,
-                builder: (context, state) {
-                  final id = state.pathParameters['id'];
-                  return LorebookEditorScreen(characterId: id);
-                },
-              ),
             ],
           ),
           GoRoute(
@@ -84,22 +73,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) {
                       final id = state.pathParameters['id']!;
                       return ContextManagerScreen(chatId: id);
-                    },
-                  ),
-                  GoRoute(
-                    path: 'lore_inspector',
-                    parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) {
-                      final id = state.pathParameters['id']!;
-                      return LoreInspectorScreen(chatId: id);
-                    },
-                  ),
-                  GoRoute(
-                    path: 'story_knowledge',
-                    parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) {
-                      final id = state.pathParameters['id']!;
-                      return StoryKnowledgeScreen(chatId: id);
                     },
                   ),
                 ],
@@ -175,9 +148,9 @@ class MainNavigationShell extends StatelessWidget {
                   context: context,
                   index: 0,
                   currentIndex: currentIndex,
-                  icon: CupertinoIcons.person_2,
-                  activeIcon: CupertinoIcons.person_2_fill,
-                  label: 'Characters',
+                  icon: CupertinoIcons.sparkles,
+                  activeIcon: CupertinoIcons.sparkles,
+                  label: 'Assistant',
                   route: '/characters',
                 ),
                 _buildNavItem(

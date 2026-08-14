@@ -298,7 +298,7 @@ packages:
     source: hosted
     version: "3.1.1"
   dinja:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: dinja
       sha256: "34d4e569ceb3d900ab061f16cae947223968cc63d2484a8a4710d5ecfa4ae3a2"

@@ -81,7 +81,7 @@ class DeveloperResourceStats {
 }
 
 class ResourceMonitorService {
-  static const _channel = MethodChannel('private_tavern/system_monitor');
+  static const _channel = MethodChannel('aideen/system_monitor');
   final LlamaCppDatasource _datasource;
 
   final _statsController = StreamController<DeveloperResourceStats>.broadcast();

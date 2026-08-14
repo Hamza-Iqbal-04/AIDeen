@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:private_tavern/features/voice/domain/entities/voice_playback_settings.dart';
+import 'package:aideen/features/voice/domain/entities/voice_playback_settings.dart';
 
 part 'character.freezed.dart';
 part 'character.g.dart';
