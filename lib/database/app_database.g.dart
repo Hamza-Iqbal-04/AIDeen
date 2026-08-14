@@ -10038,6 +10038,2344 @@ class PrivacySettingsTableCompanion
   }
 }
 
+class $SurahTableTable extends SurahTable
+    with TableInfo<$SurahTableTable, Surah> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SurahTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameArabicMeta = const VerificationMeta(
+    'nameArabic',
+  );
+  @override
+  late final GeneratedColumn<String> nameArabic = GeneratedColumn<String>(
+    'name_arabic',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameEnglishMeta = const VerificationMeta(
+    'nameEnglish',
+  );
+  @override
+  late final GeneratedColumn<String> nameEnglish = GeneratedColumn<String>(
+    'name_english',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameTranslatedMeta = const VerificationMeta(
+    'nameTranslated',
+  );
+  @override
+  late final GeneratedColumn<String> nameTranslated = GeneratedColumn<String>(
+    'name_translated',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _revelationTypeMeta = const VerificationMeta(
+    'revelationType',
+  );
+  @override
+  late final GeneratedColumn<String> revelationType = GeneratedColumn<String>(
+    'revelation_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalVersesMeta = const VerificationMeta(
+    'totalVerses',
+  );
+  @override
+  late final GeneratedColumn<int> totalVerses = GeneratedColumn<int>(
+    'total_verses',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    nameArabic,
+    nameEnglish,
+    nameTranslated,
+    revelationType,
+    totalVerses,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'surah_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Surah> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name_arabic')) {
+      context.handle(
+        _nameArabicMeta,
+        nameArabic.isAcceptableOrUnknown(data['name_arabic']!, _nameArabicMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameArabicMeta);
+    }
+    if (data.containsKey('name_english')) {
+      context.handle(
+        _nameEnglishMeta,
+        nameEnglish.isAcceptableOrUnknown(
+          data['name_english']!,
+          _nameEnglishMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_nameEnglishMeta);
+    }
+    if (data.containsKey('name_translated')) {
+      context.handle(
+        _nameTranslatedMeta,
+        nameTranslated.isAcceptableOrUnknown(
+          data['name_translated']!,
+          _nameTranslatedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_nameTranslatedMeta);
+    }
+    if (data.containsKey('revelation_type')) {
+      context.handle(
+        _revelationTypeMeta,
+        revelationType.isAcceptableOrUnknown(
+          data['revelation_type']!,
+          _revelationTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_revelationTypeMeta);
+    }
+    if (data.containsKey('total_verses')) {
+      context.handle(
+        _totalVersesMeta,
+        totalVerses.isAcceptableOrUnknown(
+          data['total_verses']!,
+          _totalVersesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_totalVersesMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Surah map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Surah(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      nameArabic: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_arabic'],
+      )!,
+      nameEnglish: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_english'],
+      )!,
+      nameTranslated: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_translated'],
+      )!,
+      revelationType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}revelation_type'],
+      )!,
+      totalVerses: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_verses'],
+      )!,
+    );
+  }
+
+  @override
+  $SurahTableTable createAlias(String alias) {
+    return $SurahTableTable(attachedDatabase, alias);
+  }
+}
+
+class Surah extends DataClass implements Insertable<Surah> {
+  final int id;
+  final String nameArabic;
+  final String nameEnglish;
+  final String nameTranslated;
+  final String revelationType;
+  final int totalVerses;
+  const Surah({
+    required this.id,
+    required this.nameArabic,
+    required this.nameEnglish,
+    required this.nameTranslated,
+    required this.revelationType,
+    required this.totalVerses,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name_arabic'] = Variable<String>(nameArabic);
+    map['name_english'] = Variable<String>(nameEnglish);
+    map['name_translated'] = Variable<String>(nameTranslated);
+    map['revelation_type'] = Variable<String>(revelationType);
+    map['total_verses'] = Variable<int>(totalVerses);
+    return map;
+  }
+
+  SurahTableCompanion toCompanion(bool nullToAbsent) {
+    return SurahTableCompanion(
+      id: Value(id),
+      nameArabic: Value(nameArabic),
+      nameEnglish: Value(nameEnglish),
+      nameTranslated: Value(nameTranslated),
+      revelationType: Value(revelationType),
+      totalVerses: Value(totalVerses),
+    );
+  }
+
+  factory Surah.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Surah(
+      id: serializer.fromJson<int>(json['id']),
+      nameArabic: serializer.fromJson<String>(json['nameArabic']),
+      nameEnglish: serializer.fromJson<String>(json['nameEnglish']),
+      nameTranslated: serializer.fromJson<String>(json['nameTranslated']),
+      revelationType: serializer.fromJson<String>(json['revelationType']),
+      totalVerses: serializer.fromJson<int>(json['totalVerses']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'nameArabic': serializer.toJson<String>(nameArabic),
+      'nameEnglish': serializer.toJson<String>(nameEnglish),
+      'nameTranslated': serializer.toJson<String>(nameTranslated),
+      'revelationType': serializer.toJson<String>(revelationType),
+      'totalVerses': serializer.toJson<int>(totalVerses),
+    };
+  }
+
+  Surah copyWith({
+    int? id,
+    String? nameArabic,
+    String? nameEnglish,
+    String? nameTranslated,
+    String? revelationType,
+    int? totalVerses,
+  }) => Surah(
+    id: id ?? this.id,
+    nameArabic: nameArabic ?? this.nameArabic,
+    nameEnglish: nameEnglish ?? this.nameEnglish,
+    nameTranslated: nameTranslated ?? this.nameTranslated,
+    revelationType: revelationType ?? this.revelationType,
+    totalVerses: totalVerses ?? this.totalVerses,
+  );
+  Surah copyWithCompanion(SurahTableCompanion data) {
+    return Surah(
+      id: data.id.present ? data.id.value : this.id,
+      nameArabic: data.nameArabic.present
+          ? data.nameArabic.value
+          : this.nameArabic,
+      nameEnglish: data.nameEnglish.present
+          ? data.nameEnglish.value
+          : this.nameEnglish,
+      nameTranslated: data.nameTranslated.present
+          ? data.nameTranslated.value
+          : this.nameTranslated,
+      revelationType: data.revelationType.present
+          ? data.revelationType.value
+          : this.revelationType,
+      totalVerses: data.totalVerses.present
+          ? data.totalVerses.value
+          : this.totalVerses,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Surah(')
+          ..write('id: $id, ')
+          ..write('nameArabic: $nameArabic, ')
+          ..write('nameEnglish: $nameEnglish, ')
+          ..write('nameTranslated: $nameTranslated, ')
+          ..write('revelationType: $revelationType, ')
+          ..write('totalVerses: $totalVerses')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    nameArabic,
+    nameEnglish,
+    nameTranslated,
+    revelationType,
+    totalVerses,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Surah &&
+          other.id == this.id &&
+          other.nameArabic == this.nameArabic &&
+          other.nameEnglish == this.nameEnglish &&
+          other.nameTranslated == this.nameTranslated &&
+          other.revelationType == this.revelationType &&
+          other.totalVerses == this.totalVerses);
+}
+
+class SurahTableCompanion extends UpdateCompanion<Surah> {
+  final Value<int> id;
+  final Value<String> nameArabic;
+  final Value<String> nameEnglish;
+  final Value<String> nameTranslated;
+  final Value<String> revelationType;
+  final Value<int> totalVerses;
+  const SurahTableCompanion({
+    this.id = const Value.absent(),
+    this.nameArabic = const Value.absent(),
+    this.nameEnglish = const Value.absent(),
+    this.nameTranslated = const Value.absent(),
+    this.revelationType = const Value.absent(),
+    this.totalVerses = const Value.absent(),
+  });
+  SurahTableCompanion.insert({
+    this.id = const Value.absent(),
+    required String nameArabic,
+    required String nameEnglish,
+    required String nameTranslated,
+    required String revelationType,
+    required int totalVerses,
+  }) : nameArabic = Value(nameArabic),
+       nameEnglish = Value(nameEnglish),
+       nameTranslated = Value(nameTranslated),
+       revelationType = Value(revelationType),
+       totalVerses = Value(totalVerses);
+  static Insertable<Surah> custom({
+    Expression<int>? id,
+    Expression<String>? nameArabic,
+    Expression<String>? nameEnglish,
+    Expression<String>? nameTranslated,
+    Expression<String>? revelationType,
+    Expression<int>? totalVerses,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (nameArabic != null) 'name_arabic': nameArabic,
+      if (nameEnglish != null) 'name_english': nameEnglish,
+      if (nameTranslated != null) 'name_translated': nameTranslated,
+      if (revelationType != null) 'revelation_type': revelationType,
+      if (totalVerses != null) 'total_verses': totalVerses,
+    });
+  }
+
+  SurahTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? nameArabic,
+    Value<String>? nameEnglish,
+    Value<String>? nameTranslated,
+    Value<String>? revelationType,
+    Value<int>? totalVerses,
+  }) {
+    return SurahTableCompanion(
+      id: id ?? this.id,
+      nameArabic: nameArabic ?? this.nameArabic,
+      nameEnglish: nameEnglish ?? this.nameEnglish,
+      nameTranslated: nameTranslated ?? this.nameTranslated,
+      revelationType: revelationType ?? this.revelationType,
+      totalVerses: totalVerses ?? this.totalVerses,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (nameArabic.present) {
+      map['name_arabic'] = Variable<String>(nameArabic.value);
+    }
+    if (nameEnglish.present) {
+      map['name_english'] = Variable<String>(nameEnglish.value);
+    }
+    if (nameTranslated.present) {
+      map['name_translated'] = Variable<String>(nameTranslated.value);
+    }
+    if (revelationType.present) {
+      map['revelation_type'] = Variable<String>(revelationType.value);
+    }
+    if (totalVerses.present) {
+      map['total_verses'] = Variable<int>(totalVerses.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SurahTableCompanion(')
+          ..write('id: $id, ')
+          ..write('nameArabic: $nameArabic, ')
+          ..write('nameEnglish: $nameEnglish, ')
+          ..write('nameTranslated: $nameTranslated, ')
+          ..write('revelationType: $revelationType, ')
+          ..write('totalVerses: $totalVerses')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AyahTableTable extends AyahTable with TableInfo<$AyahTableTable, Ayah> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AyahTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _surahIdMeta = const VerificationMeta(
+    'surahId',
+  );
+  @override
+  late final GeneratedColumn<int> surahId = GeneratedColumn<int>(
+    'surah_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'REFERENCES surah_table(id)',
+  );
+  static const VerificationMeta _verseNumberMeta = const VerificationMeta(
+    'verseNumber',
+  );
+  @override
+  late final GeneratedColumn<int> verseNumber = GeneratedColumn<int>(
+    'verse_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _textArabicMeta = const VerificationMeta(
+    'textArabic',
+  );
+  @override
+  late final GeneratedColumn<String> textArabic = GeneratedColumn<String>(
+    'text_arabic',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _textEnglishMeta = const VerificationMeta(
+    'textEnglish',
+  );
+  @override
+  late final GeneratedColumn<String> textEnglish = GeneratedColumn<String>(
+    'text_english',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _juzMeta = const VerificationMeta('juz');
+  @override
+  late final GeneratedColumn<int> juz = GeneratedColumn<int>(
+    'juz',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pageMeta = const VerificationMeta('page');
+  @override
+  late final GeneratedColumn<int> page = GeneratedColumn<int>(
+    'page',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    surahId,
+    verseNumber,
+    textArabic,
+    textEnglish,
+    juz,
+    page,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ayah_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Ayah> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('surah_id')) {
+      context.handle(
+        _surahIdMeta,
+        surahId.isAcceptableOrUnknown(data['surah_id']!, _surahIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_surahIdMeta);
+    }
+    if (data.containsKey('verse_number')) {
+      context.handle(
+        _verseNumberMeta,
+        verseNumber.isAcceptableOrUnknown(
+          data['verse_number']!,
+          _verseNumberMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_verseNumberMeta);
+    }
+    if (data.containsKey('text_arabic')) {
+      context.handle(
+        _textArabicMeta,
+        textArabic.isAcceptableOrUnknown(data['text_arabic']!, _textArabicMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_textArabicMeta);
+    }
+    if (data.containsKey('text_english')) {
+      context.handle(
+        _textEnglishMeta,
+        textEnglish.isAcceptableOrUnknown(
+          data['text_english']!,
+          _textEnglishMeta,
+        ),
+      );
+    }
+    if (data.containsKey('juz')) {
+      context.handle(
+        _juzMeta,
+        juz.isAcceptableOrUnknown(data['juz']!, _juzMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_juzMeta);
+    }
+    if (data.containsKey('page')) {
+      context.handle(
+        _pageMeta,
+        page.isAcceptableOrUnknown(data['page']!, _pageMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Ayah map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Ayah(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      surahId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}surah_id'],
+      )!,
+      verseNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}verse_number'],
+      )!,
+      textArabic: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}text_arabic'],
+      )!,
+      textEnglish: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}text_english'],
+      ),
+      juz: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}juz'],
+      )!,
+      page: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}page'],
+      ),
+    );
+  }
+
+  @override
+  $AyahTableTable createAlias(String alias) {
+    return $AyahTableTable(attachedDatabase, alias);
+  }
+}
+
+class Ayah extends DataClass implements Insertable<Ayah> {
+  final int id;
+  final int surahId;
+  final int verseNumber;
+  final String textArabic;
+  final String? textEnglish;
+  final int juz;
+  final int? page;
+  const Ayah({
+    required this.id,
+    required this.surahId,
+    required this.verseNumber,
+    required this.textArabic,
+    this.textEnglish,
+    required this.juz,
+    this.page,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['surah_id'] = Variable<int>(surahId);
+    map['verse_number'] = Variable<int>(verseNumber);
+    map['text_arabic'] = Variable<String>(textArabic);
+    if (!nullToAbsent || textEnglish != null) {
+      map['text_english'] = Variable<String>(textEnglish);
+    }
+    map['juz'] = Variable<int>(juz);
+    if (!nullToAbsent || page != null) {
+      map['page'] = Variable<int>(page);
+    }
+    return map;
+  }
+
+  AyahTableCompanion toCompanion(bool nullToAbsent) {
+    return AyahTableCompanion(
+      id: Value(id),
+      surahId: Value(surahId),
+      verseNumber: Value(verseNumber),
+      textArabic: Value(textArabic),
+      textEnglish: textEnglish == null && nullToAbsent
+          ? const Value.absent()
+          : Value(textEnglish),
+      juz: Value(juz),
+      page: page == null && nullToAbsent ? const Value.absent() : Value(page),
+    );
+  }
+
+  factory Ayah.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Ayah(
+      id: serializer.fromJson<int>(json['id']),
+      surahId: serializer.fromJson<int>(json['surahId']),
+      verseNumber: serializer.fromJson<int>(json['verseNumber']),
+      textArabic: serializer.fromJson<String>(json['textArabic']),
+      textEnglish: serializer.fromJson<String?>(json['textEnglish']),
+      juz: serializer.fromJson<int>(json['juz']),
+      page: serializer.fromJson<int?>(json['page']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'surahId': serializer.toJson<int>(surahId),
+      'verseNumber': serializer.toJson<int>(verseNumber),
+      'textArabic': serializer.toJson<String>(textArabic),
+      'textEnglish': serializer.toJson<String?>(textEnglish),
+      'juz': serializer.toJson<int>(juz),
+      'page': serializer.toJson<int?>(page),
+    };
+  }
+
+  Ayah copyWith({
+    int? id,
+    int? surahId,
+    int? verseNumber,
+    String? textArabic,
+    Value<String?> textEnglish = const Value.absent(),
+    int? juz,
+    Value<int?> page = const Value.absent(),
+  }) => Ayah(
+    id: id ?? this.id,
+    surahId: surahId ?? this.surahId,
+    verseNumber: verseNumber ?? this.verseNumber,
+    textArabic: textArabic ?? this.textArabic,
+    textEnglish: textEnglish.present ? textEnglish.value : this.textEnglish,
+    juz: juz ?? this.juz,
+    page: page.present ? page.value : this.page,
+  );
+  Ayah copyWithCompanion(AyahTableCompanion data) {
+    return Ayah(
+      id: data.id.present ? data.id.value : this.id,
+      surahId: data.surahId.present ? data.surahId.value : this.surahId,
+      verseNumber: data.verseNumber.present
+          ? data.verseNumber.value
+          : this.verseNumber,
+      textArabic: data.textArabic.present
+          ? data.textArabic.value
+          : this.textArabic,
+      textEnglish: data.textEnglish.present
+          ? data.textEnglish.value
+          : this.textEnglish,
+      juz: data.juz.present ? data.juz.value : this.juz,
+      page: data.page.present ? data.page.value : this.page,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Ayah(')
+          ..write('id: $id, ')
+          ..write('surahId: $surahId, ')
+          ..write('verseNumber: $verseNumber, ')
+          ..write('textArabic: $textArabic, ')
+          ..write('textEnglish: $textEnglish, ')
+          ..write('juz: $juz, ')
+          ..write('page: $page')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, surahId, verseNumber, textArabic, textEnglish, juz, page);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Ayah &&
+          other.id == this.id &&
+          other.surahId == this.surahId &&
+          other.verseNumber == this.verseNumber &&
+          other.textArabic == this.textArabic &&
+          other.textEnglish == this.textEnglish &&
+          other.juz == this.juz &&
+          other.page == this.page);
+}
+
+class AyahTableCompanion extends UpdateCompanion<Ayah> {
+  final Value<int> id;
+  final Value<int> surahId;
+  final Value<int> verseNumber;
+  final Value<String> textArabic;
+  final Value<String?> textEnglish;
+  final Value<int> juz;
+  final Value<int?> page;
+  const AyahTableCompanion({
+    this.id = const Value.absent(),
+    this.surahId = const Value.absent(),
+    this.verseNumber = const Value.absent(),
+    this.textArabic = const Value.absent(),
+    this.textEnglish = const Value.absent(),
+    this.juz = const Value.absent(),
+    this.page = const Value.absent(),
+  });
+  AyahTableCompanion.insert({
+    this.id = const Value.absent(),
+    required int surahId,
+    required int verseNumber,
+    required String textArabic,
+    this.textEnglish = const Value.absent(),
+    required int juz,
+    this.page = const Value.absent(),
+  }) : surahId = Value(surahId),
+       verseNumber = Value(verseNumber),
+       textArabic = Value(textArabic),
+       juz = Value(juz);
+  static Insertable<Ayah> custom({
+    Expression<int>? id,
+    Expression<int>? surahId,
+    Expression<int>? verseNumber,
+    Expression<String>? textArabic,
+    Expression<String>? textEnglish,
+    Expression<int>? juz,
+    Expression<int>? page,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (surahId != null) 'surah_id': surahId,
+      if (verseNumber != null) 'verse_number': verseNumber,
+      if (textArabic != null) 'text_arabic': textArabic,
+      if (textEnglish != null) 'text_english': textEnglish,
+      if (juz != null) 'juz': juz,
+      if (page != null) 'page': page,
+    });
+  }
+
+  AyahTableCompanion copyWith({
+    Value<int>? id,
+    Value<int>? surahId,
+    Value<int>? verseNumber,
+    Value<String>? textArabic,
+    Value<String?>? textEnglish,
+    Value<int>? juz,
+    Value<int?>? page,
+  }) {
+    return AyahTableCompanion(
+      id: id ?? this.id,
+      surahId: surahId ?? this.surahId,
+      verseNumber: verseNumber ?? this.verseNumber,
+      textArabic: textArabic ?? this.textArabic,
+      textEnglish: textEnglish ?? this.textEnglish,
+      juz: juz ?? this.juz,
+      page: page ?? this.page,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (surahId.present) {
+      map['surah_id'] = Variable<int>(surahId.value);
+    }
+    if (verseNumber.present) {
+      map['verse_number'] = Variable<int>(verseNumber.value);
+    }
+    if (textArabic.present) {
+      map['text_arabic'] = Variable<String>(textArabic.value);
+    }
+    if (textEnglish.present) {
+      map['text_english'] = Variable<String>(textEnglish.value);
+    }
+    if (juz.present) {
+      map['juz'] = Variable<int>(juz.value);
+    }
+    if (page.present) {
+      map['page'] = Variable<int>(page.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AyahTableCompanion(')
+          ..write('id: $id, ')
+          ..write('surahId: $surahId, ')
+          ..write('verseNumber: $verseNumber, ')
+          ..write('textArabic: $textArabic, ')
+          ..write('textEnglish: $textEnglish, ')
+          ..write('juz: $juz, ')
+          ..write('page: $page')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TafsirTableTable extends TafsirTable
+    with TableInfo<$TafsirTableTable, Tafsir> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TafsirTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _ayahIdMeta = const VerificationMeta('ayahId');
+  @override
+  late final GeneratedColumn<int> ayahId = GeneratedColumn<int>(
+    'ayah_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'REFERENCES ayah_table(id)',
+  );
+  static const VerificationMeta _scholarIdMeta = const VerificationMeta(
+    'scholarId',
+  );
+  @override
+  late final GeneratedColumn<String> scholarId = GeneratedColumn<String>(
+    'scholar_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tafsirTextMeta = const VerificationMeta(
+    'tafsirText',
+  );
+  @override
+  late final GeneratedColumn<String> tafsirText = GeneratedColumn<String>(
+    'text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, ayahId, scholarId, tafsirText];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tafsir_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Tafsir> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('ayah_id')) {
+      context.handle(
+        _ayahIdMeta,
+        ayahId.isAcceptableOrUnknown(data['ayah_id']!, _ayahIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ayahIdMeta);
+    }
+    if (data.containsKey('scholar_id')) {
+      context.handle(
+        _scholarIdMeta,
+        scholarId.isAcceptableOrUnknown(data['scholar_id']!, _scholarIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scholarIdMeta);
+    }
+    if (data.containsKey('text')) {
+      context.handle(
+        _tafsirTextMeta,
+        tafsirText.isAcceptableOrUnknown(data['text']!, _tafsirTextMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tafsirTextMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Tafsir map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Tafsir(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      ayahId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ayah_id'],
+      )!,
+      scholarId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scholar_id'],
+      )!,
+      tafsirText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}text'],
+      )!,
+    );
+  }
+
+  @override
+  $TafsirTableTable createAlias(String alias) {
+    return $TafsirTableTable(attachedDatabase, alias);
+  }
+}
+
+class Tafsir extends DataClass implements Insertable<Tafsir> {
+  final int id;
+  final int ayahId;
+  final String scholarId;
+  final String tafsirText;
+  const Tafsir({
+    required this.id,
+    required this.ayahId,
+    required this.scholarId,
+    required this.tafsirText,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['ayah_id'] = Variable<int>(ayahId);
+    map['scholar_id'] = Variable<String>(scholarId);
+    map['text'] = Variable<String>(tafsirText);
+    return map;
+  }
+
+  TafsirTableCompanion toCompanion(bool nullToAbsent) {
+    return TafsirTableCompanion(
+      id: Value(id),
+      ayahId: Value(ayahId),
+      scholarId: Value(scholarId),
+      tafsirText: Value(tafsirText),
+    );
+  }
+
+  factory Tafsir.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Tafsir(
+      id: serializer.fromJson<int>(json['id']),
+      ayahId: serializer.fromJson<int>(json['ayahId']),
+      scholarId: serializer.fromJson<String>(json['scholarId']),
+      tafsirText: serializer.fromJson<String>(json['tafsirText']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'ayahId': serializer.toJson<int>(ayahId),
+      'scholarId': serializer.toJson<String>(scholarId),
+      'tafsirText': serializer.toJson<String>(tafsirText),
+    };
+  }
+
+  Tafsir copyWith({
+    int? id,
+    int? ayahId,
+    String? scholarId,
+    String? tafsirText,
+  }) => Tafsir(
+    id: id ?? this.id,
+    ayahId: ayahId ?? this.ayahId,
+    scholarId: scholarId ?? this.scholarId,
+    tafsirText: tafsirText ?? this.tafsirText,
+  );
+  Tafsir copyWithCompanion(TafsirTableCompanion data) {
+    return Tafsir(
+      id: data.id.present ? data.id.value : this.id,
+      ayahId: data.ayahId.present ? data.ayahId.value : this.ayahId,
+      scholarId: data.scholarId.present ? data.scholarId.value : this.scholarId,
+      tafsirText: data.tafsirText.present
+          ? data.tafsirText.value
+          : this.tafsirText,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Tafsir(')
+          ..write('id: $id, ')
+          ..write('ayahId: $ayahId, ')
+          ..write('scholarId: $scholarId, ')
+          ..write('tafsirText: $tafsirText')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, ayahId, scholarId, tafsirText);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Tafsir &&
+          other.id == this.id &&
+          other.ayahId == this.ayahId &&
+          other.scholarId == this.scholarId &&
+          other.tafsirText == this.tafsirText);
+}
+
+class TafsirTableCompanion extends UpdateCompanion<Tafsir> {
+  final Value<int> id;
+  final Value<int> ayahId;
+  final Value<String> scholarId;
+  final Value<String> tafsirText;
+  const TafsirTableCompanion({
+    this.id = const Value.absent(),
+    this.ayahId = const Value.absent(),
+    this.scholarId = const Value.absent(),
+    this.tafsirText = const Value.absent(),
+  });
+  TafsirTableCompanion.insert({
+    this.id = const Value.absent(),
+    required int ayahId,
+    required String scholarId,
+    required String tafsirText,
+  }) : ayahId = Value(ayahId),
+       scholarId = Value(scholarId),
+       tafsirText = Value(tafsirText);
+  static Insertable<Tafsir> custom({
+    Expression<int>? id,
+    Expression<int>? ayahId,
+    Expression<String>? scholarId,
+    Expression<String>? tafsirText,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ayahId != null) 'ayah_id': ayahId,
+      if (scholarId != null) 'scholar_id': scholarId,
+      if (tafsirText != null) 'text': tafsirText,
+    });
+  }
+
+  TafsirTableCompanion copyWith({
+    Value<int>? id,
+    Value<int>? ayahId,
+    Value<String>? scholarId,
+    Value<String>? tafsirText,
+  }) {
+    return TafsirTableCompanion(
+      id: id ?? this.id,
+      ayahId: ayahId ?? this.ayahId,
+      scholarId: scholarId ?? this.scholarId,
+      tafsirText: tafsirText ?? this.tafsirText,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (ayahId.present) {
+      map['ayah_id'] = Variable<int>(ayahId.value);
+    }
+    if (scholarId.present) {
+      map['scholar_id'] = Variable<String>(scholarId.value);
+    }
+    if (tafsirText.present) {
+      map['text'] = Variable<String>(tafsirText.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TafsirTableCompanion(')
+          ..write('id: $id, ')
+          ..write('ayahId: $ayahId, ')
+          ..write('scholarId: $scholarId, ')
+          ..write('tafsirText: $tafsirText')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HadithCollectionTableTable extends HadithCollectionTable
+    with TableInfo<$HadithCollectionTableTable, HadithCollection> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HadithCollectionTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalHadithMeta = const VerificationMeta(
+    'totalHadith',
+  );
+  @override
+  late final GeneratedColumn<int> totalHadith = GeneratedColumn<int>(
+    'total_hadith',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, totalHadith];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'hadith_collection_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HadithCollection> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('total_hadith')) {
+      context.handle(
+        _totalHadithMeta,
+        totalHadith.isAcceptableOrUnknown(
+          data['total_hadith']!,
+          _totalHadithMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  HadithCollection map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HadithCollection(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      totalHadith: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_hadith'],
+      ),
+    );
+  }
+
+  @override
+  $HadithCollectionTableTable createAlias(String alias) {
+    return $HadithCollectionTableTable(attachedDatabase, alias);
+  }
+}
+
+class HadithCollection extends DataClass
+    implements Insertable<HadithCollection> {
+  final String id;
+  final String name;
+  final int? totalHadith;
+  const HadithCollection({
+    required this.id,
+    required this.name,
+    this.totalHadith,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || totalHadith != null) {
+      map['total_hadith'] = Variable<int>(totalHadith);
+    }
+    return map;
+  }
+
+  HadithCollectionTableCompanion toCompanion(bool nullToAbsent) {
+    return HadithCollectionTableCompanion(
+      id: Value(id),
+      name: Value(name),
+      totalHadith: totalHadith == null && nullToAbsent
+          ? const Value.absent()
+          : Value(totalHadith),
+    );
+  }
+
+  factory HadithCollection.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HadithCollection(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      totalHadith: serializer.fromJson<int?>(json['totalHadith']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'totalHadith': serializer.toJson<int?>(totalHadith),
+    };
+  }
+
+  HadithCollection copyWith({
+    String? id,
+    String? name,
+    Value<int?> totalHadith = const Value.absent(),
+  }) => HadithCollection(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    totalHadith: totalHadith.present ? totalHadith.value : this.totalHadith,
+  );
+  HadithCollection copyWithCompanion(HadithCollectionTableCompanion data) {
+    return HadithCollection(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      totalHadith: data.totalHadith.present
+          ? data.totalHadith.value
+          : this.totalHadith,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HadithCollection(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('totalHadith: $totalHadith')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, totalHadith);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HadithCollection &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.totalHadith == this.totalHadith);
+}
+
+class HadithCollectionTableCompanion extends UpdateCompanion<HadithCollection> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<int?> totalHadith;
+  final Value<int> rowid;
+  const HadithCollectionTableCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.totalHadith = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HadithCollectionTableCompanion.insert({
+    required String id,
+    required String name,
+    this.totalHadith = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name);
+  static Insertable<HadithCollection> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<int>? totalHadith,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (totalHadith != null) 'total_hadith': totalHadith,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HadithCollectionTableCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<int?>? totalHadith,
+    Value<int>? rowid,
+  }) {
+    return HadithCollectionTableCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      totalHadith: totalHadith ?? this.totalHadith,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (totalHadith.present) {
+      map['total_hadith'] = Variable<int>(totalHadith.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HadithCollectionTableCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('totalHadith: $totalHadith, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HadithBookTableTable extends HadithBookTable
+    with TableInfo<$HadithBookTableTable, HadithBook> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HadithBookTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _collectionIdMeta = const VerificationMeta(
+    'collectionId',
+  );
+  @override
+  late final GeneratedColumn<String> collectionId = GeneratedColumn<String>(
+    'collection_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'REFERENCES hadith_collection_table(id)',
+  );
+  static const VerificationMeta _bookNumberMeta = const VerificationMeta(
+    'bookNumber',
+  );
+  @override
+  late final GeneratedColumn<int> bookNumber = GeneratedColumn<int>(
+    'book_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameArabicMeta = const VerificationMeta(
+    'nameArabic',
+  );
+  @override
+  late final GeneratedColumn<String> nameArabic = GeneratedColumn<String>(
+    'name_arabic',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameEnglishMeta = const VerificationMeta(
+    'nameEnglish',
+  );
+  @override
+  late final GeneratedColumn<String> nameEnglish = GeneratedColumn<String>(
+    'name_english',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    collectionId,
+    bookNumber,
+    nameArabic,
+    nameEnglish,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'hadith_book_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HadithBook> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('collection_id')) {
+      context.handle(
+        _collectionIdMeta,
+        collectionId.isAcceptableOrUnknown(
+          data['collection_id']!,
+          _collectionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_collectionIdMeta);
+    }
+    if (data.containsKey('book_number')) {
+      context.handle(
+        _bookNumberMeta,
+        bookNumber.isAcceptableOrUnknown(data['book_number']!, _bookNumberMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bookNumberMeta);
+    }
+    if (data.containsKey('name_arabic')) {
+      context.handle(
+        _nameArabicMeta,
+        nameArabic.isAcceptableOrUnknown(data['name_arabic']!, _nameArabicMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameArabicMeta);
+    }
+    if (data.containsKey('name_english')) {
+      context.handle(
+        _nameEnglishMeta,
+        nameEnglish.isAcceptableOrUnknown(
+          data['name_english']!,
+          _nameEnglishMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  HadithBook map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HadithBook(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      collectionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}collection_id'],
+      )!,
+      bookNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}book_number'],
+      )!,
+      nameArabic: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_arabic'],
+      )!,
+      nameEnglish: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_english'],
+      ),
+    );
+  }
+
+  @override
+  $HadithBookTableTable createAlias(String alias) {
+    return $HadithBookTableTable(attachedDatabase, alias);
+  }
+}
+
+class HadithBook extends DataClass implements Insertable<HadithBook> {
+  final int id;
+  final String collectionId;
+  final int bookNumber;
+  final String nameArabic;
+  final String? nameEnglish;
+  const HadithBook({
+    required this.id,
+    required this.collectionId,
+    required this.bookNumber,
+    required this.nameArabic,
+    this.nameEnglish,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['collection_id'] = Variable<String>(collectionId);
+    map['book_number'] = Variable<int>(bookNumber);
+    map['name_arabic'] = Variable<String>(nameArabic);
+    if (!nullToAbsent || nameEnglish != null) {
+      map['name_english'] = Variable<String>(nameEnglish);
+    }
+    return map;
+  }
+
+  HadithBookTableCompanion toCompanion(bool nullToAbsent) {
+    return HadithBookTableCompanion(
+      id: Value(id),
+      collectionId: Value(collectionId),
+      bookNumber: Value(bookNumber),
+      nameArabic: Value(nameArabic),
+      nameEnglish: nameEnglish == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nameEnglish),
+    );
+  }
+
+  factory HadithBook.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HadithBook(
+      id: serializer.fromJson<int>(json['id']),
+      collectionId: serializer.fromJson<String>(json['collectionId']),
+      bookNumber: serializer.fromJson<int>(json['bookNumber']),
+      nameArabic: serializer.fromJson<String>(json['nameArabic']),
+      nameEnglish: serializer.fromJson<String?>(json['nameEnglish']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'collectionId': serializer.toJson<String>(collectionId),
+      'bookNumber': serializer.toJson<int>(bookNumber),
+      'nameArabic': serializer.toJson<String>(nameArabic),
+      'nameEnglish': serializer.toJson<String?>(nameEnglish),
+    };
+  }
+
+  HadithBook copyWith({
+    int? id,
+    String? collectionId,
+    int? bookNumber,
+    String? nameArabic,
+    Value<String?> nameEnglish = const Value.absent(),
+  }) => HadithBook(
+    id: id ?? this.id,
+    collectionId: collectionId ?? this.collectionId,
+    bookNumber: bookNumber ?? this.bookNumber,
+    nameArabic: nameArabic ?? this.nameArabic,
+    nameEnglish: nameEnglish.present ? nameEnglish.value : this.nameEnglish,
+  );
+  HadithBook copyWithCompanion(HadithBookTableCompanion data) {
+    return HadithBook(
+      id: data.id.present ? data.id.value : this.id,
+      collectionId: data.collectionId.present
+          ? data.collectionId.value
+          : this.collectionId,
+      bookNumber: data.bookNumber.present
+          ? data.bookNumber.value
+          : this.bookNumber,
+      nameArabic: data.nameArabic.present
+          ? data.nameArabic.value
+          : this.nameArabic,
+      nameEnglish: data.nameEnglish.present
+          ? data.nameEnglish.value
+          : this.nameEnglish,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HadithBook(')
+          ..write('id: $id, ')
+          ..write('collectionId: $collectionId, ')
+          ..write('bookNumber: $bookNumber, ')
+          ..write('nameArabic: $nameArabic, ')
+          ..write('nameEnglish: $nameEnglish')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, collectionId, bookNumber, nameArabic, nameEnglish);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HadithBook &&
+          other.id == this.id &&
+          other.collectionId == this.collectionId &&
+          other.bookNumber == this.bookNumber &&
+          other.nameArabic == this.nameArabic &&
+          other.nameEnglish == this.nameEnglish);
+}
+
+class HadithBookTableCompanion extends UpdateCompanion<HadithBook> {
+  final Value<int> id;
+  final Value<String> collectionId;
+  final Value<int> bookNumber;
+  final Value<String> nameArabic;
+  final Value<String?> nameEnglish;
+  const HadithBookTableCompanion({
+    this.id = const Value.absent(),
+    this.collectionId = const Value.absent(),
+    this.bookNumber = const Value.absent(),
+    this.nameArabic = const Value.absent(),
+    this.nameEnglish = const Value.absent(),
+  });
+  HadithBookTableCompanion.insert({
+    this.id = const Value.absent(),
+    required String collectionId,
+    required int bookNumber,
+    required String nameArabic,
+    this.nameEnglish = const Value.absent(),
+  }) : collectionId = Value(collectionId),
+       bookNumber = Value(bookNumber),
+       nameArabic = Value(nameArabic);
+  static Insertable<HadithBook> custom({
+    Expression<int>? id,
+    Expression<String>? collectionId,
+    Expression<int>? bookNumber,
+    Expression<String>? nameArabic,
+    Expression<String>? nameEnglish,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (collectionId != null) 'collection_id': collectionId,
+      if (bookNumber != null) 'book_number': bookNumber,
+      if (nameArabic != null) 'name_arabic': nameArabic,
+      if (nameEnglish != null) 'name_english': nameEnglish,
+    });
+  }
+
+  HadithBookTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? collectionId,
+    Value<int>? bookNumber,
+    Value<String>? nameArabic,
+    Value<String?>? nameEnglish,
+  }) {
+    return HadithBookTableCompanion(
+      id: id ?? this.id,
+      collectionId: collectionId ?? this.collectionId,
+      bookNumber: bookNumber ?? this.bookNumber,
+      nameArabic: nameArabic ?? this.nameArabic,
+      nameEnglish: nameEnglish ?? this.nameEnglish,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (collectionId.present) {
+      map['collection_id'] = Variable<String>(collectionId.value);
+    }
+    if (bookNumber.present) {
+      map['book_number'] = Variable<int>(bookNumber.value);
+    }
+    if (nameArabic.present) {
+      map['name_arabic'] = Variable<String>(nameArabic.value);
+    }
+    if (nameEnglish.present) {
+      map['name_english'] = Variable<String>(nameEnglish.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HadithBookTableCompanion(')
+          ..write('id: $id, ')
+          ..write('collectionId: $collectionId, ')
+          ..write('bookNumber: $bookNumber, ')
+          ..write('nameArabic: $nameArabic, ')
+          ..write('nameEnglish: $nameEnglish')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HadithTableTable extends HadithTable
+    with TableInfo<$HadithTableTable, Hadith> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HadithTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _collectionIdMeta = const VerificationMeta(
+    'collectionId',
+  );
+  @override
+  late final GeneratedColumn<String> collectionId = GeneratedColumn<String>(
+    'collection_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'REFERENCES hadith_collection_table(id)',
+  );
+  static const VerificationMeta _bookIdMeta = const VerificationMeta('bookId');
+  @override
+  late final GeneratedColumn<int> bookId = GeneratedColumn<int>(
+    'book_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'REFERENCES hadith_book_table(id)',
+  );
+  static const VerificationMeta _hadithNumberMeta = const VerificationMeta(
+    'hadithNumber',
+  );
+  @override
+  late final GeneratedColumn<String> hadithNumber = GeneratedColumn<String>(
+    'hadith_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _textArabicMeta = const VerificationMeta(
+    'textArabic',
+  );
+  @override
+  late final GeneratedColumn<String> textArabic = GeneratedColumn<String>(
+    'text_arabic',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _textEnglishMeta = const VerificationMeta(
+    'textEnglish',
+  );
+  @override
+  late final GeneratedColumn<String> textEnglish = GeneratedColumn<String>(
+    'text_english',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _narratorMeta = const VerificationMeta(
+    'narrator',
+  );
+  @override
+  late final GeneratedColumn<String> narrator = GeneratedColumn<String>(
+    'narrator',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _gradeMeta = const VerificationMeta('grade');
+  @override
+  late final GeneratedColumn<String> grade = GeneratedColumn<String>(
+    'grade',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    collectionId,
+    bookId,
+    hadithNumber,
+    textArabic,
+    textEnglish,
+    narrator,
+    grade,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'hadith_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Hadith> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('collection_id')) {
+      context.handle(
+        _collectionIdMeta,
+        collectionId.isAcceptableOrUnknown(
+          data['collection_id']!,
+          _collectionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_collectionIdMeta);
+    }
+    if (data.containsKey('book_id')) {
+      context.handle(
+        _bookIdMeta,
+        bookId.isAcceptableOrUnknown(data['book_id']!, _bookIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bookIdMeta);
+    }
+    if (data.containsKey('hadith_number')) {
+      context.handle(
+        _hadithNumberMeta,
+        hadithNumber.isAcceptableOrUnknown(
+          data['hadith_number']!,
+          _hadithNumberMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_hadithNumberMeta);
+    }
+    if (data.containsKey('text_arabic')) {
+      context.handle(
+        _textArabicMeta,
+        textArabic.isAcceptableOrUnknown(data['text_arabic']!, _textArabicMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_textArabicMeta);
+    }
+    if (data.containsKey('text_english')) {
+      context.handle(
+        _textEnglishMeta,
+        textEnglish.isAcceptableOrUnknown(
+          data['text_english']!,
+          _textEnglishMeta,
+        ),
+      );
+    }
+    if (data.containsKey('narrator')) {
+      context.handle(
+        _narratorMeta,
+        narrator.isAcceptableOrUnknown(data['narrator']!, _narratorMeta),
+      );
+    }
+    if (data.containsKey('grade')) {
+      context.handle(
+        _gradeMeta,
+        grade.isAcceptableOrUnknown(data['grade']!, _gradeMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Hadith map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Hadith(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      collectionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}collection_id'],
+      )!,
+      bookId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}book_id'],
+      )!,
+      hadithNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hadith_number'],
+      )!,
+      textArabic: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}text_arabic'],
+      )!,
+      textEnglish: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}text_english'],
+      ),
+      narrator: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}narrator'],
+      ),
+      grade: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}grade'],
+      ),
+    );
+  }
+
+  @override
+  $HadithTableTable createAlias(String alias) {
+    return $HadithTableTable(attachedDatabase, alias);
+  }
+}
+
+class Hadith extends DataClass implements Insertable<Hadith> {
+  final int id;
+  final String collectionId;
+  final int bookId;
+  final String hadithNumber;
+  final String textArabic;
+  final String? textEnglish;
+  final String? narrator;
+  final String? grade;
+  const Hadith({
+    required this.id,
+    required this.collectionId,
+    required this.bookId,
+    required this.hadithNumber,
+    required this.textArabic,
+    this.textEnglish,
+    this.narrator,
+    this.grade,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['collection_id'] = Variable<String>(collectionId);
+    map['book_id'] = Variable<int>(bookId);
+    map['hadith_number'] = Variable<String>(hadithNumber);
+    map['text_arabic'] = Variable<String>(textArabic);
+    if (!nullToAbsent || textEnglish != null) {
+      map['text_english'] = Variable<String>(textEnglish);
+    }
+    if (!nullToAbsent || narrator != null) {
+      map['narrator'] = Variable<String>(narrator);
+    }
+    if (!nullToAbsent || grade != null) {
+      map['grade'] = Variable<String>(grade);
+    }
+    return map;
+  }
+
+  HadithTableCompanion toCompanion(bool nullToAbsent) {
+    return HadithTableCompanion(
+      id: Value(id),
+      collectionId: Value(collectionId),
+      bookId: Value(bookId),
+      hadithNumber: Value(hadithNumber),
+      textArabic: Value(textArabic),
+      textEnglish: textEnglish == null && nullToAbsent
+          ? const Value.absent()
+          : Value(textEnglish),
+      narrator: narrator == null && nullToAbsent
+          ? const Value.absent()
+          : Value(narrator),
+      grade: grade == null && nullToAbsent
+          ? const Value.absent()
+          : Value(grade),
+    );
+  }
+
+  factory Hadith.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Hadith(
+      id: serializer.fromJson<int>(json['id']),
+      collectionId: serializer.fromJson<String>(json['collectionId']),
+      bookId: serializer.fromJson<int>(json['bookId']),
+      hadithNumber: serializer.fromJson<String>(json['hadithNumber']),
+      textArabic: serializer.fromJson<String>(json['textArabic']),
+      textEnglish: serializer.fromJson<String?>(json['textEnglish']),
+      narrator: serializer.fromJson<String?>(json['narrator']),
+      grade: serializer.fromJson<String?>(json['grade']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'collectionId': serializer.toJson<String>(collectionId),
+      'bookId': serializer.toJson<int>(bookId),
+      'hadithNumber': serializer.toJson<String>(hadithNumber),
+      'textArabic': serializer.toJson<String>(textArabic),
+      'textEnglish': serializer.toJson<String?>(textEnglish),
+      'narrator': serializer.toJson<String?>(narrator),
+      'grade': serializer.toJson<String?>(grade),
+    };
+  }
+
+  Hadith copyWith({
+    int? id,
+    String? collectionId,
+    int? bookId,
+    String? hadithNumber,
+    String? textArabic,
+    Value<String?> textEnglish = const Value.absent(),
+    Value<String?> narrator = const Value.absent(),
+    Value<String?> grade = const Value.absent(),
+  }) => Hadith(
+    id: id ?? this.id,
+    collectionId: collectionId ?? this.collectionId,
+    bookId: bookId ?? this.bookId,
+    hadithNumber: hadithNumber ?? this.hadithNumber,
+    textArabic: textArabic ?? this.textArabic,
+    textEnglish: textEnglish.present ? textEnglish.value : this.textEnglish,
+    narrator: narrator.present ? narrator.value : this.narrator,
+    grade: grade.present ? grade.value : this.grade,
+  );
+  Hadith copyWithCompanion(HadithTableCompanion data) {
+    return Hadith(
+      id: data.id.present ? data.id.value : this.id,
+      collectionId: data.collectionId.present
+          ? data.collectionId.value
+          : this.collectionId,
+      bookId: data.bookId.present ? data.bookId.value : this.bookId,
+      hadithNumber: data.hadithNumber.present
+          ? data.hadithNumber.value
+          : this.hadithNumber,
+      textArabic: data.textArabic.present
+          ? data.textArabic.value
+          : this.textArabic,
+      textEnglish: data.textEnglish.present
+          ? data.textEnglish.value
+          : this.textEnglish,
+      narrator: data.narrator.present ? data.narrator.value : this.narrator,
+      grade: data.grade.present ? data.grade.value : this.grade,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Hadith(')
+          ..write('id: $id, ')
+          ..write('collectionId: $collectionId, ')
+          ..write('bookId: $bookId, ')
+          ..write('hadithNumber: $hadithNumber, ')
+          ..write('textArabic: $textArabic, ')
+          ..write('textEnglish: $textEnglish, ')
+          ..write('narrator: $narrator, ')
+          ..write('grade: $grade')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    collectionId,
+    bookId,
+    hadithNumber,
+    textArabic,
+    textEnglish,
+    narrator,
+    grade,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Hadith &&
+          other.id == this.id &&
+          other.collectionId == this.collectionId &&
+          other.bookId == this.bookId &&
+          other.hadithNumber == this.hadithNumber &&
+          other.textArabic == this.textArabic &&
+          other.textEnglish == this.textEnglish &&
+          other.narrator == this.narrator &&
+          other.grade == this.grade);
+}
+
+class HadithTableCompanion extends UpdateCompanion<Hadith> {
+  final Value<int> id;
+  final Value<String> collectionId;
+  final Value<int> bookId;
+  final Value<String> hadithNumber;
+  final Value<String> textArabic;
+  final Value<String?> textEnglish;
+  final Value<String?> narrator;
+  final Value<String?> grade;
+  const HadithTableCompanion({
+    this.id = const Value.absent(),
+    this.collectionId = const Value.absent(),
+    this.bookId = const Value.absent(),
+    this.hadithNumber = const Value.absent(),
+    this.textArabic = const Value.absent(),
+    this.textEnglish = const Value.absent(),
+    this.narrator = const Value.absent(),
+    this.grade = const Value.absent(),
+  });
+  HadithTableCompanion.insert({
+    this.id = const Value.absent(),
+    required String collectionId,
+    required int bookId,
+    required String hadithNumber,
+    required String textArabic,
+    this.textEnglish = const Value.absent(),
+    this.narrator = const Value.absent(),
+    this.grade = const Value.absent(),
+  }) : collectionId = Value(collectionId),
+       bookId = Value(bookId),
+       hadithNumber = Value(hadithNumber),
+       textArabic = Value(textArabic);
+  static Insertable<Hadith> custom({
+    Expression<int>? id,
+    Expression<String>? collectionId,
+    Expression<int>? bookId,
+    Expression<String>? hadithNumber,
+    Expression<String>? textArabic,
+    Expression<String>? textEnglish,
+    Expression<String>? narrator,
+    Expression<String>? grade,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (collectionId != null) 'collection_id': collectionId,
+      if (bookId != null) 'book_id': bookId,
+      if (hadithNumber != null) 'hadith_number': hadithNumber,
+      if (textArabic != null) 'text_arabic': textArabic,
+      if (textEnglish != null) 'text_english': textEnglish,
+      if (narrator != null) 'narrator': narrator,
+      if (grade != null) 'grade': grade,
+    });
+  }
+
+  HadithTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? collectionId,
+    Value<int>? bookId,
+    Value<String>? hadithNumber,
+    Value<String>? textArabic,
+    Value<String?>? textEnglish,
+    Value<String?>? narrator,
+    Value<String?>? grade,
+  }) {
+    return HadithTableCompanion(
+      id: id ?? this.id,
+      collectionId: collectionId ?? this.collectionId,
+      bookId: bookId ?? this.bookId,
+      hadithNumber: hadithNumber ?? this.hadithNumber,
+      textArabic: textArabic ?? this.textArabic,
+      textEnglish: textEnglish ?? this.textEnglish,
+      narrator: narrator ?? this.narrator,
+      grade: grade ?? this.grade,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (collectionId.present) {
+      map['collection_id'] = Variable<String>(collectionId.value);
+    }
+    if (bookId.present) {
+      map['book_id'] = Variable<int>(bookId.value);
+    }
+    if (hadithNumber.present) {
+      map['hadith_number'] = Variable<String>(hadithNumber.value);
+    }
+    if (textArabic.present) {
+      map['text_arabic'] = Variable<String>(textArabic.value);
+    }
+    if (textEnglish.present) {
+      map['text_english'] = Variable<String>(textEnglish.value);
+    }
+    if (narrator.present) {
+      map['narrator'] = Variable<String>(narrator.value);
+    }
+    if (grade.present) {
+      map['grade'] = Variable<String>(grade.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HadithTableCompanion(')
+          ..write('id: $id, ')
+          ..write('collectionId: $collectionId, ')
+          ..write('bookId: $bookId, ')
+          ..write('hadithNumber: $hadithNumber, ')
+          ..write('textArabic: $textArabic, ')
+          ..write('textEnglish: $textEnglish, ')
+          ..write('narrator: $narrator, ')
+          ..write('grade: $grade')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -10070,6 +12408,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $AssistantProfileTableTable(this);
   late final $PrivacySettingsTableTable privacySettingsTable =
       $PrivacySettingsTableTable(this);
+  late final $SurahTableTable surahTable = $SurahTableTable(this);
+  late final $AyahTableTable ayahTable = $AyahTableTable(this);
+  late final $TafsirTableTable tafsirTable = $TafsirTableTable(this);
+  late final $HadithCollectionTableTable hadithCollectionTable =
+      $HadithCollectionTableTable(this);
+  late final $HadithBookTableTable hadithBookTable = $HadithBookTableTable(
+    this,
+  );
+  late final $HadithTableTable hadithTable = $HadithTableTable(this);
   late final Index idxMessagesChatIdProcessed = Index(
     'idx_messages_chat_id_processed',
     'CREATE INDEX idx_messages_chat_id_processed ON messages_table (chat_id, story_knowledge_processed)',
@@ -10102,6 +12449,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ttsAudioCacheTable,
     assistantProfileTable,
     privacySettingsTable,
+    surahTable,
+    ayahTable,
+    tafsirTable,
+    hadithCollectionTable,
+    hadithBookTable,
+    hadithTable,
     idxMessagesChatIdProcessed,
     idxStoryKnowledgeChatId,
     idxChatDetectedEntitiesChatId,
@@ -17294,6 +19647,2147 @@ typedef $$PrivacySettingsTableTableProcessedTableManager =
       PrivacySettingsTableData,
       PrefetchHooks Function()
     >;
+typedef $$SurahTableTableCreateCompanionBuilder =
+    SurahTableCompanion Function({
+      Value<int> id,
+      required String nameArabic,
+      required String nameEnglish,
+      required String nameTranslated,
+      required String revelationType,
+      required int totalVerses,
+    });
+typedef $$SurahTableTableUpdateCompanionBuilder =
+    SurahTableCompanion Function({
+      Value<int> id,
+      Value<String> nameArabic,
+      Value<String> nameEnglish,
+      Value<String> nameTranslated,
+      Value<String> revelationType,
+      Value<int> totalVerses,
+    });
+
+final class $$SurahTableTableReferences
+    extends BaseReferences<_$AppDatabase, $SurahTableTable, Surah> {
+  $$SurahTableTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$AyahTableTable, List<Ayah>> _ayahTableRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.ayahTable,
+    aliasName: $_aliasNameGenerator(db.surahTable.id, db.ayahTable.surahId),
+  );
+
+  $$AyahTableTableProcessedTableManager get ayahTableRefs {
+    final manager = $$AyahTableTableTableManager(
+      $_db,
+      $_db.ayahTable,
+    ).filter((f) => f.surahId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_ayahTableRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$SurahTableTableFilterComposer
+    extends Composer<_$AppDatabase, $SurahTableTable> {
+  $$SurahTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameArabic => $composableBuilder(
+    column: $table.nameArabic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameEnglish => $composableBuilder(
+    column: $table.nameEnglish,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameTranslated => $composableBuilder(
+    column: $table.nameTranslated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get revelationType => $composableBuilder(
+    column: $table.revelationType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalVerses => $composableBuilder(
+    column: $table.totalVerses,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> ayahTableRefs(
+    Expression<bool> Function($$AyahTableTableFilterComposer f) f,
+  ) {
+    final $$AyahTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ayahTable,
+      getReferencedColumn: (t) => t.surahId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AyahTableTableFilterComposer(
+            $db: $db,
+            $table: $db.ayahTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SurahTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $SurahTableTable> {
+  $$SurahTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameArabic => $composableBuilder(
+    column: $table.nameArabic,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameEnglish => $composableBuilder(
+    column: $table.nameEnglish,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameTranslated => $composableBuilder(
+    column: $table.nameTranslated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get revelationType => $composableBuilder(
+    column: $table.revelationType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalVerses => $composableBuilder(
+    column: $table.totalVerses,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SurahTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SurahTableTable> {
+  $$SurahTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get nameArabic => $composableBuilder(
+    column: $table.nameArabic,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get nameEnglish => $composableBuilder(
+    column: $table.nameEnglish,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get nameTranslated => $composableBuilder(
+    column: $table.nameTranslated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get revelationType => $composableBuilder(
+    column: $table.revelationType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get totalVerses => $composableBuilder(
+    column: $table.totalVerses,
+    builder: (column) => column,
+  );
+
+  Expression<T> ayahTableRefs<T extends Object>(
+    Expression<T> Function($$AyahTableTableAnnotationComposer a) f,
+  ) {
+    final $$AyahTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ayahTable,
+      getReferencedColumn: (t) => t.surahId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AyahTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.ayahTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SurahTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SurahTableTable,
+          Surah,
+          $$SurahTableTableFilterComposer,
+          $$SurahTableTableOrderingComposer,
+          $$SurahTableTableAnnotationComposer,
+          $$SurahTableTableCreateCompanionBuilder,
+          $$SurahTableTableUpdateCompanionBuilder,
+          (Surah, $$SurahTableTableReferences),
+          Surah,
+          PrefetchHooks Function({bool ayahTableRefs})
+        > {
+  $$SurahTableTableTableManager(_$AppDatabase db, $SurahTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SurahTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SurahTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SurahTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> nameArabic = const Value.absent(),
+                Value<String> nameEnglish = const Value.absent(),
+                Value<String> nameTranslated = const Value.absent(),
+                Value<String> revelationType = const Value.absent(),
+                Value<int> totalVerses = const Value.absent(),
+              }) => SurahTableCompanion(
+                id: id,
+                nameArabic: nameArabic,
+                nameEnglish: nameEnglish,
+                nameTranslated: nameTranslated,
+                revelationType: revelationType,
+                totalVerses: totalVerses,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String nameArabic,
+                required String nameEnglish,
+                required String nameTranslated,
+                required String revelationType,
+                required int totalVerses,
+              }) => SurahTableCompanion.insert(
+                id: id,
+                nameArabic: nameArabic,
+                nameEnglish: nameEnglish,
+                nameTranslated: nameTranslated,
+                revelationType: revelationType,
+                totalVerses: totalVerses,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$SurahTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({ayahTableRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (ayahTableRefs) db.ayahTable],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (ayahTableRefs)
+                    await $_getPrefetchedData<Surah, $SurahTableTable, Ayah>(
+                      currentTable: table,
+                      referencedTable: $$SurahTableTableReferences
+                          ._ayahTableRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$SurahTableTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).ayahTableRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.surahId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SurahTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SurahTableTable,
+      Surah,
+      $$SurahTableTableFilterComposer,
+      $$SurahTableTableOrderingComposer,
+      $$SurahTableTableAnnotationComposer,
+      $$SurahTableTableCreateCompanionBuilder,
+      $$SurahTableTableUpdateCompanionBuilder,
+      (Surah, $$SurahTableTableReferences),
+      Surah,
+      PrefetchHooks Function({bool ayahTableRefs})
+    >;
+typedef $$AyahTableTableCreateCompanionBuilder =
+    AyahTableCompanion Function({
+      Value<int> id,
+      required int surahId,
+      required int verseNumber,
+      required String textArabic,
+      Value<String?> textEnglish,
+      required int juz,
+      Value<int?> page,
+    });
+typedef $$AyahTableTableUpdateCompanionBuilder =
+    AyahTableCompanion Function({
+      Value<int> id,
+      Value<int> surahId,
+      Value<int> verseNumber,
+      Value<String> textArabic,
+      Value<String?> textEnglish,
+      Value<int> juz,
+      Value<int?> page,
+    });
+
+final class $$AyahTableTableReferences
+    extends BaseReferences<_$AppDatabase, $AyahTableTable, Ayah> {
+  $$AyahTableTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $SurahTableTable _surahIdTable(_$AppDatabase db) =>
+      db.surahTable.createAlias(
+        $_aliasNameGenerator(db.ayahTable.surahId, db.surahTable.id),
+      );
+
+  $$SurahTableTableProcessedTableManager get surahId {
+    final $_column = $_itemColumn<int>('surah_id')!;
+
+    final manager = $$SurahTableTableTableManager(
+      $_db,
+      $_db.surahTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_surahIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AyahTableTableFilterComposer
+    extends Composer<_$AppDatabase, $AyahTableTable> {
+  $$AyahTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get verseNumber => $composableBuilder(
+    column: $table.verseNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get textArabic => $composableBuilder(
+    column: $table.textArabic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get textEnglish => $composableBuilder(
+    column: $table.textEnglish,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get juz => $composableBuilder(
+    column: $table.juz,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SurahTableTableFilterComposer get surahId {
+    final $$SurahTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.surahId,
+      referencedTable: $db.surahTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SurahTableTableFilterComposer(
+            $db: $db,
+            $table: $db.surahTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AyahTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $AyahTableTable> {
+  $$AyahTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get verseNumber => $composableBuilder(
+    column: $table.verseNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get textArabic => $composableBuilder(
+    column: $table.textArabic,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get textEnglish => $composableBuilder(
+    column: $table.textEnglish,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get juz => $composableBuilder(
+    column: $table.juz,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SurahTableTableOrderingComposer get surahId {
+    final $$SurahTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.surahId,
+      referencedTable: $db.surahTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SurahTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.surahTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AyahTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AyahTableTable> {
+  $$AyahTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get verseNumber => $composableBuilder(
+    column: $table.verseNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get textArabic => $composableBuilder(
+    column: $table.textArabic,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get textEnglish => $composableBuilder(
+    column: $table.textEnglish,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get juz =>
+      $composableBuilder(column: $table.juz, builder: (column) => column);
+
+  GeneratedColumn<int> get page =>
+      $composableBuilder(column: $table.page, builder: (column) => column);
+
+  $$SurahTableTableAnnotationComposer get surahId {
+    final $$SurahTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.surahId,
+      referencedTable: $db.surahTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SurahTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.surahTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AyahTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AyahTableTable,
+          Ayah,
+          $$AyahTableTableFilterComposer,
+          $$AyahTableTableOrderingComposer,
+          $$AyahTableTableAnnotationComposer,
+          $$AyahTableTableCreateCompanionBuilder,
+          $$AyahTableTableUpdateCompanionBuilder,
+          (Ayah, $$AyahTableTableReferences),
+          Ayah,
+          PrefetchHooks Function({bool surahId})
+        > {
+  $$AyahTableTableTableManager(_$AppDatabase db, $AyahTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AyahTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AyahTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AyahTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> surahId = const Value.absent(),
+                Value<int> verseNumber = const Value.absent(),
+                Value<String> textArabic = const Value.absent(),
+                Value<String?> textEnglish = const Value.absent(),
+                Value<int> juz = const Value.absent(),
+                Value<int?> page = const Value.absent(),
+              }) => AyahTableCompanion(
+                id: id,
+                surahId: surahId,
+                verseNumber: verseNumber,
+                textArabic: textArabic,
+                textEnglish: textEnglish,
+                juz: juz,
+                page: page,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int surahId,
+                required int verseNumber,
+                required String textArabic,
+                Value<String?> textEnglish = const Value.absent(),
+                required int juz,
+                Value<int?> page = const Value.absent(),
+              }) => AyahTableCompanion.insert(
+                id: id,
+                surahId: surahId,
+                verseNumber: verseNumber,
+                textArabic: textArabic,
+                textEnglish: textEnglish,
+                juz: juz,
+                page: page,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$AyahTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({surahId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (surahId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.surahId,
+                                referencedTable: $$AyahTableTableReferences
+                                    ._surahIdTable(db),
+                                referencedColumn: $$AyahTableTableReferences
+                                    ._surahIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AyahTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AyahTableTable,
+      Ayah,
+      $$AyahTableTableFilterComposer,
+      $$AyahTableTableOrderingComposer,
+      $$AyahTableTableAnnotationComposer,
+      $$AyahTableTableCreateCompanionBuilder,
+      $$AyahTableTableUpdateCompanionBuilder,
+      (Ayah, $$AyahTableTableReferences),
+      Ayah,
+      PrefetchHooks Function({bool surahId})
+    >;
+typedef $$TafsirTableTableCreateCompanionBuilder =
+    TafsirTableCompanion Function({
+      Value<int> id,
+      required int ayahId,
+      required String scholarId,
+      required String tafsirText,
+    });
+typedef $$TafsirTableTableUpdateCompanionBuilder =
+    TafsirTableCompanion Function({
+      Value<int> id,
+      Value<int> ayahId,
+      Value<String> scholarId,
+      Value<String> tafsirText,
+    });
+
+class $$TafsirTableTableFilterComposer
+    extends Composer<_$AppDatabase, $TafsirTableTable> {
+  $$TafsirTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ayahId => $composableBuilder(
+    column: $table.ayahId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scholarId => $composableBuilder(
+    column: $table.scholarId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tafsirText => $composableBuilder(
+    column: $table.tafsirText,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TafsirTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $TafsirTableTable> {
+  $$TafsirTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ayahId => $composableBuilder(
+    column: $table.ayahId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scholarId => $composableBuilder(
+    column: $table.scholarId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tafsirText => $composableBuilder(
+    column: $table.tafsirText,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TafsirTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TafsirTableTable> {
+  $$TafsirTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get ayahId =>
+      $composableBuilder(column: $table.ayahId, builder: (column) => column);
+
+  GeneratedColumn<String> get scholarId =>
+      $composableBuilder(column: $table.scholarId, builder: (column) => column);
+
+  GeneratedColumn<String> get tafsirText => $composableBuilder(
+    column: $table.tafsirText,
+    builder: (column) => column,
+  );
+}
+
+class $$TafsirTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TafsirTableTable,
+          Tafsir,
+          $$TafsirTableTableFilterComposer,
+          $$TafsirTableTableOrderingComposer,
+          $$TafsirTableTableAnnotationComposer,
+          $$TafsirTableTableCreateCompanionBuilder,
+          $$TafsirTableTableUpdateCompanionBuilder,
+          (Tafsir, BaseReferences<_$AppDatabase, $TafsirTableTable, Tafsir>),
+          Tafsir,
+          PrefetchHooks Function()
+        > {
+  $$TafsirTableTableTableManager(_$AppDatabase db, $TafsirTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TafsirTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TafsirTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TafsirTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> ayahId = const Value.absent(),
+                Value<String> scholarId = const Value.absent(),
+                Value<String> tafsirText = const Value.absent(),
+              }) => TafsirTableCompanion(
+                id: id,
+                ayahId: ayahId,
+                scholarId: scholarId,
+                tafsirText: tafsirText,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int ayahId,
+                required String scholarId,
+                required String tafsirText,
+              }) => TafsirTableCompanion.insert(
+                id: id,
+                ayahId: ayahId,
+                scholarId: scholarId,
+                tafsirText: tafsirText,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TafsirTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TafsirTableTable,
+      Tafsir,
+      $$TafsirTableTableFilterComposer,
+      $$TafsirTableTableOrderingComposer,
+      $$TafsirTableTableAnnotationComposer,
+      $$TafsirTableTableCreateCompanionBuilder,
+      $$TafsirTableTableUpdateCompanionBuilder,
+      (Tafsir, BaseReferences<_$AppDatabase, $TafsirTableTable, Tafsir>),
+      Tafsir,
+      PrefetchHooks Function()
+    >;
+typedef $$HadithCollectionTableTableCreateCompanionBuilder =
+    HadithCollectionTableCompanion Function({
+      required String id,
+      required String name,
+      Value<int?> totalHadith,
+      Value<int> rowid,
+    });
+typedef $$HadithCollectionTableTableUpdateCompanionBuilder =
+    HadithCollectionTableCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<int?> totalHadith,
+      Value<int> rowid,
+    });
+
+final class $$HadithCollectionTableTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $HadithCollectionTableTable,
+          HadithCollection
+        > {
+  $$HadithCollectionTableTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$HadithBookTableTable, List<HadithBook>>
+  _hadithBookTableRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.hadithBookTable,
+    aliasName: $_aliasNameGenerator(
+      db.hadithCollectionTable.id,
+      db.hadithBookTable.collectionId,
+    ),
+  );
+
+  $$HadithBookTableTableProcessedTableManager get hadithBookTableRefs {
+    final manager = $$HadithBookTableTableTableManager(
+      $_db,
+      $_db.hadithBookTable,
+    ).filter((f) => f.collectionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _hadithBookTableRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$HadithTableTable, List<Hadith>>
+  _hadithTableRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.hadithTable,
+    aliasName: $_aliasNameGenerator(
+      db.hadithCollectionTable.id,
+      db.hadithTable.collectionId,
+    ),
+  );
+
+  $$HadithTableTableProcessedTableManager get hadithTableRefs {
+    final manager = $$HadithTableTableTableManager(
+      $_db,
+      $_db.hadithTable,
+    ).filter((f) => f.collectionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_hadithTableRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$HadithCollectionTableTableFilterComposer
+    extends Composer<_$AppDatabase, $HadithCollectionTableTable> {
+  $$HadithCollectionTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalHadith => $composableBuilder(
+    column: $table.totalHadith,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> hadithBookTableRefs(
+    Expression<bool> Function($$HadithBookTableTableFilterComposer f) f,
+  ) {
+    final $$HadithBookTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.hadithBookTable,
+      getReferencedColumn: (t) => t.collectionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HadithBookTableTableFilterComposer(
+            $db: $db,
+            $table: $db.hadithBookTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> hadithTableRefs(
+    Expression<bool> Function($$HadithTableTableFilterComposer f) f,
+  ) {
+    final $$HadithTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.hadithTable,
+      getReferencedColumn: (t) => t.collectionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HadithTableTableFilterComposer(
+            $db: $db,
+            $table: $db.hadithTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$HadithCollectionTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $HadithCollectionTableTable> {
+  $$HadithCollectionTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalHadith => $composableBuilder(
+    column: $table.totalHadith,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HadithCollectionTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HadithCollectionTableTable> {
+  $$HadithCollectionTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get totalHadith => $composableBuilder(
+    column: $table.totalHadith,
+    builder: (column) => column,
+  );
+
+  Expression<T> hadithBookTableRefs<T extends Object>(
+    Expression<T> Function($$HadithBookTableTableAnnotationComposer a) f,
+  ) {
+    final $$HadithBookTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.hadithBookTable,
+      getReferencedColumn: (t) => t.collectionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HadithBookTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.hadithBookTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> hadithTableRefs<T extends Object>(
+    Expression<T> Function($$HadithTableTableAnnotationComposer a) f,
+  ) {
+    final $$HadithTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.hadithTable,
+      getReferencedColumn: (t) => t.collectionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HadithTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.hadithTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$HadithCollectionTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HadithCollectionTableTable,
+          HadithCollection,
+          $$HadithCollectionTableTableFilterComposer,
+          $$HadithCollectionTableTableOrderingComposer,
+          $$HadithCollectionTableTableAnnotationComposer,
+          $$HadithCollectionTableTableCreateCompanionBuilder,
+          $$HadithCollectionTableTableUpdateCompanionBuilder,
+          (HadithCollection, $$HadithCollectionTableTableReferences),
+          HadithCollection,
+          PrefetchHooks Function({
+            bool hadithBookTableRefs,
+            bool hadithTableRefs,
+          })
+        > {
+  $$HadithCollectionTableTableTableManager(
+    _$AppDatabase db,
+    $HadithCollectionTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HadithCollectionTableTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$HadithCollectionTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$HadithCollectionTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int?> totalHadith = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HadithCollectionTableCompanion(
+                id: id,
+                name: name,
+                totalHadith: totalHadith,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<int?> totalHadith = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HadithCollectionTableCompanion.insert(
+                id: id,
+                name: name,
+                totalHadith: totalHadith,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$HadithCollectionTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({hadithBookTableRefs = false, hadithTableRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (hadithBookTableRefs) db.hadithBookTable,
+                    if (hadithTableRefs) db.hadithTable,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (hadithBookTableRefs)
+                        await $_getPrefetchedData<
+                          HadithCollection,
+                          $HadithCollectionTableTable,
+                          HadithBook
+                        >(
+                          currentTable: table,
+                          referencedTable:
+                              $$HadithCollectionTableTableReferences
+                                  ._hadithBookTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$HadithCollectionTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).hadithBookTableRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.collectionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (hadithTableRefs)
+                        await $_getPrefetchedData<
+                          HadithCollection,
+                          $HadithCollectionTableTable,
+                          Hadith
+                        >(
+                          currentTable: table,
+                          referencedTable:
+                              $$HadithCollectionTableTableReferences
+                                  ._hadithTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$HadithCollectionTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).hadithTableRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.collectionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$HadithCollectionTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HadithCollectionTableTable,
+      HadithCollection,
+      $$HadithCollectionTableTableFilterComposer,
+      $$HadithCollectionTableTableOrderingComposer,
+      $$HadithCollectionTableTableAnnotationComposer,
+      $$HadithCollectionTableTableCreateCompanionBuilder,
+      $$HadithCollectionTableTableUpdateCompanionBuilder,
+      (HadithCollection, $$HadithCollectionTableTableReferences),
+      HadithCollection,
+      PrefetchHooks Function({bool hadithBookTableRefs, bool hadithTableRefs})
+    >;
+typedef $$HadithBookTableTableCreateCompanionBuilder =
+    HadithBookTableCompanion Function({
+      Value<int> id,
+      required String collectionId,
+      required int bookNumber,
+      required String nameArabic,
+      Value<String?> nameEnglish,
+    });
+typedef $$HadithBookTableTableUpdateCompanionBuilder =
+    HadithBookTableCompanion Function({
+      Value<int> id,
+      Value<String> collectionId,
+      Value<int> bookNumber,
+      Value<String> nameArabic,
+      Value<String?> nameEnglish,
+    });
+
+final class $$HadithBookTableTableReferences
+    extends BaseReferences<_$AppDatabase, $HadithBookTableTable, HadithBook> {
+  $$HadithBookTableTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $HadithCollectionTableTable _collectionIdTable(_$AppDatabase db) =>
+      db.hadithCollectionTable.createAlias(
+        $_aliasNameGenerator(
+          db.hadithBookTable.collectionId,
+          db.hadithCollectionTable.id,
+        ),
+      );
+
+  $$HadithCollectionTableTableProcessedTableManager get collectionId {
+    final $_column = $_itemColumn<String>('collection_id')!;
+
+    final manager = $$HadithCollectionTableTableTableManager(
+      $_db,
+      $_db.hadithCollectionTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_collectionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$HadithTableTable, List<Hadith>>
+  _hadithTableRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.hadithTable,
+    aliasName: $_aliasNameGenerator(
+      db.hadithBookTable.id,
+      db.hadithTable.bookId,
+    ),
+  );
+
+  $$HadithTableTableProcessedTableManager get hadithTableRefs {
+    final manager = $$HadithTableTableTableManager(
+      $_db,
+      $_db.hadithTable,
+    ).filter((f) => f.bookId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_hadithTableRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$HadithBookTableTableFilterComposer
+    extends Composer<_$AppDatabase, $HadithBookTableTable> {
+  $$HadithBookTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bookNumber => $composableBuilder(
+    column: $table.bookNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameArabic => $composableBuilder(
+    column: $table.nameArabic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameEnglish => $composableBuilder(
+    column: $table.nameEnglish,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$HadithCollectionTableTableFilterComposer get collectionId {
+    final $$HadithCollectionTableTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.collectionId,
+          referencedTable: $db.hadithCollectionTable,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$HadithCollectionTableTableFilterComposer(
+                $db: $db,
+                $table: $db.hadithCollectionTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  Expression<bool> hadithTableRefs(
+    Expression<bool> Function($$HadithTableTableFilterComposer f) f,
+  ) {
+    final $$HadithTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.hadithTable,
+      getReferencedColumn: (t) => t.bookId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HadithTableTableFilterComposer(
+            $db: $db,
+            $table: $db.hadithTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$HadithBookTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $HadithBookTableTable> {
+  $$HadithBookTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bookNumber => $composableBuilder(
+    column: $table.bookNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameArabic => $composableBuilder(
+    column: $table.nameArabic,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameEnglish => $composableBuilder(
+    column: $table.nameEnglish,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$HadithCollectionTableTableOrderingComposer get collectionId {
+    final $$HadithCollectionTableTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.collectionId,
+          referencedTable: $db.hadithCollectionTable,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$HadithCollectionTableTableOrderingComposer(
+                $db: $db,
+                $table: $db.hadithCollectionTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$HadithBookTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HadithBookTableTable> {
+  $$HadithBookTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get bookNumber => $composableBuilder(
+    column: $table.bookNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get nameArabic => $composableBuilder(
+    column: $table.nameArabic,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get nameEnglish => $composableBuilder(
+    column: $table.nameEnglish,
+    builder: (column) => column,
+  );
+
+  $$HadithCollectionTableTableAnnotationComposer get collectionId {
+    final $$HadithCollectionTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.collectionId,
+          referencedTable: $db.hadithCollectionTable,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$HadithCollectionTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.hadithCollectionTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  Expression<T> hadithTableRefs<T extends Object>(
+    Expression<T> Function($$HadithTableTableAnnotationComposer a) f,
+  ) {
+    final $$HadithTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.hadithTable,
+      getReferencedColumn: (t) => t.bookId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HadithTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.hadithTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$HadithBookTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HadithBookTableTable,
+          HadithBook,
+          $$HadithBookTableTableFilterComposer,
+          $$HadithBookTableTableOrderingComposer,
+          $$HadithBookTableTableAnnotationComposer,
+          $$HadithBookTableTableCreateCompanionBuilder,
+          $$HadithBookTableTableUpdateCompanionBuilder,
+          (HadithBook, $$HadithBookTableTableReferences),
+          HadithBook,
+          PrefetchHooks Function({bool collectionId, bool hadithTableRefs})
+        > {
+  $$HadithBookTableTableTableManager(
+    _$AppDatabase db,
+    $HadithBookTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HadithBookTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HadithBookTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HadithBookTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> collectionId = const Value.absent(),
+                Value<int> bookNumber = const Value.absent(),
+                Value<String> nameArabic = const Value.absent(),
+                Value<String?> nameEnglish = const Value.absent(),
+              }) => HadithBookTableCompanion(
+                id: id,
+                collectionId: collectionId,
+                bookNumber: bookNumber,
+                nameArabic: nameArabic,
+                nameEnglish: nameEnglish,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String collectionId,
+                required int bookNumber,
+                required String nameArabic,
+                Value<String?> nameEnglish = const Value.absent(),
+              }) => HadithBookTableCompanion.insert(
+                id: id,
+                collectionId: collectionId,
+                bookNumber: bookNumber,
+                nameArabic: nameArabic,
+                nameEnglish: nameEnglish,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$HadithBookTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({collectionId = false, hadithTableRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (hadithTableRefs) db.hadithTable,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (collectionId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.collectionId,
+                                    referencedTable:
+                                        $$HadithBookTableTableReferences
+                                            ._collectionIdTable(db),
+                                    referencedColumn:
+                                        $$HadithBookTableTableReferences
+                                            ._collectionIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (hadithTableRefs)
+                        await $_getPrefetchedData<
+                          HadithBook,
+                          $HadithBookTableTable,
+                          Hadith
+                        >(
+                          currentTable: table,
+                          referencedTable: $$HadithBookTableTableReferences
+                              ._hadithTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$HadithBookTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).hadithTableRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.bookId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$HadithBookTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HadithBookTableTable,
+      HadithBook,
+      $$HadithBookTableTableFilterComposer,
+      $$HadithBookTableTableOrderingComposer,
+      $$HadithBookTableTableAnnotationComposer,
+      $$HadithBookTableTableCreateCompanionBuilder,
+      $$HadithBookTableTableUpdateCompanionBuilder,
+      (HadithBook, $$HadithBookTableTableReferences),
+      HadithBook,
+      PrefetchHooks Function({bool collectionId, bool hadithTableRefs})
+    >;
+typedef $$HadithTableTableCreateCompanionBuilder =
+    HadithTableCompanion Function({
+      Value<int> id,
+      required String collectionId,
+      required int bookId,
+      required String hadithNumber,
+      required String textArabic,
+      Value<String?> textEnglish,
+      Value<String?> narrator,
+      Value<String?> grade,
+    });
+typedef $$HadithTableTableUpdateCompanionBuilder =
+    HadithTableCompanion Function({
+      Value<int> id,
+      Value<String> collectionId,
+      Value<int> bookId,
+      Value<String> hadithNumber,
+      Value<String> textArabic,
+      Value<String?> textEnglish,
+      Value<String?> narrator,
+      Value<String?> grade,
+    });
+
+final class $$HadithTableTableReferences
+    extends BaseReferences<_$AppDatabase, $HadithTableTable, Hadith> {
+  $$HadithTableTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $HadithCollectionTableTable _collectionIdTable(_$AppDatabase db) =>
+      db.hadithCollectionTable.createAlias(
+        $_aliasNameGenerator(
+          db.hadithTable.collectionId,
+          db.hadithCollectionTable.id,
+        ),
+      );
+
+  $$HadithCollectionTableTableProcessedTableManager get collectionId {
+    final $_column = $_itemColumn<String>('collection_id')!;
+
+    final manager = $$HadithCollectionTableTableTableManager(
+      $_db,
+      $_db.hadithCollectionTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_collectionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $HadithBookTableTable _bookIdTable(_$AppDatabase db) =>
+      db.hadithBookTable.createAlias(
+        $_aliasNameGenerator(db.hadithTable.bookId, db.hadithBookTable.id),
+      );
+
+  $$HadithBookTableTableProcessedTableManager get bookId {
+    final $_column = $_itemColumn<int>('book_id')!;
+
+    final manager = $$HadithBookTableTableTableManager(
+      $_db,
+      $_db.hadithBookTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_bookIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$HadithTableTableFilterComposer
+    extends Composer<_$AppDatabase, $HadithTableTable> {
+  $$HadithTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hadithNumber => $composableBuilder(
+    column: $table.hadithNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get textArabic => $composableBuilder(
+    column: $table.textArabic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get textEnglish => $composableBuilder(
+    column: $table.textEnglish,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get narrator => $composableBuilder(
+    column: $table.narrator,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get grade => $composableBuilder(
+    column: $table.grade,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$HadithCollectionTableTableFilterComposer get collectionId {
+    final $$HadithCollectionTableTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.collectionId,
+          referencedTable: $db.hadithCollectionTable,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$HadithCollectionTableTableFilterComposer(
+                $db: $db,
+                $table: $db.hadithCollectionTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$HadithBookTableTableFilterComposer get bookId {
+    final $$HadithBookTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.bookId,
+      referencedTable: $db.hadithBookTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HadithBookTableTableFilterComposer(
+            $db: $db,
+            $table: $db.hadithBookTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$HadithTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $HadithTableTable> {
+  $$HadithTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hadithNumber => $composableBuilder(
+    column: $table.hadithNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get textArabic => $composableBuilder(
+    column: $table.textArabic,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get textEnglish => $composableBuilder(
+    column: $table.textEnglish,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get narrator => $composableBuilder(
+    column: $table.narrator,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get grade => $composableBuilder(
+    column: $table.grade,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$HadithCollectionTableTableOrderingComposer get collectionId {
+    final $$HadithCollectionTableTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.collectionId,
+          referencedTable: $db.hadithCollectionTable,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$HadithCollectionTableTableOrderingComposer(
+                $db: $db,
+                $table: $db.hadithCollectionTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$HadithBookTableTableOrderingComposer get bookId {
+    final $$HadithBookTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.bookId,
+      referencedTable: $db.hadithBookTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HadithBookTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.hadithBookTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$HadithTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HadithTableTable> {
+  $$HadithTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get hadithNumber => $composableBuilder(
+    column: $table.hadithNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get textArabic => $composableBuilder(
+    column: $table.textArabic,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get textEnglish => $composableBuilder(
+    column: $table.textEnglish,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get narrator =>
+      $composableBuilder(column: $table.narrator, builder: (column) => column);
+
+  GeneratedColumn<String> get grade =>
+      $composableBuilder(column: $table.grade, builder: (column) => column);
+
+  $$HadithCollectionTableTableAnnotationComposer get collectionId {
+    final $$HadithCollectionTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.collectionId,
+          referencedTable: $db.hadithCollectionTable,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$HadithCollectionTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.hadithCollectionTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$HadithBookTableTableAnnotationComposer get bookId {
+    final $$HadithBookTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.bookId,
+      referencedTable: $db.hadithBookTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HadithBookTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.hadithBookTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$HadithTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HadithTableTable,
+          Hadith,
+          $$HadithTableTableFilterComposer,
+          $$HadithTableTableOrderingComposer,
+          $$HadithTableTableAnnotationComposer,
+          $$HadithTableTableCreateCompanionBuilder,
+          $$HadithTableTableUpdateCompanionBuilder,
+          (Hadith, $$HadithTableTableReferences),
+          Hadith,
+          PrefetchHooks Function({bool collectionId, bool bookId})
+        > {
+  $$HadithTableTableTableManager(_$AppDatabase db, $HadithTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HadithTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HadithTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HadithTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> collectionId = const Value.absent(),
+                Value<int> bookId = const Value.absent(),
+                Value<String> hadithNumber = const Value.absent(),
+                Value<String> textArabic = const Value.absent(),
+                Value<String?> textEnglish = const Value.absent(),
+                Value<String?> narrator = const Value.absent(),
+                Value<String?> grade = const Value.absent(),
+              }) => HadithTableCompanion(
+                id: id,
+                collectionId: collectionId,
+                bookId: bookId,
+                hadithNumber: hadithNumber,
+                textArabic: textArabic,
+                textEnglish: textEnglish,
+                narrator: narrator,
+                grade: grade,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String collectionId,
+                required int bookId,
+                required String hadithNumber,
+                required String textArabic,
+                Value<String?> textEnglish = const Value.absent(),
+                Value<String?> narrator = const Value.absent(),
+                Value<String?> grade = const Value.absent(),
+              }) => HadithTableCompanion.insert(
+                id: id,
+                collectionId: collectionId,
+                bookId: bookId,
+                hadithNumber: hadithNumber,
+                textArabic: textArabic,
+                textEnglish: textEnglish,
+                narrator: narrator,
+                grade: grade,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$HadithTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({collectionId = false, bookId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (collectionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.collectionId,
+                                referencedTable: $$HadithTableTableReferences
+                                    ._collectionIdTable(db),
+                                referencedColumn: $$HadithTableTableReferences
+                                    ._collectionIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+                    if (bookId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.bookId,
+                                referencedTable: $$HadithTableTableReferences
+                                    ._bookIdTable(db),
+                                referencedColumn: $$HadithTableTableReferences
+                                    ._bookIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$HadithTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HadithTableTable,
+      Hadith,
+      $$HadithTableTableFilterComposer,
+      $$HadithTableTableOrderingComposer,
+      $$HadithTableTableAnnotationComposer,
+      $$HadithTableTableCreateCompanionBuilder,
+      $$HadithTableTableUpdateCompanionBuilder,
+      (Hadith, $$HadithTableTableReferences),
+      Hadith,
+      PrefetchHooks Function({bool collectionId, bool bookId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -17331,4 +21825,16 @@ class $AppDatabaseManager {
       $$AssistantProfileTableTableTableManager(_db, _db.assistantProfileTable);
   $$PrivacySettingsTableTableTableManager get privacySettingsTable =>
       $$PrivacySettingsTableTableTableManager(_db, _db.privacySettingsTable);
+  $$SurahTableTableTableManager get surahTable =>
+      $$SurahTableTableTableManager(_db, _db.surahTable);
+  $$AyahTableTableTableManager get ayahTable =>
+      $$AyahTableTableTableManager(_db, _db.ayahTable);
+  $$TafsirTableTableTableManager get tafsirTable =>
+      $$TafsirTableTableTableManager(_db, _db.tafsirTable);
+  $$HadithCollectionTableTableTableManager get hadithCollectionTable =>
+      $$HadithCollectionTableTableTableManager(_db, _db.hadithCollectionTable);
+  $$HadithBookTableTableTableManager get hadithBookTable =>
+      $$HadithBookTableTableTableManager(_db, _db.hadithBookTable);
+  $$HadithTableTableTableManager get hadithTable =>
+      $$HadithTableTableTableManager(_db, _db.hadithTable);
 }

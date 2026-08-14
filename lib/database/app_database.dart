@@ -20,6 +20,13 @@ import 'tables/voice_library_table.dart';
 import 'tables/tts_audio_cache_table.dart';
 import 'tables/assistant_profile_table.dart';
 import 'tables/privacy_settings_table.dart';
+import 'tables/surah_table.dart';
+import 'tables/ayah_table.dart';
+import 'tables/tafsir_table.dart';
+import 'tables/hadith_collection_table.dart';
+import 'tables/hadith_book_table.dart';
+import 'tables/hadith_table.dart';
+
 
 part 'app_database.g.dart';
 
@@ -45,13 +52,19 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   TtsAudioCacheTable,
   AssistantProfileTable,
   PrivacySettingsTable,
+  SurahTable,
+  AyahTable,
+  TafsirTable,
+  HadithCollectionTable,
+  HadithBookTable,
+  HadithTable,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
   AppDatabase.forTesting(QueryExecutor executor) : super(executor);
 
   @override
-  int get schemaVersion => 17;
+  int get schemaVersion => 18;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -180,6 +193,14 @@ class AppDatabase extends _$AppDatabase {
           if (from < 17) {
             await m.createTable(assistantProfileTable);
             await m.createTable(privacySettingsTable);
+          }
+          if (from < 18) {
+            await m.createTable(surahTable);
+            await m.createTable(ayahTable);
+            await m.createTable(tafsirTable);
+            await m.createTable(hadithCollectionTable);
+            await m.createTable(hadithBookTable);
+            await m.createTable(hadithTable);
           }
         },
         beforeOpen: (details) async {
