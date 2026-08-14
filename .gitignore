@@ -48,3 +48,6 @@ app.*.map.json
 /scratch/
 /test/
 /tools/voice_studio/
+
+# Large Model Files
+*.gguf
