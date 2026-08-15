@@ -9,6 +9,8 @@ import '../../../prompt_engine/domain/services/retrieval_context_builder.dart';
 import '../../../prompt_engine/data/services/knowledge_retrieval_engine.dart';
 import '../../../prompt_engine/domain/strategies/knowledge_retrieval_strategy.dart';
 import '../../../prompt_engine/domain/models/retrieval_report.dart';
+import '../../../prompt_engine/domain/models/evidence_state.dart';
+import '../../../prompt_engine/domain/services/evidence_block_builder.dart';
 import 'package:jinja/jinja.dart';
 
 class PromptAssemblyException implements Exception {
@@ -49,6 +51,8 @@ class PromptAssemblerResult {
   final List<RetrievedEntry> injectedKnowledge;
   final List<String> stopSequences;
   final RetrievalReport retrievalReport;
+  final Map<String, RetrievedEntry> sourceMap;
+  final EvidenceState evidenceState;
   /// Internal timing breakdown from a single assembly call.
   final PromptAssemblyTimings timings;
 
@@ -68,6 +72,8 @@ class PromptAssemblerResult {
     required this.injectedKnowledge,
     required this.stopSequences,
     required this.retrievalReport,
+    this.sourceMap = const {},
+    this.evidenceState = EvidenceState.noReliableEvidence,
     required this.timings,
   });
 }
@@ -370,30 +376,13 @@ class PromptAssembler {
     }
     final String knowledgeSection = knowledgeBuffer.toString();
 
-    // Lorebook (and unpinned Story Knowledge in experimental): inserted immediately before the last user message.
-    final loreBuffer = StringBuffer();
-    if (dynamicLoreEntries.isNotEmpty || dynamicStoryKnowledge.isNotEmpty) {
-      loreBuffer.write(
-        '[ISLAMIC EVIDENCE — OVERRIDE PRETRAINED KNOWLEDGE]\n'
-        'These entries are the authoritative Islamic sources. '
-        'If any of your prior knowledge conflicts with these entries, always follow these entries. '
-        'Do not merge or average conflicting information.\n\n'
-      );
-      if (dynamicStoryKnowledge.isNotEmpty) {
-        loreBuffer.write('--- Recent Events & State ---\n');
-        for (final entry in dynamicStoryKnowledge) {
-          loreBuffer.write('• [${entry.category}] ${entry.title}: ${entry.content}\n\n');
-        }
-      }
-      if (dynamicLoreEntries.isNotEmpty) {
-        if (dynamicStoryKnowledge.isNotEmpty) loreBuffer.write('--- Relevant Lore ---\n');
-        for (final entry in dynamicLoreEntries) {
-          loreBuffer.write('• ${entry.title}: ${entry.content}\n\n');
-        }
-      }
-      loreBuffer.write('[END ISLAMIC EVIDENCE]\n');
-    }
-    final String dynamicLoreSection = loreBuffer.toString();
+    // Dynamic Islamic Evidence: inserted immediately before the last user message.
+    final evidenceResult = EvidenceBlockBuilder.build(
+      entries: [...dynamicLoreEntries, ...dynamicStoryKnowledge],
+    );
+    final String dynamicLoreSection = evidenceResult.formattedBlock;
+    final Map<String, RetrievedEntry> sourceMap = evidenceResult.sourceMap;
+    final EvidenceState currentEvidenceState = evidenceResult.evidenceState;
 
 
     // 6. Assemble final prompt text
@@ -599,6 +588,8 @@ class PromptAssembler {
       injectedKnowledge: injectedEntries,
       stopSequences: stopSequences,
       retrievalReport: report,
+      sourceMap: sourceMap,
+      evidenceState: currentEvidenceState,
       timings: PromptAssemblyTimings(
         systemTokenCountMs: systemTokenSw.elapsedMilliseconds,
         retrievalMs: retrievalSw.elapsedMilliseconds,

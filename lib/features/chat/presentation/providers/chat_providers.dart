@@ -5,7 +5,6 @@ import 'package:uuid/uuid.dart';
 import '../../../model_backend/domain/entities/inference_audit_data.dart';
 import '../../../../database/app_database.dart';
 import '../../../assistant/data/repositories/assistant_profile_repository.dart';
-import '../../../assistant/domain/entities/islamic_assistant_profile.dart';
 import '../../data/datasources/chat_local_datasource.dart';
 import '../../data/repositories/chat_repository_impl.dart';
 import '../../domain/entities/chat_session.dart';
@@ -29,6 +28,7 @@ import '../../../prompt_engine/domain/services/entity_resolver.dart';
 import '../../../prompt_engine/presentation/providers/last_retrieval_report_provider.dart';
 import '../../../prompt_engine/domain/models/generation_snapshot.dart';
 import '../../../prompt_engine/presentation/providers/generation_snapshot_provider.dart';
+import '../../../prompt_engine/domain/services/citation_verifier.dart';
 import '../../../settings/presentation/providers/debug_mode_provider.dart';
 import 'last_generation_timings_provider.dart';
 import '../../../voice/presentation/providers/voice_providers.dart';
@@ -1223,6 +1223,27 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
         finalizedWithTokens.content,
         eligibleForPromotion,
       );
+
+      // Run deterministic citation verification on the generated response
+      final citationResult = CitationVerifier.verify(
+        generatedText: finalizedWithTokens.content,
+        sourceMap: assemblerResult.sourceMap,
+        chatId: chatId,
+        messageId: assistantMsgId,
+      );
+
+      _ref.read(latestCitationVerificationProvider(chatId).notifier).state = citationResult;
+      if (citationResult.records.isNotEmpty) {
+        final currentCitations = _ref.read(chatCitationsProvider(chatId));
+        _ref.read(chatCitationsProvider(chatId).notifier).state = [
+          ...currentCitations,
+          ...citationResult.records,
+        ];
+        developer.log(
+          'Citation verification completed: ${citationResult.records.length} citations found (${citationResult.verifiedSourceIds.length} verified).',
+          name: 'CitationVerification',
+        );
+      }
     } else {
       // If empty reply, delete placeholder from state
       state = state.where((m) => m.id != assistantMsgId).toList();
