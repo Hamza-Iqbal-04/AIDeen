@@ -9,7 +9,6 @@ import '../../../chat/domain/entities/chat_message.dart';
 import '../../domain/models/generation_snapshot.dart';
 import '../../domain/models/retrieval_report.dart';
 import '../providers/generation_snapshot_provider.dart';
-import '../../../story_knowledge/presentation/providers/story_knowledge_providers.dart';
 import '../../../model_backend/presentation/providers/resource_monitor_providers.dart';
 import '../../../model_backend/data/services/resource_monitor_service.dart';
 
