@@ -7,13 +7,14 @@ import '../../domain/entities/chat_message.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/content_segment_renderer.dart';
-import '../providers/message_entity_images_provider.dart';
-import 'entity_image_carousel.dart';
 import '../../../voice/presentation/providers/voice_providers.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../../../voice/presentation/widgets/voice_model_download_sheet.dart';
 import '../../../voice/presentation/providers/voice_model_download_provider.dart';
 import '../../../voice/domain/exceptions/model_not_downloaded_exception.dart';
+import '../../../prompt_engine/presentation/providers/prompt_engine_providers.dart';
+import '../../../prompt_engine/domain/models/citation_record.dart';
+import 'citation_chips_widget.dart';
 class MessageBubble extends ConsumerWidget {
   final ChatMessage message;
   final String characterName;
@@ -111,13 +112,15 @@ class MessageBubble extends ConsumerWidget {
     }
 
     final bool isTyping = !isUser && message.content.isEmpty;
+    final allCitations = !isUser ? ref.watch(chatCitationsProvider(message.chatId)) : const <CitationRecord>[];
+    final messageCitations = allCitations.where((c) => c.messageId == message.id).toList();
 
     final bubbleWidget = isTyping
         ? const CupertinoTypingIndicator()
         : Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
-              color: isUser ? const Color(0xFF0A84FF) : const Color(0xFF262629),
+              color: isUser ? AppColors.primary : const Color(0xFF262629),
               borderRadius: isUser
                   ? const BorderRadius.only(
                       topLeft: Radius.circular(20),
@@ -136,21 +139,6 @@ class MessageBubble extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (!isUser && enableOnlineImages && message.content.isNotEmpty)
-                  ref.watch(messageEntityImagesProvider(MessageEntityImagesParams(
-                    message: message,
-                    defaultCharacterName: characterName,
-                    universe: universe,
-                    enableOnlineImages: enableOnlineImages,
-                    mediaType: mediaType,
-                    fandomWiki: fandomWiki,
-                    chatTitle: chatTitle,
-                    characterId: characterId,
-                  ))).when(
-                    data: (entities) => EntityImageCarousel(entities: entities),
-                    loading: () => const SizedBox.shrink(),
-                    error: (_, __) => const SizedBox.shrink(),
-                  ),
                 ContentSegmentRenderer(
                   text: message.content,
                   baseStyle: TextStyle(
@@ -159,6 +147,8 @@ class MessageBubble extends ConsumerWidget {
                     height: 1.25,
                   ),
                 ),
+                if (!isUser && messageCitations.isNotEmpty)
+                  CitationChipsWidget(citations: messageCitations),
               ],
             ),
           );

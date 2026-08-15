@@ -9,7 +9,6 @@ import '../../../model_backend/presentation/providers/model_providers.dart';
 import '../../../lorebook/presentation/providers/lorebook_providers.dart';
 import '../../../story_knowledge/presentation/providers/story_knowledge_providers.dart';
 import '../../../../features/entity_detection/application/pipeline_diagnostics_logger.dart';
-import 'chat_providers.dart';
 
 // Module-level cache for whole-word RegExp objects.
 // Compiled once per unique query string for the lifetime of the app.
