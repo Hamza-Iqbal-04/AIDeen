@@ -29,7 +29,11 @@ class WebEvidenceVerifier {
 
     for (final result in webResults) {
       final domain = result.domain ?? 'trusted-islamic-source';
-      final cleanTitle = '[Web: $domain] ${result.title.replaceAll(RegExp(r'\s+'), ' ').trim()}';
+      final institutionName = _formatInstitutionName(domain);
+      final rawTitle = result.title.replaceAll(RegExp(r'\s+'), ' ').trim();
+      final cleanTitle = rawTitle.toLowerCase().contains(institutionName.toLowerCase())
+          ? rawTitle
+          : '$institutionName — $rawTitle';
 
       // Clean and truncate snippet
       var snippet = result.content.replaceAll(RegExp(r'\s+'), ' ').trim();
@@ -111,5 +115,18 @@ class WebEvidenceVerifier {
     }
 
     return verifiedEntries;
+  }
+
+  static String _formatInstitutionName(String domain) {
+    final lower = domain.toLowerCase();
+    if (lower.contains('seekersguidance')) return 'SeekersGuidance';
+    if (lower.contains('islamqa.info') || lower.contains('islamqa')) return 'IslamQA';
+    if (lower.contains('islamweb')) return 'IslamWeb';
+    if (lower.contains('dar-alifta') || lower.contains('alifta')) return 'Dar al-Ifta';
+    if (lower.contains('dorar')) return 'Dorar.net';
+    if (lower.contains('binbaz')) return 'Imam Ibn Baz Portal';
+    if (lower.contains('quran.com')) return 'Quran.com';
+    if (lower.contains('sunnah.com')) return 'Sunnah.com';
+    return domain.split('.').first;
   }
 }

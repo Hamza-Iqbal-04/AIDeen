@@ -1,11 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../prompt_engine/domain/models/citation_record.dart';
+import '../../../qdi/presentation/providers/qdi_providers.dart';
 
-class SourceDetailBottomSheet extends StatelessWidget {
+class SourceDetailBottomSheet extends ConsumerStatefulWidget {
   final CitationRecord citation;
 
   const SourceDetailBottomSheet({
@@ -23,28 +25,104 @@ class SourceDetailBottomSheet extends StatelessWidget {
   }
 
   @override
+  ConsumerState<SourceDetailBottomSheet> createState() => _SourceDetailBottomSheetState();
+}
+
+class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomSheet> {
+  String _arabicText = '';
+  String _englishText = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _parseInitialText();
+    _resolveAuthenticTextIfNeeded();
+  }
+
+  void _parseInitialText() {
+    final raw = widget.citation.actualText ?? widget.citation.claimedText ?? '';
+    _extractArabicAndEnglish(raw);
+  }
+
+  void _extractArabicAndEnglish(String text) {
+    if (text.isEmpty) return;
+    if (text.contains('Translation:')) {
+      final parts = text.split('Translation:');
+      _arabicText = parts[0].replaceAll(RegExp(r'\[Quran[^\]]+\]|\[Hadith[^\]]+\]'), '').trim();
+      _englishText = parts[1].trim();
+    } else if (text.contains('\n\n')) {
+      final parts = text.split('\n\n');
+      if (parts.length >= 2) {
+        _arabicText = parts[0].trim();
+        _englishText = parts.sublist(1).join('\n\n').trim();
+      } else {
+        _englishText = text.trim();
+      }
+    } else {
+      _englishText = text.trim();
+    }
+  }
+
+  Future<void> _resolveAuthenticTextIfNeeded() async {
+    // If we already have authentic Arabic text and English translation, no extra fetch needed
+    if (_arabicText.isNotEmpty && _englishText.isNotEmpty && !_englishText.startsWith('Retrieved')) {
+      return;
+    }
+
+    final repo = ref.read(islamicKnowledgeRepositoryProvider);
+    final citation = widget.citation;
+
+    try {
+      // 1. Try resolving by Quran chapter:verse
+      final quranMatch = RegExp(r'(\d+)\s*:\s*(\d+)').firstMatch('${citation.sourceId} ${citation.title}');
+      if (quranMatch != null) {
+        final surah = int.tryParse(quranMatch.group(1)!);
+        final ayah = int.tryParse(quranMatch.group(2)!);
+        if (surah != null && ayah != null && surah >= 1 && surah <= 114) {
+          final res = await repo.getAyahText(surah, ayah);
+          if (res != null && res.isNotEmpty && mounted) {
+            setState(() {
+              _extractArabicAndEnglish(res);
+            });
+            return;
+          }
+        }
+      }
+
+      // 2. Try resolving by Hadith collection + number
+      final hadithMatch = RegExp(r'(bukhari|muslim|nawawi)\w*\s*#?(\d+)', caseSensitive: false).firstMatch('${citation.sourceId} ${citation.title}');
+      if (hadithMatch != null) {
+        final coll = hadithMatch.group(1)!;
+        final num = hadithMatch.group(2)!;
+        final res = await repo.resolveCitation('$coll $num');
+        if (res != null && res.isNotEmpty && mounted) {
+          setState(() {
+            _extractArabicAndEnglish(res);
+          });
+          return;
+        }
+      }
+
+      // 3. Fallback resolve by citation title or ID
+      final res = await repo.resolveCitation(citation.sourceId) ?? await repo.resolveCitation(citation.title);
+      if (res != null && res.isNotEmpty && mounted) {
+        setState(() {
+          _extractArabicAndEnglish(res);
+        });
+      }
+    } catch (_) {}
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final citation = widget.citation;
     final bool isQuran = citation.sourceId.toLowerCase().contains('quran') ||
         citation.title.toLowerCase().contains('quran');
     final bool isHadith = citation.sourceId.toLowerCase().contains('bukhari') ||
         citation.sourceId.toLowerCase().contains('muslim') ||
         citation.title.toLowerCase().contains('hadith');
 
-    // Split Arabic and translation if present in actualText
-    String arabicText = '';
-    String englishText = citation.actualText ?? citation.claimedText ?? '';
-
-    if (englishText.contains('Translation:')) {
-      final parts = englishText.split('Translation:');
-      arabicText = parts[0].replaceAll(RegExp(r'\[Quran[^\]]+\]|\[Hadith[^\]]+\]'), '').trim();
-      englishText = parts[1].trim();
-    } else if (englishText.contains('\n\n')) {
-      final parts = englishText.split('\n\n');
-      if (parts.length >= 2) {
-        arabicText = parts[0].trim();
-        englishText = parts.sublist(1).join('\n\n').trim();
-      }
-    }
+    final cleanTitle = citation.title.replaceAll(RegExp(r'\[Web:\s*[^\]]+\]'), '').trim();
 
     return Container(
       constraints: BoxConstraints(
@@ -103,7 +181,7 @@ class SourceDetailBottomSheet extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          citation.title,
+                          cleanTitle,
                           style: AppTypography.titleLarge.copyWith(
                             color: AppColors.textPrimary,
                             fontSize: 18,
@@ -147,13 +225,12 @@ class SourceDetailBottomSheet extends StatelessWidget {
                     color: citation.sourceOrigin == 'web' ? const Color(0xFF0288D1) : const Color(0xFF455A64),
                     icon: citation.sourceOrigin == 'web' ? CupertinoIcons.globe : CupertinoIcons.device_phone_portrait,
                   ),
-                  if (citation.sourceId.isNotEmpty)
-                    _buildBadge(
-                      label: citation.sourceId,
-                      color: AppColors.surfaceLight,
-                      textColor: AppColors.textSecondary,
-                      icon: CupertinoIcons.tag,
-                    ),
+                  _buildBadge(
+                    label: _formatBadgeLabel(citation.sourceId, citation.title),
+                    color: AppColors.surfaceLight,
+                    textColor: AppColors.textSecondary,
+                    icon: CupertinoIcons.tag,
+                  ),
                 ],
               ),
             ),
@@ -193,7 +270,7 @@ class SourceDetailBottomSheet extends StatelessWidget {
                     ],
 
                     // Arabic Text block (if present)
-                    if (arabicText.isNotEmpty) ...[
+                    if (_arabicText.isNotEmpty) ...[
                       Text(
                         'ARABIC TEXT',
                         style: AppTypography.labelSmall.copyWith(
@@ -213,7 +290,7 @@ class SourceDetailBottomSheet extends StatelessWidget {
                         child: Directionality(
                           textDirection: TextDirection.rtl,
                           child: Text(
-                            arabicText,
+                            _arabicText,
                             style: const TextStyle(
                               fontSize: 19,
                               height: 1.7,
@@ -228,7 +305,7 @@ class SourceDetailBottomSheet extends StatelessWidget {
 
                     // English Translation / Content
                     Text(
-                      'TRANSLATION & EXPLANATION',
+                      'TRANSLATION & EVIDENCE EXPLANATION',
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.textMuted,
                         fontWeight: FontWeight.bold,
@@ -244,7 +321,7 @@ class SourceDetailBottomSheet extends StatelessWidget {
                         border: Border.all(color: AppColors.border),
                       ),
                       child: SelectableText(
-                        englishText.isNotEmpty ? englishText : 'No additional text recorded.',
+                        _englishText.isNotEmpty ? _englishText : 'No additional text recorded.',
                         style: AppTypography.bodyMedium.copyWith(
                           color: AppColors.textPrimary,
                           height: 1.5,
@@ -273,7 +350,7 @@ class SourceDetailBottomSheet extends StatelessWidget {
                       label: const Text('Copy Citation', style: TextStyle(color: AppColors.primary)),
                       onPressed: () {
                         Clipboard.setData(ClipboardData(
-                          text: '${citation.title}\n\n$arabicText\n\n$englishText',
+                          text: '${citation.title}\n\n$_arabicText\n\n$_englishText',
                         ));
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Citation copied to clipboard'), duration: Duration(seconds: 2)),
@@ -300,6 +377,28 @@ class SourceDetailBottomSheet extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _formatBadgeLabel(String sourceId, String title) {
+    final lowerId = sourceId.toLowerCase();
+    if (lowerId.startsWith('quran_')) {
+      final parts = lowerId.split('_');
+      if (parts.length >= 3) return 'Quran ${parts[1]}:${parts[2]}';
+    }
+    if (lowerId.startsWith('bukhari_')) {
+      return 'Sahih al-Bukhari #${lowerId.substring(8)}';
+    }
+    if (lowerId.startsWith('muslim_')) {
+      return 'Sahih Muslim #${lowerId.substring(7)}';
+    }
+    if (lowerId.contains('seekers')) return 'SeekersGuidance';
+    if (lowerId.contains('islamqa')) return 'IslamQA';
+    if (lowerId.contains('islamweb')) return 'IslamWeb';
+    if (lowerId.contains('alifta')) return 'Dar al-Ifta';
+    if (lowerId.contains('dorar')) return 'Dorar.net';
+    if (lowerId.contains('binbaz')) return 'Imam Ibn Baz';
+    final clean = title.replaceAll(RegExp(r'\[Web:\s*[^\]]+\]'), '').trim();
+    return clean.length > 25 ? clean.substring(0, 25) : clean;
   }
 
   Widget _buildBadge({

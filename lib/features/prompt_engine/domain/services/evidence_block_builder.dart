@@ -47,12 +47,14 @@ class EvidenceBlockBuilder {
     final buffer = StringBuffer();
 
     buffer.write(
-      '[ISLAMIC EVIDENCE — AUTHORITATIVE SOURCE OF TRUTH]\n'
-      'These entries are verified Islamic reference sources. '
-      'Cite sources naturally using authentic classical or institutional notation (e.g. [Quran 2:255], [Sahih al-Bukhari 1], [SeekersGuidance], [IslamQA], or [Dar al-Ifta]). '
-      'CRITICAL: NEVER output raw technical strings, website URLs, or SOURCE_ID keys in your text. Cite by scholarly institution name only.\n'
-      'Do not invent sources not present in this block. '
-      'Do not merge conflicting legal opinions.\n\n',
+      '[ISLAMIC EVIDENCE — VERIFIED SOURCE MATERIAL]\n'
+      'The reference sources below are provided for your legal and factual grounding.\n'
+      'Rules for referencing:\n'
+      '1. For Quran: Cite as [Quran Surah:Ayah] (e.g. [Quran 2:255], [Quran 4:29]).\n'
+      '2. For Hadith: Cite collection name and number (e.g. [Sahih al-Bukhari #1], [Sahih Muslim #1599]).\n'
+      '3. For Contemporary / Online Rulings: Attribute to the scholarly institution by name in your prose (e.g. "SeekersGuidance states...", "According to IslamQA...", or "Dar al-Ifta explains...").\n'
+      '4. NEVER write technical IDs, codes, or URL strings (e.g. do NOT write "SOURCE_ID", "web_1", "[web_...]", or URLs). Present evidence naturally and eloquently.\n'
+      '5. Do not invent citations or merge opposing jurisprudential schools without distinguishing their stances.\n\n',
     );
 
     final isComparative = activeMadhhabMode.toLowerCase() == 'compare' || contradictionAnalysis.hasMultiplePositions;
@@ -81,11 +83,13 @@ class EvidenceBlockBuilder {
       if (!entry.passedThreshold) continue;
 
       final sourceId = _generateSourceId(entry, index++);
+      final cleanTitle = entry.title.replaceAll(RegExp(r'\[Web:\s*[^\]]+\]'), '').trim();
       
       // Register multiple lookup aliases into sourceMap
       sourceMap[sourceId] = entry;
       sourceMap[sourceId.toLowerCase()] = entry;
       sourceMap[entry.title.toLowerCase()] = entry;
+      sourceMap[cleanTitle.toLowerCase()] = entry;
 
       final quranMatch = RegExp(r'(\d+)\s*:\s*(\d+)').firstMatch(entry.title);
       if (quranMatch != null) {
@@ -99,8 +103,8 @@ class EvidenceBlockBuilder {
 
       if (entry.source == 'web' || entry.category.toLowerCase().contains('web')) {
         final domainMatch = RegExp(r'\[Web:\s*([^\]]+)\]').firstMatch(entry.title);
-        if (domainMatch != null) {
-          final domain = domainMatch.group(1)!.trim();
+        final domain = domainMatch != null ? domainMatch.group(1)!.trim() : (entry.matchedKeyword ?? '');
+        if (domain.isNotEmpty) {
           final domainBase = domain.split('.').first;
           sourceMap[domain] = entry;
           sourceMap[domain.toLowerCase()] = entry;
@@ -119,8 +123,8 @@ class EvidenceBlockBuilder {
                   ? 'Hadith Canonical Source'
                   : 'General / Consensus'));
 
-      buffer.write('--- SOURCE_ID=$sourceId ---\n');
-      buffer.write('Title: ${entry.title}\n');
+      buffer.write('--- Reference Source #$index: $cleanTitle ---\n');
+      buffer.write('Title: $cleanTitle\n');
       buffer.write('Category: ${entry.category}\n');
       buffer.write('Madhhab: $schoolLabel\n');
       buffer.write('Origin: ${entry.retrievalOrigin}\n');

@@ -777,9 +777,10 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
             visibleText.length,
             visibleText.length + delta,
           );
+          final cleanLiveText = _stripTechnicalSourceMarkers(visibleText);
           state = state.map((m) {
             if (m.id == assistantMsgId) {
-              return m.copyWith(content: visibleText);
+              return m.copyWith(content: cleanLiveText);
             }
             return m;
           }).toList();
@@ -2010,15 +2011,29 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
       result = result.substring(0, result.length - 1).trim();
     }
 
-    // Strip raw SOURCE_ID markup if the model accidentally echoed internal delimiter keys
-    result = result
-        .replaceAll(RegExp(r'---\s*\[?\s*SOURCE(?:_ID)?\s*[:=].*?\]?\s*---', caseSensitive: false), '')
-        .replaceAll(RegExp(r'\[\s*SOURCE(?:_ID)?\s*[:=][^\]]+\]', caseSensitive: false), '')
-        .replaceAll(RegExp(r'SOURCE_ID=[a-zA-Z0-9_\-]+', caseSensitive: false), '')
-        .replaceAll(RegExp(r'\[END ISLAMIC EVIDENCE\]', caseSensitive: false), '')
-        .replaceAll(RegExp(r'\[ISLAMIC EVIDENCE.*?\]', caseSensitive: false), '')
-        .trim();
+    result = _stripTechnicalSourceMarkers(result).trim();
+    return result;
+  }
 
+  static String _stripTechnicalSourceMarkers(String text) {
+    if (text.isEmpty) return text;
+    var result = text;
+    // 1. Strip raw delimiter headers: --- SOURCE_ID=... --- or --- Reference Source ... ---
+    result = result.replaceAll(RegExp(r'---\s*(?:\[?\s*SOURCE(?:_ID)?\s*[:=].*?\]?|Reference Source.*?)\s*---', caseSensitive: false), '');
+    // 2. Strip bracketed / parenthesized SOURCE_ID tags: [SOURCE_ID=...], (SOURCE_ID=...)
+    result = result.replaceAll(RegExp(r'[\[\(]\s*SOURCE(?:_ID)?\s*[:=][^\]\)]+[\]\)]', caseSensitive: false), '');
+    // 3. Strip standalone SOURCE_ID=...
+    result = result.replaceAll(RegExp(r'\bSOURCE(?:_ID)?=[a-zA-Z0-9_\-]+\b', caseSensitive: false), '');
+    // 4. Strip bracketed / parenthesized web IDs: [web_...], (web_...), [source_1], (source_1)
+    result = result.replaceAll(RegExp(r'[\[\(]\s*(?:web|source)_[a-zA-Z0-9_\-]+\s*[\]\)]', caseSensitive: false), '');
+    // 5. Strip bracketed web domain markers: [Web: seekersguidance.org], [Web: ...], [Source: ...]
+    result = result.replaceAll(RegExp(r'[\[\(]\s*(?:Web|Source)\s*:\s*[^\]\)]+[\]\)]', caseSensitive: false), '');
+    // 6. Strip standalone web slugs e.g. web_seekersguidance_1 or web_0
+    result = result.replaceAll(RegExp(r'\bweb_[a-zA-Z0-9_\-]+\b', caseSensitive: false), '');
+    // 7. Strip evidence boundaries
+    result = result.replaceAll(RegExp(r'\[\/?(?:END )?ISLAMIC EVIDENCE.*?\]', caseSensitive: false), '');
+    // 8. Clean leftover empty brackets
+    result = result.replaceAll(RegExp(r'\[\s*\]|\(\s*\)'), '');
     return result;
   }
 
