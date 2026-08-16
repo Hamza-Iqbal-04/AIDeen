@@ -30,6 +30,8 @@ import '../../../prompt_engine/domain/models/islamic_model_preset.dart';
 import '../../../prompt_engine/presentation/providers/prompt_engine_providers.dart';
 import '../../../hardware/domain/services/device_performance_profile_service.dart';
 import '../../../hardware/presentation/providers/hardware_providers.dart';
+import '../../../model_backend/domain/services/mlx_inference_bridge.dart';
+import '../../../model_backend/presentation/providers/backend_engine_providers.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -161,6 +163,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const Divider(color: AppColors.border, height: 1),
               const SizedBox(height: 16),
               _buildIslamicModelPresetsSelector(),
+              const SizedBox(height: 16),
+              const Divider(color: AppColors.border, height: 1),
+              const SizedBox(height: 16),
+              _buildModelBackendSelector(),
             ]),
 
             const SizedBox(height: 32),
@@ -1195,6 +1201,105 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   _buildPresetTag('Context: ${activeProfile.contextLength} Tokens'),
                   _buildPresetTag('Threads: ${activeProfile.threads}'),
                   _buildPresetTag('Est. VRAM: ${activeProfile.estimatedVramUsageGb} GB'),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildModelBackendSelector() {
+    final activeBackend = ref.watch(activeBackendCapabilitiesProvider);
+    final activeType = ref.watch(activeModelBackendTypeProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Inference Execution Engine',
+                  style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Select Metal GGUF, Apple MLX native bridge, or local server',
+                  style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                ),
+              ],
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withAlpha(25),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: AppColors.primary.withAlpha(80), width: 0.5),
+              ),
+              child: Text(
+                activeType == ModelBackendType.llamaCppMetal
+                    ? 'LLAMA.CPP'
+                    : (activeType == ModelBackendType.mlxNative ? 'APPLE MLX' : 'SERVER'),
+                style: AppTypography.monoSmall.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 10,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceLight,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.border, width: 0.5),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DropdownButtonHideUnderline(
+                child: DropdownButton<ModelBackendType>(
+                  isExpanded: true,
+                  value: activeType,
+                  dropdownColor: AppColors.surface,
+                  icon: const Icon(CupertinoIcons.chevron_down, size: 16, color: AppColors.textPrimary),
+                  items: MlxInferenceBridge.allBackends.map((backend) {
+                    return DropdownMenuItem<ModelBackendType>(
+                      value: backend.type,
+                      child: Text(
+                        backend.title,
+                        style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (newType) {
+                    if (newType != null) {
+                      ref.read(activeModelBackendTypeProvider.notifier).state = newType;
+                    }
+                  },
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                activeBackend.description,
+                style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  _buildPresetTag('Metal GPU: ${activeBackend.supportsMetalGpu ? 'Enabled' : 'Disabled'}'),
+                  _buildPresetTag('Quant: ${activeBackend.supportsQuantizationQ4 ? 'Q4_K_M' : 'FP16'}'),
+                  _buildPresetTag('Streaming: ${activeBackend.supportsStreaming ? 'Active' : 'Buffered'}'),
                 ],
               ),
             ],
