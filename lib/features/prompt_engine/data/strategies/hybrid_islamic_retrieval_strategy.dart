@@ -7,7 +7,10 @@ import '../../domain/models/evidence_state.dart';
 import '../../domain/models/retrieval_context.dart';
 import '../../domain/services/contradiction_detector.dart';
 import '../../domain/services/islamic_query_analyzer.dart';
+import '../../domain/services/islamic_synonym_expander.dart';
 import '../../domain/services/madhab_filter.dart';
+import '../../domain/services/reciprocal_rank_fusion.dart';
+import '../../domain/services/semantic_embedding_service.dart';
 import '../../domain/strategies/knowledge_retrieval_strategy.dart';
 import 'keyword_matching_strategy.dart';
 import 'dart:developer' as developer;
@@ -39,7 +42,7 @@ class HybridIslamicRetrievalStrategy implements KnowledgeRetrievalStrategy {
     }
 
     if (debugRetrieval) {
-      developer.log('=== HYBRID ISLAMIC RETRIEVAL ===', name: 'IslamicRetrieval');
+      developer.log('=== HYBRID ISLAMIC RETRIEVAL (PHASE 8: SEMANTIC + RRF) ===', name: 'IslamicRetrieval');
       developer.log('Query: "$userMessage"', name: 'IslamicRetrieval');
     }
 
@@ -49,18 +52,11 @@ class HybridIslamicRetrievalStrategy implements KnowledgeRetrievalStrategy {
       developer.log('Analysis: $analysis', name: 'IslamicRetrieval');
     }
 
-    final List<RetrievedEntry> candidates = [];
-    final Set<String> seenKeys = {};
+    final List<RetrievedEntry> directChannel = [];
+    final List<RetrievedEntry> synonymChannel = [];
+    final List<RetrievedEntry> scholarlyChannel = [];
 
-    void addCandidate(RetrievedEntry entry) {
-      final key = '${entry.title}|${entry.category}'.toLowerCase();
-      if (!seenKeys.contains(key)) {
-        seenKeys.add(key);
-        candidates.add(entry);
-      }
-    }
-
-    // 2. Direct QDI Citation Resolution (Highest Priority: 120+ pts)
+    // --- CHANNEL 1: Direct QDI Citation & Exact Keyword Matches ---
     if (analysis.hasDirectCitation) {
       final directText = await islamicRepo.resolveCitation(userMessage);
       if (directText != null) {
@@ -83,32 +79,61 @@ class HybridIslamicRetrievalStrategy implements KnowledgeRetrievalStrategy {
           passedThreshold: true,
           retrievalOrigin: 'qdi_direct_citation',
         );
-        addCandidate(entry);
+        directChannel.add(entry);
       }
     }
 
-    // 3. Search QDI Quran & Hadith Database
-    final qdiResults = await islamicRepo.searchAll(userMessage, limit: 10);
-    for (final entry in qdiResults) {
-      addCandidate(entry);
-    }
+    final exactQdiResults = await islamicRepo.searchAll(userMessage, limit: 10);
+    directChannel.addAll(exactQdiResults);
 
-    // Also search specific topic keywords if primary topics detected
-    if (qdiResults.isEmpty && analysis.extractedKeywords.isNotEmpty) {
-      for (final keyword in analysis.extractedKeywords.take(3)) {
-        if (keyword.length > 3) {
-          final keywordResults = await islamicRepo.searchAll(keyword, limit: 5);
-          for (final entry in keywordResults) {
-            addCandidate(entry);
-          }
-        }
+    // --- CHANNEL 2: Islamic Synonym & Concept Expansion ---
+    final expandedSynonyms = IslamicSynonymExpander.expandKeywords(userMessage);
+    for (final synonym in expandedSynonyms.take(4)) {
+      if (synonym.toLowerCase() != userMessage.toLowerCase() && synonym.length > 2) {
+        final synResults = await islamicRepo.searchAll(synonym, limit: 5);
+        synonymChannel.addAll(synResults);
       }
     }
 
-    // 4. Search Custom Lore & Scholarly Books (via KeywordMatchingStrategy)
+    // --- CHANNEL 3: Scholarly Knowledge & Lore ---
     final loreAndSkResults = await _keywordFallback.retrieve(context);
-    for (final entry in loreAndSkResults) {
-      addCandidate(entry);
+    scholarlyChannel.addAll(loreAndSkResults);
+
+    // --- FUSION: Multi-Channel Reciprocal Rank Fusion (RRF) ---
+    final rankedLists = <WeightedRankList>[
+      if (directChannel.isNotEmpty)
+        WeightedRankList(entries: directChannel, weight: 1.3, channelName: 'QDI Direct'),
+      if (synonymChannel.isNotEmpty)
+        WeightedRankList(entries: synonymChannel, weight: 1.0, channelName: 'Synonym Expansion'),
+      if (scholarlyChannel.isNotEmpty)
+        WeightedRankList(entries: scholarlyChannel, weight: 0.9, channelName: 'Scholarly Lore'),
+    ];
+
+    List<RetrievedEntry> fusedCandidates = rankedLists.isNotEmpty
+        ? ReciprocalRankFusion.fuse(rankedLists: rankedLists)
+        : [];
+
+    // --- CHANNEL 4: Dense Semantic Similarity Rescoring ---
+    final List<RetrievedEntry> semanticScored = [];
+    for (final entry in fusedCandidates) {
+      final semanticScore = SemanticEmbeddingService.calculateRelevance(userMessage, entry.content);
+      // Blend 70% RRF score + 30% semantic score
+      final blendedScore = ((entry.score * 0.70) + (semanticScore * 0.30)).round();
+
+      semanticScored.add(RetrievedEntry(
+        title: entry.title,
+        content: entry.content,
+        category: entry.category,
+        source: entry.source,
+        score: blendedScore,
+        tokenCount: entry.tokenCount,
+        matchedKeyword: entry.matchedKeyword,
+        matchReason: '${entry.matchReason ?? ''} [Semantic Sim: ${semanticScore.toStringAsFixed(1)}%]'.trim(),
+        baseScore: blendedScore,
+        specificityMultiplier: entry.specificityMultiplier,
+        passedThreshold: blendedScore >= 15,
+        retrievalOrigin: entry.retrievalOrigin,
+      ));
     }
 
     // 5. Apply Madhhab Filtering & Prioritization
@@ -127,7 +152,7 @@ class HybridIslamicRetrievalStrategy implements KnowledgeRetrievalStrategy {
     final effectiveMode = (perspectiveMode == 'compare') ? 'compare' : activeMadhhab;
 
     final filteredByMadhhab = MadhabFilter.apply(
-      entries: candidates,
+      entries: semanticScored,
       activeMadhhabMode: effectiveMode,
       queryMadhhabSignal: analysis.madhhabSignal,
     );
