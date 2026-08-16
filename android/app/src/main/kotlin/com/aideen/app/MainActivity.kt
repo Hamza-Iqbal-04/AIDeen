@@ -1,4 +1,4 @@
-package com.example.private_tavern
+package com.aideen.app
 
 import io.flutter.embedding.android.FlutterActivity
 

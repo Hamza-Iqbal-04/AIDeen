@@ -11,11 +11,9 @@ import '../providers/last_generation_timings_provider.dart';
 import '../widgets/message_bubble.dart';
 import '../../../characters/presentation/providers/character_providers.dart';
 import '../../../characters/domain/entities/character.dart';
+import '../../../assistant/data/repositories/assistant_profile_repository.dart';
 import '../../../model_backend/presentation/providers/model_providers.dart';
-import '../../../memory/presentation/widgets/memory_editor.dart';
 import '../../../session_stats/presentation/widgets/session_stats_panel.dart';
-import '../../../story_knowledge/presentation/providers/story_knowledge_providers.dart';
-import '../../../entity_detection/presentation/screens/detected_characters_manager_screen.dart';
 import '../../domain/entities/chat_session.dart';
 import '../../domain/entities/chat_message.dart';
 import '../../../voice/presentation/providers/voice_providers.dart';
@@ -62,17 +60,31 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       final repository = ref.read(chatRepositoryProvider);
       final chat = await repository.getChatById(widget.chatId);
       if (chat != null) {
+        final profile = await ref.read(assistantProfileRepositoryProvider).getProfile();
         final charRepo = ref.read(characterRepositoryProvider);
         final character = await charRepo.getCharacterById(chat.characterId);
         if (mounted) {
           setState(() {
             _chatSession = chat;
-            _character = character;
+            _character = character ?? Character(
+              id: profile.id,
+              name: profile.displayName,
+              description: 'Islamic AI Assistant',
+              personality: 'Knowledgeable, humble, respectful Islamic assistant',
+              scenario: 'Islamic knowledge consultation',
+              greetings: const ['As-salamu alaykum. How may I assist you with Quran, Hadith, or Islamic jurisprudence today?'],
+              exampleMessages: '',
+              creatorNotes: '',
+              systemPrompt: profile.customSystemPrompt ?? '',
+              tags: const ['Islamic', 'Quran', 'Hadith', 'Fiqh'],
+              createdAt: profile.createdAt,
+              updatedAt: profile.updatedAt,
+            );
             _resolvedCharacter = true;
           });
           
-          if (character?.voiceId != null) {
-            ref.read(ttsEngineLifecycleServiceProvider).notifyChatOpened(character!.voiceId!);
+          if (_character?.voiceId != null) {
+            ref.read(ttsEngineLifecycleServiceProvider).notifyChatOpened(_character!.voiceId!);
           }
         }
       }
@@ -105,7 +117,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (msgCount == messages.length) _scrollToBottom();
     });
 
-    final charName = _character?.name ?? 'Loading...';
+    final charName = _character?.name ?? 'AIDeen';
 
     return Scaffold(
       appBar: AppBar(
@@ -189,9 +201,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         children: [
           // Performance Statistics bar when generating
           if (isGenerating) const _PerformanceBar(),
-          
-          // Background Story Knowledge activity indicator
-          _StoryKnowledgeIndicator(chatId: widget.chatId),
 
           // Message Stream List
           Expanded(
@@ -302,21 +311,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     showCupertinoModalPopup(
       context: context,
       builder: (context) => CupertinoActionSheet(
-        title: const Text('Conversation Options'),
+        title: const Text('Consultation Options'),
         actions: [
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.pop(context);
-              _showPersonaDialog();
+              _showUserNameDialog();
             },
-            child: const Text('Edit User Persona'),
+            child: const Text('Your Name / Addressing'),
           ),
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.pop(context);
               context.push('/chats/${widget.chatId}/inspector');
             },
-            child: const Text('Prompt Debug'),
+            child: const Text('Prompt & Evidence Inspector'),
           ),
           CupertinoActionSheetAction(
             onPressed: () {
@@ -335,46 +344,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.pop(context);
-              context.push('/chats/${widget.chatId}/lore_inspector');
-            },
-            child: const Text('Lore Inspector'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(context);
-              context.push('/chats/${widget.chatId}/story_knowledge');
-            },
-            child: const Text('Story Knowledge'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(context);
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => DetectedCharactersManagerScreen(
-                    chatId: widget.chatId,
-                    universe: _character?.universe ?? '',
-                  ),
-                ),
-              );
-            },
-            child: const Text('Detected Characters'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(context);
-              showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: Colors.transparent,
-                builder: (_) => MemoryEditor(chatId: widget.chatId),
-              );
-            },
-            child: const Text('Memory'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(context);
               ref
                   .read(chatMessagesProvider(widget.chatId).notifier)
                   .updateSessionStats();
@@ -385,7 +354,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 builder: (_) => SessionStatsPanel(chatId: widget.chatId),
               );
             },
-            child: const Text('Session Stats'),
+            child: const Text('Consultation Stats'),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
@@ -397,7 +366,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
-  void _showPersonaDialog() {
+  void _showUserNameDialog() {
     if (_chatSession == null) return;
 
     final controller = TextEditingController(text: _chatSession!.userName);
@@ -405,12 +374,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     showCupertinoDialog(
       context: context,
       builder: (context) => CupertinoAlertDialog(
-        title: const Text('User Persona'),
+        title: const Text('Your Name'),
         content: Padding(
           padding: const EdgeInsets.only(top: 12.0),
           child: CupertinoTextField(
             controller: controller,
-            placeholder: 'Your Persona Name',
+            placeholder: 'e.g. Abdullah, Fatima',
             autofocus: true,
             style: const TextStyle(color: AppColors.textPrimary),
             decoration: BoxDecoration(
@@ -761,55 +730,6 @@ class _PerformanceBar extends ConsumerWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _StoryKnowledgeIndicator extends ConsumerWidget {
-  final String chatId;
-  
-  const _StoryKnowledgeIndicator({required this.chatId});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final status = ref.watch(storyKnowledgeStatusProvider(chatId));
-    final bool isVisible = status != 'Idle';
-
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
-      child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 300),
-        opacity: isVisible ? 1.0 : 0.0,
-        child: isVisible
-            ? Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                color: AppColors.background.withValues(alpha: 0.9),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (status.contains('Updating') || status.contains('finish'))
-                      const Padding(
-                        padding: EdgeInsets.only(right: 8),
-                        child: SizedBox(
-                          width: 10,
-                          height: 10,
-                          child: CircularProgressIndicator(strokeWidth: 1.5, color: AppColors.secondary),
-                        ),
-                      ),
-                    Text(
-                      status,
-                      style: AppTypography.monoSmall.copyWith(
-                        color: AppColors.secondary,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            : const SizedBox.shrink(),
       ),
     );
   }

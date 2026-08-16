@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.private_tavern"
+    namespace = "com.aideen.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
