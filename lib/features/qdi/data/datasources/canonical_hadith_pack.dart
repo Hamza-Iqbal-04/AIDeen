@@ -120,7 +120,7 @@ class CanonicalHadithPack {
       narrator: 'Abdullah ibn Umar',
       grade: 'Sahih (Muttafaq Alayh)',
       textArabic: 'بُنِيَ الإِسْلاَمُ عَلَى خَمْسٍ: شَهَادَةِ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَإِقَامِ الصَّلاَةِ، وَإِيتَاءِ الزَّكَاةِ، وَالْحَجِّ، وَصَوْمِ رَمَضَانَ.',
-      textEnglish: 'Islam is built upon five [pillars]: testifying that there is no god but Allah and that Muhammad is the Messenger of Allah, establishing the prayer, paying zakat, pilgrimage to the House, and fasting Ramadan.',
+      textEnglish: 'Islam is built upon five pillars: testifying that there is no god but Allah and that Muhammad is the Messenger of Allah, establishing the prayer, paying zakat, pilgrimage to the House, and fasting Ramadan.',
     ),
     HadithSeedData(
       collectionId: 'nawawi40',
@@ -129,7 +129,7 @@ class CanonicalHadithPack {
       narrator: 'Abdullah ibn Umar',
       grade: 'Sahih (Muttafaq Alayh)',
       textArabic: 'بُنِيَ الإِسْلاَمُ عَلَى خَمْسٍ: شَهَادَةِ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَإِقَامِ الصَّلاَةِ، وَإِيتَاءِ الزَّكَاةِ، وَالْحَجِّ، وَصَوْمِ رَمَضَانَ.',
-      textEnglish: 'Islam is built upon five [pillars]: testifying that there is no god but Allah and that Muhammad is the Messenger of Allah, establishing the prayer, paying zakat, pilgrimage to the House, and fasting Ramadan.',
+      textEnglish: 'Islam is built upon five pillars: testifying that there is no god but Allah and that Muhammad is the Messenger of Allah, establishing the prayer, paying zakat, pilgrimage to the House, and fasting Ramadan.',
     ),
 
     // --- Hadith 5: Rejection of Innovations ---

@@ -17,6 +17,17 @@ class IslamicKnowledgeRepositoryImpl implements IslamicKnowledgeRepository {
   final AppDatabase _db;
   bool _initialized = false;
 
+  static const Set<String> _stopwords = {
+    'the', 'and', 'for', 'that', 'this', 'with', 'from', 'what', 'did', 'about',
+    'which', 'who', 'whom', 'whose', 'where', 'when', 'why', 'how', 'all', 'any',
+    'both', 'each', 'few', 'more', 'most', 'other', 'some', 'such', 'than', 'too',
+    'very', 'can', 'will', 'just', 'should', 'now', 'are', 'was', 'were', 'have',
+    'has', 'had', 'say', 'said', 'tell', 'show', 'give', 'into', 'upon', 'been',
+    'saying', 'mention', 'mentions', 'quote', 'provide', 'explain', 'regarding',
+    'prophet', 'messenger', 'hadith', 'hadeeth', 'verse', 'verses', 'surah',
+    'ayah', 'quran', 'islamic', 'school', 'schools', 'thought', 'ruling', 'authentic',
+  };
+
   IslamicKnowledgeRepositoryImpl(this._db);
 
   Future<void> _ensureSeeded() async {
@@ -103,19 +114,36 @@ class IslamicKnowledgeRepositoryImpl implements IslamicKnowledgeRepository {
   @override
   Future<List<RetrievedEntry>> searchAyahs(String query, {int limit = 10}) async {
     await _ensureSeeded();
-    if (query.trim().isEmpty) return [];
+    final cleanTrim = query.trim();
+    if (cleanTrim.isEmpty) return [];
 
-    final cleanQuery = '%${query.trim().toLowerCase()}%';
-    final sqlQuery = _db.select(_db.ayahTable).join([
-      innerJoin(_db.surahTable, _db.surahTable.id.equalsExp(_db.ayahTable.surahId)),
-    ])
-      ..where(
-        _db.ayahTable.textEnglish.lower().like(cleanQuery) |
+    final cleanQuery = '%${cleanTrim.toLowerCase()}%';
+    final meaningfulWords = cleanTrim
+        .toLowerCase()
+        .split(RegExp(r'[\s,?.!;:()\[\]"\-]+'))
+        .where((w) => w.length >= 3 && !_stopwords.contains(w))
+        .toList();
+
+    if (meaningfulWords.isEmpty) return [];
+
+    Expression<bool> whereClause = _db.ayahTable.textEnglish.lower().like(cleanQuery) |
         _db.ayahTable.textArabic.like(cleanQuery) |
         _db.surahTable.nameEnglish.lower().like(cleanQuery) |
         _db.surahTable.nameTranslated.lower().like(cleanQuery) |
-        _db.surahTable.nameArabic.like(cleanQuery),
-      )
+        _db.surahTable.nameArabic.like(cleanQuery);
+
+    for (final word in meaningfulWords.take(3)) {
+      final cleanWord = '%$word%';
+      whereClause = whereClause |
+          _db.ayahTable.textEnglish.lower().like(cleanWord) |
+          _db.ayahTable.textArabic.like(cleanWord) |
+          _db.surahTable.nameEnglish.lower().like(cleanWord);
+    }
+
+    final sqlQuery = _db.select(_db.ayahTable).join([
+      innerJoin(_db.surahTable, _db.surahTable.id.equalsExp(_db.ayahTable.surahId)),
+    ])
+      ..where(whereClause)
       ..limit(limit);
 
     final rows = await sqlQuery.get();
@@ -149,15 +177,31 @@ class IslamicKnowledgeRepositoryImpl implements IslamicKnowledgeRepository {
   @override
   Future<List<RetrievedEntry>> searchHadiths(String query, {String? collection, int limit = 10}) async {
     await _ensureSeeded();
-    if (query.trim().isEmpty) return [];
+    final cleanTrim = query.trim();
+    if (cleanTrim.isEmpty) return [];
 
-    final cleanQuery = '%${query.trim().toLowerCase()}%';
-    var sqlQuery = _db.select(_db.hadithTable)
-      ..where((t) =>
-          t.textEnglish.lower().like(cleanQuery) |
-          t.textArabic.like(cleanQuery) |
-          t.narrator.lower().like(cleanQuery) |
-          t.hadithNumber.equals(query.trim()));
+    final cleanQuery = '%${cleanTrim.toLowerCase()}%';
+    final meaningfulWords = cleanTrim
+        .toLowerCase()
+        .split(RegExp(r'[\s,?.!;:()\[\]"\-]+'))
+        .where((w) => w.length >= 3 && !_stopwords.contains(w))
+        .toList();
+
+    if (meaningfulWords.isEmpty && !RegExp(r'^\d+$').hasMatch(cleanTrim)) return [];
+
+    Expression<bool> whereClause = _db.hadithTable.textEnglish.lower().like(cleanQuery) |
+        _db.hadithTable.textArabic.like(cleanQuery) |
+        _db.hadithTable.narrator.lower().like(cleanQuery) |
+        _db.hadithTable.hadithNumber.equals(cleanTrim);
+
+    for (final word in meaningfulWords.take(3)) {
+      final cleanWord = '%$word%';
+      whereClause = whereClause |
+          _db.hadithTable.textEnglish.lower().like(cleanWord) |
+          _db.hadithTable.textArabic.like(cleanWord);
+    }
+
+    var sqlQuery = _db.select(_db.hadithTable)..where((t) => whereClause);
 
     if (collection != null && collection.isNotEmpty) {
       sqlQuery = sqlQuery..where((t) => t.collectionId.equals(collection));

@@ -227,7 +227,7 @@ class CanonicalQuranPack {
       surahId: 5,
       verseNumber: 6,
       textArabic: 'يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا قُمْتُمْ إِلَى الصَّلَاةِ فَاغْسِلُوا وُجُوهَكُمْ وَأَيْدِيَكُمْ إِلَى الْمَرَافِقِ وَامْسَحُوا بِرُءُوسِكُمْ وَأَرْجُلَكُمْ إِلَى الْكَعْبَيْنِ',
-      textEnglish: 'O you who have believed, when you rise to [perform] prayer, wash your faces and your forearms to the elbows and wipe over your heads and wash your feet to the ankles.',
+      textEnglish: 'O you who have believed, when you rise to perform prayer (wudu/ablution), wash your faces and your forearms to the elbows and wipe over your heads and wash your feet to the ankles.',
       juz: 6,
       page: 108,
     ),

@@ -25,7 +25,7 @@ import '../../../../core/privacy/presentation/providers/privacy_mode_provider.da
 import '../../../../core/privacy/domain/entities/privacy_settings.dart';
 import '../../../qdi/presentation/providers/qdi_providers.dart';
 import '../../../web_search/presentation/providers/web_search_providers.dart';
-import '../../../web_search/data/services/tavily_islamic_search_service.dart';
+import '../../../evaluation/presentation/screens/evaluation_benchmark_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -926,6 +926,51 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   },
                 );
               },
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        const Divider(color: AppColors.border, height: 1),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Islamic Evaluation Harness',
+                    style: AppTypography.titleSmall,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Run on-device benchmark suite for Quran, Hadith, Madhhab, and Humility gating.',
+                    style: AppTypography.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            CupertinoButton(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              color: AppColors.surfaceLight,
+              borderRadius: BorderRadius.circular(8),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const EvaluationBenchmarkScreen()),
+                );
+              },
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(CupertinoIcons.gauge, size: 16, color: AppColors.primary),
+                  SizedBox(width: 6),
+                  Text(
+                    'Run Benchmark',
+                    style: TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
