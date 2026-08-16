@@ -1,16 +1,19 @@
 import '../models/evidence_state.dart';
 import '../strategies/knowledge_retrieval_strategy.dart';
 import 'contradiction_detector.dart';
+import 'madhab_filter.dart';
 
 class EvidenceBlockResult {
   final String formattedBlock;
   final EvidenceState evidenceState;
   final Map<String, RetrievedEntry> sourceMap; // Maps sourceId -> entry
+  final ContradictionAnalysis contradictionAnalysis;
 
   const EvidenceBlockResult({
     required this.formattedBlock,
     required this.evidenceState,
     required this.sourceMap,
+    required this.contradictionAnalysis,
   });
 }
 
@@ -26,19 +29,21 @@ class EvidenceBlockBuilder {
   static EvidenceBlockResult build({
     required List<RetrievedEntry> entries,
     EvidenceState? overrideEvidenceState,
+    String activeMadhhabMode = 'general',
   }) {
     final state = overrideEvidenceState ?? EvidenceStateAssessor.assess(entries);
     final Map<String, RetrievedEntry> sourceMap = {};
+    final contradictionAnalysis = ContradictionDetector.analyze(entries);
 
     if (state == EvidenceState.noReliableEvidence || entries.isEmpty) {
       return EvidenceBlockResult(
         formattedBlock: noEvidenceWarning,
         evidenceState: EvidenceState.noReliableEvidence,
         sourceMap: sourceMap,
+        contradictionAnalysis: contradictionAnalysis,
       );
     }
 
-    final contradictionAnalysis = ContradictionDetector.analyze(entries);
     final buffer = StringBuffer();
 
     buffer.write(
@@ -49,10 +54,24 @@ class EvidenceBlockBuilder {
       'Do not merge conflicting legal opinions.\n\n',
     );
 
-    if (contradictionAnalysis.hasMultiplePositions) {
+    final isComparative = activeMadhhabMode.toLowerCase() == 'compare' || contradictionAnalysis.hasMultiplePositions;
+
+    if (isComparative) {
       buffer.write(
-        'NOTE: Multiple valid jurisprudential opinions (Madhhabs) are present in the evidence below. '
-        'Attribute each ruling to its respective school.\n\n',
+        '[COMPARATIVE FIQH MODE — SCHOLARLY DIFFERENCES (IKHTILAF)]\n'
+        'The evidence below contains rulings from multiple established Sunnah schools (Madhhabs: ${contradictionAnalysis.detectedSchools.map((s) => s.toUpperCase()).join(', ')}).\n'
+        'Multiple valid jurisprudential opinions (Madhhabs) are present in the evidence below.\n'
+        'Rules for response:\n'
+        '1. Explicitly attribute each ruling to its respective school (e.g. "In the Hanafi school...", "According to the Shafi\'i view...").\n'
+        '2. Present each position respectfully with its underlying evidence without asserting one school as universally binding.\n'
+        '3. Do not invent an artificial consensus where classical scholars differed.\n\n',
+      );
+    } else if (activeMadhhabMode.toLowerCase() != 'general') {
+      final schoolName = activeMadhhabMode[0].toUpperCase() + activeMadhhabMode.substring(1).toLowerCase();
+      buffer.write(
+        '[MADHHAB FOCUS: $schoolName School]\n'
+        'The user has requested jurisprudence according to the $schoolName school of thought. '
+        'Prioritize $schoolName rulings while acknowledging foundational Quran and Hadith evidence.\n\n',
       );
     }
 
@@ -63,9 +82,19 @@ class EvidenceBlockBuilder {
       final sourceId = _generateSourceId(entry, index++);
       sourceMap[sourceId] = entry;
 
+      final detectedSchool = MadhabFilter.detectEntryMadhhab(entry);
+      final schoolLabel = detectedSchool != null
+          ? detectedSchool[0].toUpperCase() + detectedSchool.substring(1)
+          : (entry.source == 'quran' || entry.category.toLowerCase().contains('quran')
+              ? 'Quranic Canonical Source'
+              : (entry.source == 'hadith' || entry.category.toLowerCase().contains('hadith')
+                  ? 'Hadith Canonical Source'
+                  : 'General / Consensus'));
+
       buffer.write('--- SOURCE_ID=$sourceId ---\n');
       buffer.write('Title: ${entry.title}\n');
       buffer.write('Category: ${entry.category}\n');
+      buffer.write('Madhhab: $schoolLabel\n');
       buffer.write('Origin: ${entry.retrievalOrigin}\n');
       buffer.write('Content:\n${entry.content.trim()}\n\n');
     }
@@ -76,6 +105,7 @@ class EvidenceBlockBuilder {
       formattedBlock: buffer.toString(),
       evidenceState: state,
       sourceMap: sourceMap,
+      contradictionAnalysis: contradictionAnalysis,
     );
   }
 

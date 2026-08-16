@@ -113,18 +113,22 @@ class HybridIslamicRetrievalStrategy implements KnowledgeRetrievalStrategy {
 
     // 5. Apply Madhhab Filtering & Prioritization
     String activeMadhhab = 'general';
+    String perspectiveMode = 'general';
     if (profileRepo != null) {
       try {
         final profile = await profileRepo!.getProfile();
         activeMadhhab = profile.defaultMadhhab;
+        perspectiveMode = profile.perspectiveMode;
       } catch (e) {
         // Fallback to general if profile fetch fails
       }
     }
 
+    final effectiveMode = (perspectiveMode == 'compare') ? 'compare' : activeMadhhab;
+
     final filteredByMadhhab = MadhabFilter.apply(
       entries: candidates,
-      activeMadhhabMode: activeMadhhab,
+      activeMadhhabMode: effectiveMode,
       queryMadhhabSignal: analysis.madhhabSignal,
     );
 
@@ -132,8 +136,10 @@ class HybridIslamicRetrievalStrategy implements KnowledgeRetrievalStrategy {
     final contradictionAnalysis = ContradictionDetector.analyze(filteredByMadhhab);
     final finalCandidates = contradictionAnalysis.taggedEntries;
 
-    // 7. Sort by final score descending
-    finalCandidates.sort((a, b) => b.score.compareTo(a.score));
+    // 7. Sort candidates: in compare mode, preserve balanced interleaving across schools; in other modes, sort by score descending
+    if (effectiveMode != 'compare') {
+      finalCandidates.sort((a, b) => b.score.compareTo(a.score));
+    }
 
     // 8. Assess Evidence Confidence State
     final evidenceState = EvidenceStateAssessor.assess(finalCandidates);

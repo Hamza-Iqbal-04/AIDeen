@@ -377,8 +377,10 @@ class PromptAssembler {
     final String knowledgeSection = knowledgeBuffer.toString();
 
     // Dynamic Islamic Evidence: inserted immediately before the last user message.
+    final effectiveMadhhabMode = profile.perspectiveMode == 'compare' ? 'compare' : profile.defaultMadhhab;
     final evidenceResult = EvidenceBlockBuilder.build(
       entries: [...dynamicLoreEntries, ...dynamicStoryKnowledge],
+      activeMadhhabMode: effectiveMadhhabMode,
     );
     final String dynamicLoreSection = evidenceResult.formattedBlock;
     final Map<String, RetrievedEntry> sourceMap = evidenceResult.sourceMap;

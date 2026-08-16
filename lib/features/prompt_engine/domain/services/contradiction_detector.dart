@@ -1,4 +1,5 @@
 import '../strategies/knowledge_retrieval_strategy.dart';
+import 'madhab_filter.dart';
 
 class ContradictionAnalysis {
   final bool hasMultiplePositions;
@@ -13,27 +14,17 @@ class ContradictionAnalysis {
 }
 
 class ContradictionDetector {
-  static const List<String> _knownSchools = ['hanafi', 'maliki', 'shafii', 'hanbali'];
-
   static ContradictionAnalysis analyze(List<RetrievedEntry> entries) {
     final Set<String> detectedSchools = {};
     final List<RetrievedEntry> tagged = [];
 
     for (final entry in entries) {
-      final combined = '${entry.category} ${entry.title} ${entry.content}'.toLowerCase();
-      String? foundSchool;
+      final detectedSchool = MadhabFilter.detectEntryMadhhab(entry);
 
-      for (final school in _knownSchools) {
-        if (combined.contains(school)) {
-          detectedSchools.add(school);
-          foundSchool = school;
-          break;
-        }
-      }
-
-      if (foundSchool != null) {
-        final upperTag = '[${foundSchool.toUpperCase()}]';
-        final newCategory = entry.category.toUpperCase().contains(foundSchool.toUpperCase())
+      if (detectedSchool != null) {
+        detectedSchools.add(detectedSchool);
+        final upperTag = '[${detectedSchool.toUpperCase()}]';
+        final newCategory = entry.category.toUpperCase().contains(upperTag)
             ? entry.category
             : '$upperTag ${entry.category}';
 
