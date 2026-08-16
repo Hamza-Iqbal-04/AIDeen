@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:drift/drift.dart';
 import '../../../../database/app_database.dart';
 import '../../../../core/constants/app_constants.dart';
 
@@ -17,6 +16,7 @@ class ChatDefaultsState {
   final int skCompactionTarget;
   final bool experimentalPromptLayout;
   final bool skipAnnotationText;
+  final bool autoPlayTts;
 
   const ChatDefaultsState({
     required this.freeContext,
@@ -32,6 +32,7 @@ class ChatDefaultsState {
     required this.skCompactionTarget,
     required this.experimentalPromptLayout,
     required this.skipAnnotationText,
+    this.autoPlayTts = false,
   });
 
   ChatDefaultsState copyWith({
@@ -48,6 +49,7 @@ class ChatDefaultsState {
     int? skCompactionTarget,
     bool? experimentalPromptLayout,
     bool? skipAnnotationText,
+    bool? autoPlayTts,
   }) {
     return ChatDefaultsState(
       freeContext: freeContext ?? this.freeContext,
@@ -63,6 +65,7 @@ class ChatDefaultsState {
       skCompactionTarget: skCompactionTarget ?? this.skCompactionTarget,
       experimentalPromptLayout: experimentalPromptLayout ?? this.experimentalPromptLayout,
       skipAnnotationText: skipAnnotationText ?? this.skipAnnotationText,
+      autoPlayTts: autoPlayTts ?? this.autoPlayTts,
     );
   }
 }
@@ -105,6 +108,7 @@ class ChatDefaultsNotifier extends StateNotifier<ChatDefaultsState> {
       int skCompactionTarget = 200;
       bool experimentalPromptLayout = false;
       bool skipAnnotationText = true;
+      bool autoPlayTts = false;
 
       for (final row in settings) {
         if (row.key == 'free_context') {
@@ -131,8 +135,10 @@ class ChatDefaultsNotifier extends StateNotifier<ChatDefaultsState> {
           skCompactionTarget = int.tryParse(row.value) ?? skCompactionTarget;
         } else if (row.key == 'experimental_prompt_layout') {
           experimentalPromptLayout = row.value == 'true';
-        } else if (row.key == 'skip_roleplay_narration') {
+        } else if (row.key == 'skip_roleplay_narration' || row.key == 'skip_annotation_text') {
           skipAnnotationText = row.value == 'true';
+        } else if (row.key == 'auto_play_tts') {
+          autoPlayTts = row.value == 'true';
         }
       }
 
@@ -150,6 +156,7 @@ class ChatDefaultsNotifier extends StateNotifier<ChatDefaultsState> {
         skCompactionTarget: skCompactionTarget,
         experimentalPromptLayout: experimentalPromptLayout,
         skipAnnotationText: skipAnnotationText,
+        autoPlayTts: autoPlayTts,
       );
     } catch (_) {}
   }
@@ -216,7 +223,12 @@ class ChatDefaultsNotifier extends StateNotifier<ChatDefaultsState> {
 
   Future<void> updateSkipRoleplayNarration(bool val) async {
     state = state.copyWith(skipAnnotationText: val);
-    await _saveSetting('skip_roleplay_narration', val.toString());
+    await _saveSetting('skip_annotation_text', val.toString());
+  }
+
+  Future<void> updateAutoPlayTts(bool val) async {
+    state = state.copyWith(autoPlayTts: val);
+    await _saveSetting('auto_play_tts', val.toString());
   }
 
   Future<void> _saveSetting(String key, String value) async {

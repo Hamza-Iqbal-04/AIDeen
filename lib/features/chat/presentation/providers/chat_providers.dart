@@ -33,7 +33,6 @@ import '../../../settings/presentation/providers/debug_mode_provider.dart';
 import 'last_generation_timings_provider.dart';
 import '../../../voice/presentation/providers/voice_providers.dart';
 import '../../../voice/domain/utils/speech_chunk_accumulator.dart';
-import '../../../voice/domain/services/speech_synthesis_service.dart';
 import '../../../voice/utils/voice_logger.dart';
 
 final ttsDiagnosticLogsProvider = StateProvider<String>((ref) => '');
@@ -878,16 +877,18 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
       int lastTokenTime = 0;
 
       final voiceSettings = profile.voiceSettings;
-      final bool autoPlay = voiceSettings?.autoPlay ?? false;
+      final bool autoPlay = voiceSettings?.autoPlay ?? _ref.read(chatDefaultsProvider).autoPlayTts;
 
       TtsStreamingSession? ttsSession;
       SpeechChunkAccumulator? ttsAccumulator;
-      if (autoPlay &&
-          profile.voiceId != null &&
-          profile.voiceId!.isNotEmpty) {
+      final effectiveVoiceId = (profile.voiceId != null && profile.voiceId!.isNotEmpty)
+          ? profile.voiceId!
+          : 'default_voice';
+
+      if (autoPlay && effectiveVoiceId.isNotEmpty) {
         ttsSession = _ref
             .read(chatVoiceServiceProvider)
-            .startStreamingSession(voiceId: profile.voiceId!);
+            .startStreamingSession(voiceId: effectiveVoiceId);
         final bool skipNarrationOverride = voiceSettings?.skipAnnotationText ?? 
             _ref.read(chatDefaultsProvider).skipAnnotationText;
 

@@ -4,6 +4,7 @@ import '../../../story_knowledge/domain/repositories/story_knowledge_repository.
 import '../../../qdi/data/repositories/islamic_knowledge_repository.dart';
 import '../../../qdi/domain/utils/qdi_parser.dart';
 import '../../../web_search/data/services/tavily_islamic_search_service.dart';
+import '../../../web_search/data/services/duckduckgo_islamic_search_service.dart';
 import '../../../web_search/domain/services/web_evidence_verifier.dart';
 import '../../domain/models/evidence_state.dart';
 import '../../domain/models/retrieval_context.dart';
@@ -22,6 +23,7 @@ class HybridIslamicRetrievalStrategy implements KnowledgeRetrievalStrategy {
   final LorebookRepository loreRepo;
   final StoryKnowledgeRepository skRepo;
   final AssistantProfileRepository? profileRepo;
+  final DuckDuckGoIslamicSearchService? duckDuckGoService;
   final TavilyIslamicSearchService? webSearchService;
   final WebEvidenceVerifier? webVerifier;
   final Future<String?> Function()? getTavilyApiKey;
@@ -35,6 +37,7 @@ class HybridIslamicRetrievalStrategy implements KnowledgeRetrievalStrategy {
     required this.loreRepo,
     required this.skRepo,
     this.profileRepo,
+    this.duckDuckGoService,
     this.webSearchService,
     this.webVerifier,
     this.getTavilyApiKey,
@@ -118,50 +121,57 @@ class HybridIslamicRetrievalStrategy implements KnowledgeRetrievalStrategy {
       } catch (_) {}
     }
 
-    if (webAllowed && webSearchService != null) {
-      String? apiKey;
-      if (getTavilyApiKey != null) {
+    if (webAllowed) {
+      // Trigger web search if query is contemporary, controversial, or if offline canonical matches are low
+      final bool shouldSearchWeb = analysis.isContemporary ||
+          analysis.isControversial ||
+          directChannel.isEmpty ||
+          synonymChannel.length <= 3;
+
+      if (shouldSearchWeb) {
         try {
-          apiKey = await getTavilyApiKey!();
-        } catch (_) {}
-      }
+          List<TavilySearchResult> webResults = [];
 
-      if (apiKey != null && apiKey.trim().isNotEmpty) {
-        // Trigger web search if query is contemporary, controversial, or if offline canonical matches are low
-        final bool shouldSearchWeb = analysis.isContemporary ||
-            analysis.isControversial ||
-            directChannel.isEmpty ||
-            synonymChannel.length <= 3;
+          // 1. Primary: Free DuckDuckGo Islamic Search (Zero API Key required)
+          final ddgService = duckDuckGoService ?? DuckDuckGoIslamicSearchService();
+          webResults = await ddgService.search(
+            query: userMessage,
+            targetMadhhab: analysis.madhhabSignal,
+            maxResults: 4,
+          );
 
-        if (shouldSearchWeb) {
-          try {
-            final queryForWeb = TavilyIslamicSearchService.formulateIslamicQuery(
-              userMessage,
-              targetMadhhab: analysis.madhhabSignal,
-            );
+          // 2. Fallback to Tavily if DDG returned 0 and Tavily API key is available
+          if (webResults.isEmpty && webSearchService != null) {
+            String? apiKey;
+            if (getTavilyApiKey != null) {
+              try {
+                apiKey = await getTavilyApiKey!();
+              } catch (_) {}
+            }
+            if (apiKey != null && apiKey.trim().isNotEmpty) {
+              final queryForWeb = TavilyIslamicSearchService.formulateIslamicQuery(
+                userMessage,
+                targetMadhhab: analysis.madhhabSignal,
+              );
+              webResults = await webSearchService!.search(
+                apiKey: apiKey,
+                query: queryForWeb,
+                maxResults: 4,
+              );
+            }
+          }
+
+          if (webResults.isNotEmpty) {
+            final verifier = webVerifier ?? WebEvidenceVerifier(knowledgeRepo: islamicRepo);
+            final verifiedWebEntries = await verifier.verifyAndConvert(webResults);
+            webChannel.addAll(verifiedWebEntries.map((e) => e.entry));
 
             if (debugRetrieval) {
-              developer.log('Executing verified Islamic Web Search: "$queryForWeb"', name: 'IslamicRetrieval');
+              developer.log('Web search returned ${webResults.length} entries (${verifiedWebEntries.where((e) => e.hasVerifiedCanonicalAnchor).length} canonical-verified).', name: 'IslamicRetrieval');
             }
-
-            final webResults = await webSearchService!.search(
-              apiKey: apiKey,
-              query: queryForWeb,
-              maxResults: 4,
-            );
-
-            if (webResults.isNotEmpty) {
-              final verifier = webVerifier ?? WebEvidenceVerifier(knowledgeRepo: islamicRepo);
-              final verifiedWebEntries = await verifier.verifyAndConvert(webResults);
-              webChannel.addAll(verifiedWebEntries.map((e) => e.entry));
-
-              if (debugRetrieval) {
-                developer.log('Web search returned ${webResults.length} entries (${verifiedWebEntries.where((e) => e.hasVerifiedCanonicalAnchor).length} canonical-verified).', name: 'IslamicRetrieval');
-              }
-            }
-          } catch (e) {
-            developer.log('Web search error: $e', name: 'IslamicRetrieval');
           }
+        } catch (e) {
+          developer.log('Web search error: $e', name: 'IslamicRetrieval');
         }
       }
     }

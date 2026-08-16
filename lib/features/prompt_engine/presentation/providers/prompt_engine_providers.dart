@@ -16,6 +16,7 @@ final knowledgeRetrievalStrategyProvider = Provider<KnowledgeRetrievalStrategy>(
   final loreRepo = ref.watch(lorebookRepositoryProvider);
   final skRepo = ref.watch(storyKnowledgeRepositoryProvider);
   final profileRepo = ref.watch(assistantProfileRepositoryProvider);
+  final duckDuckGoService = ref.watch(duckDuckGoIslamicSearchServiceProvider);
   final webSearchService = ref.watch(tavilyIslamicSearchServiceProvider);
   final webVerifier = ref.watch(webEvidenceVerifierProvider);
 
@@ -24,6 +25,7 @@ final knowledgeRetrievalStrategyProvider = Provider<KnowledgeRetrievalStrategy>(
     loreRepo: loreRepo,
     skRepo: skRepo,
     profileRepo: profileRepo,
+    duckDuckGoService: duckDuckGoService,
     webSearchService: webSearchService,
     webVerifier: webVerifier,
     getTavilyApiKey: () async {

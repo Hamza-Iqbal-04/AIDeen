@@ -7,6 +7,7 @@ import 'package:aideen/database/app_database.dart';
 import 'package:aideen/features/qdi/data/repositories/islamic_knowledge_repository.dart';
 import 'package:aideen/features/qdi/data/services/islamic_knowledge_seeder.dart';
 import 'package:aideen/features/web_search/data/services/tavily_islamic_search_service.dart';
+import 'package:aideen/features/web_search/data/services/duckduckgo_islamic_search_service.dart';
 import 'package:aideen/features/web_search/domain/services/web_evidence_verifier.dart';
 import 'package:aideen/features/prompt_engine/data/strategies/hybrid_islamic_retrieval_strategy.dart';
 import 'package:aideen/features/prompt_engine/domain/models/retrieval_context.dart';
@@ -195,6 +196,40 @@ void main() {
 
       expect(results.any((e) => e.source == 'web' || e.retrievalOrigin == 'tavily_web_search'), isTrue);
       expect(results.any((e) => e.title.toLowerCase().contains('seekersguidance')), isTrue);
+    });
+
+    test('DuckDuckGoIslamicSearchService formulates query and parses keyless HTML results', () async {
+      final query = DuckDuckGoIslamicSearchService.formulateDuckDuckGoQuery('is dropshipping permissible');
+      expect(query, contains('site:quran.com'));
+      expect(query, contains('site:sunnah.com'));
+      expect(query, contains('site:seekersguidance.org'));
+      expect(query, contains('is dropshipping permissible'));
+
+      final mockHtml = '''
+        <div class="result results_links results_links_deep web-result">
+          <div class="result__body">
+            <h2 class="result__title">
+              <a class="result__url" href="https://seekersguidance.org/answers/hanafi-fiqh/dropshipping-conditions"></a>
+              <a class="result__snippet" href="https://seekersguidance.org/answers/hanafi-fiqh/dropshipping-conditions">
+                Dropshipping is permissible provided agency or salam contract conditions are met.
+              </a>
+            </h2>
+          </div>
+        </div>
+      ''';
+
+      final mockClient = MockClient((request) async {
+        expect(request.body.contains('dropshipping'), isTrue);
+        return http.Response(mockHtml, 200);
+      });
+
+      final ddgService = DuckDuckGoIslamicSearchService(client: mockClient);
+      final results = await ddgService.search(query: 'is dropshipping permissible');
+
+      expect(results, isNotEmpty);
+      expect(results[0].url, contains('seekersguidance.org'));
+      expect(results[0].domain, equals('seekersguidance.org'));
+      expect(results[0].content, contains('Dropshipping is permissible'));
     });
   });
 }

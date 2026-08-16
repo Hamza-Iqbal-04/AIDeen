@@ -268,11 +268,11 @@ class MessageBubble extends ConsumerWidget {
                     style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5),
                   ),
                   const SizedBox(width: 6),
-                  if (!isUser && voiceId != null && message.content.isNotEmpty)
+                  if (!isUser && message.content.isNotEmpty)
                     VoiceControlsWidget(
                       messageId: message.id,
                       content: message.content,
-                      voiceId: voiceId!,
+                      voiceId: voiceId ?? 'default_voice',
                       characterId: characterId,
                     ),
                   if (message.tokenCount > 0) ...[

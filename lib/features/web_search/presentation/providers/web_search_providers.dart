@@ -4,7 +4,12 @@ import '../../../../core/privacy/domain/entities/privacy_settings.dart';
 import '../../../../core/privacy/presentation/providers/privacy_mode_provider.dart';
 import '../../../qdi/presentation/providers/qdi_providers.dart';
 import '../../data/services/tavily_islamic_search_service.dart';
+import '../../data/services/duckduckgo_islamic_search_service.dart';
 import '../../domain/services/web_evidence_verifier.dart';
+
+final duckDuckGoIslamicSearchServiceProvider = Provider<DuckDuckGoIslamicSearchService>((ref) {
+  return DuckDuckGoIslamicSearchService();
+});
 
 final tavilyIslamicSearchServiceProvider = Provider<TavilyIslamicSearchService>((ref) {
   return TavilyIslamicSearchService();

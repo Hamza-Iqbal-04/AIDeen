@@ -24,7 +24,6 @@ import '../providers/use_pocket_tts_provider.dart';
 import '../../../../core/privacy/presentation/providers/privacy_mode_provider.dart';
 import '../../../../core/privacy/domain/entities/privacy_settings.dart';
 import '../../../qdi/presentation/providers/qdi_providers.dart';
-import '../../../web_search/presentation/providers/web_search_providers.dart';
 import '../../../evaluation/presentation/screens/evaluation_benchmark_screen.dart';
 import '../../../prompt_engine/domain/models/islamic_model_preset.dart';
 import '../../../prompt_engine/presentation/providers/prompt_engine_providers.dart';
@@ -44,8 +43,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   // Storage stats
   Map<String, _StorageInfo>? _storageInfo;
   bool _loadingStorage = false;
-  final TextEditingController _tavilyApiKeyController = TextEditingController();
-  bool _tavilyObscured = true;
 
   @override
   void initState() {
@@ -55,7 +52,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   void dispose() {
-    _tavilyApiKeyController.dispose();
     super.dispose();
   }
 
@@ -350,15 +346,37 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Widget _buildVoiceCard() {
     final voiceModelsAsync = ref.watch(voiceModelStatusProvider);
+    final chatDefaults = ref.watch(chatDefaultsProvider);
+    final defaultsNotifier = ref.read(chatDefaultsProvider.notifier);
 
     return _buildSettingsGroup(
       children: [
-        // Placeholder for future playback settings (Phase 7)
-        Text('Playback Settings', style: AppTypography.titleSmall),
-        const SizedBox(height: 4),
-        Text(
-          'Coming soon...',
-          style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+        // Master Auto-Play Voice / TTS Toggle
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Auto-Play Spoken Guidance (TTS)', style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Automatically reads out assistant responses and Quran/Hadith citations.',
+                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            CupertinoSwitch(
+              value: chatDefaults.autoPlayTts,
+              activeColor: AppColors.primary,
+              onChanged: (val) {
+                defaultsNotifier.updateAutoPlayTts(val);
+              },
+            ),
+          ],
         ),
 
         const SizedBox(height: 16),
@@ -367,24 +385,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
         // Use PocketTTS Feature Flag
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Use PocketTTS (Experimental)',
-                    style: AppTypography.titleSmall,
+                    'On-Device PocketTTS Engine',
+                    style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Enable the new PocketTTS engine for zero-shot voice synthesis.',
-                    style: AppTypography.bodySmall,
+                    'Local neural speech synthesis for high fidelity spoken Arabic and English.',
+                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
                   ),
                 ],
               ),
             ),
+            const SizedBox(width: 8),
             Consumer(
               builder: (context, ref, child) {
                 final usePocketTts = ref.watch(usePocketTtsProvider);
@@ -406,40 +425,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         const Divider(color: AppColors.border, height: 1),
         const SizedBox(height: 16),
 
-        // Skip Roleplay Narration Setting
+        // Clean Speech Recitation Setting
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Skip roleplay narration (*...*)',
-                    style: AppTypography.titleSmall,
+                    'Clean Speech Recitation',
+                    style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Automatically sanitizes and skips TTS generation for text enclosed in asterisks.',
-                    style: AppTypography.bodySmall,
+                    'Filters out markdown symbols and asterisks for smooth listening.',
+                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
                   ),
                 ],
               ),
             ),
-            Consumer(
-              builder: (context, ref, child) {
-                final skipNarration = ref
-                    .watch(chatDefaultsProvider)
-                    .skipAnnotationText;
-                return CupertinoSwitch(
-                  value: skipNarration,
-                  activeColor: AppColors.primary,
-                  onChanged: (val) {
-                    ref
-                        .read(chatDefaultsProvider.notifier)
-                        .updateSkipRoleplayNarration(val);
-                  },
-                );
+            const SizedBox(width: 8),
+            CupertinoSwitch(
+              value: chatDefaults.skipAnnotationText,
+              activeColor: AppColors.primary,
+              onChanged: (val) {
+                defaultsNotifier.updateSkipRoleplayNarration(val);
               },
             ),
           ],
@@ -1475,93 +1486,61 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(height: 16),
                   const Divider(color: AppColors.border, height: 1),
                   const SizedBox(height: 16),
-                  Text('Tavily Search API Key', style: AppTypography.titleSmall),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Required for live Islamic fatwa and contemporary query search.',
-                    style: AppTypography.bodySmall,
-                  ),
-                  const SizedBox(height: 8),
-                  Consumer(
-                    builder: (context, ref, child) {
-                      final keyAsync = ref.watch(tavilyApiKeyProvider);
-                      final currentKey = keyAsync.value ?? '';
-                      if (_tavilyApiKeyController.text.isEmpty && currentKey.isNotEmpty) {
-                        _tavilyApiKeyController.text = currentKey;
-                      }
-
-                      return Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              controller: _tavilyApiKeyController,
-                              obscureText: _tavilyObscured,
-                              style: AppTypography.bodyMedium,
-                              decoration: InputDecoration(
-                                hintText: 'tvly-xxxx...',
-                                isDense: true,
-                                filled: true,
-                                fillColor: AppColors.surfaceLight,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(color: AppColors.border, width: 0.5),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: Icon(
-                                    _tavilyObscured ? CupertinoIcons.eye : CupertinoIcons.eye_slash,
-                                    size: 18,
-                                    color: AppColors.textMuted,
-                                  ),
-                                  onPressed: () => setState(() => _tavilyObscured = !_tavilyObscured),
-                                ),
-                              ),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceLight,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.secondary.withAlpha(80), width: 0.5),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(CupertinoIcons.checkmark_shield_fill, size: 16, color: AppColors.secondary),
+                            const SizedBox(width: 6),
+                            Text(
+                              'DuckDuckGo Islamic Search Active',
+                              style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w600, color: AppColors.secondary),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          CupertinoButton(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                            color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(8),
-                            onPressed: () async {
-                              final text = _tavilyApiKeyController.text.trim();
-                              await ref.read(tavilyApiKeyProvider.notifier).setApiKey(text);
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Tavily API key saved successfully.')),
-                                );
-                              }
-                            },
-                            child: const Text('Save', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  Text('Trusted Islamic Web Sources:', style: AppTypography.labelSmall),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      'quran.com',
-                      'sunnah.com',
-                      'seekersguidance.org',
-                      'islamqa.info',
-                      'islamweb.net',
-                      'dar-alifta.org',
-                    ].map((domain) => Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary.withAlpha(20),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppColors.primary.withAlpha(50), width: 0.5),
-                      ),
-                      child: Text(
-                        domain,
-                        style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.w500),
-                      ),
-                    )).toList(),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '100% Free & Anonymous — No API key or account needed. Queries are automatically restricted to authentic Islamic knowledge sources.',
+                          style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                        ),
+                        const SizedBox(height: 10),
+                        Text('Trusted Domain Whitelist:', style: AppTypography.labelSmall),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            'quran.com',
+                            'sunnah.com',
+                            'seekersguidance.org',
+                            'islamqa.info',
+                            'islamweb.net',
+                            'dar-alifta.org',
+                            'dorar.net',
+                            'binbaz.org.sa',
+                          ].map((domain) => Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: AppColors.secondary.withAlpha(20),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: AppColors.secondary.withAlpha(50), width: 0.5),
+                            ),
+                            child: Text(
+                              domain,
+                              style: const TextStyle(color: AppColors.secondary, fontSize: 11, fontWeight: FontWeight.w500),
+                            ),
+                          )).toList(),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ],

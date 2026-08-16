@@ -1,4 +1,3 @@
-import '../models/islamic_model_preset.dart';
 import 'islamic_prompt_formatter.dart';
 
 class PrunedPromptContext {
