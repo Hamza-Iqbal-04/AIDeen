@@ -20,11 +20,11 @@ class CitationVerifier {
   static final RegExp _sourceIdRegex =
       RegExp(r'SOURCE_ID=([a-zA-Z0-9_\-]+)', caseSensitive: false);
   static final RegExp _quranExplicitRegex =
-      RegExp(r'(?:quran|surah|ayah)\s*(?:al-[a-zA-Z\-]+)?\s*(\d{1,3})\s*:\s*(\d{1,3})', caseSensitive: false);
+      RegExp(r'(?:\[|\b)(?:quran|surah|ayah)\s*(?:al-[a-zA-Z\-]+)?\s*(\d{1,3})\s*:\s*(\d{1,3})(?:\]|\b)', caseSensitive: false);
   static final RegExp _verseNumberRegex =
       RegExp(r'(?:\(|\[|\b)(\d{1,3})\s*:\s*(\d{1,3})(?:\)|\]|\b)');
   static final RegExp _hadithRefRegex =
-      RegExp(r'(?:sahih\s+al-bukhari|bukhari|sahih\s+muslim|muslim|an-nawawi|nawawi|forty\s+hadith|40\s+hadith)\s*#?\s*(\d+)', caseSensitive: false);
+      RegExp(r'(?:\[|\b)(?:sahih\s+al-bukhari|bukhari|sahih\s+muslim|muslim|an-nawawi|nawawi|forty\s+hadith|40\s+hadith|abu\s+dawud|tirmidhi|nasai|ibn\s+majah)\s*#?\s*(\d+)(?:\]|\b)', caseSensitive: false);
 
   static CitationVerificationResult verify({
     required String generatedText,

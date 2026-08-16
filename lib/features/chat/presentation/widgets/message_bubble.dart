@@ -14,6 +14,7 @@ import '../../../voice/presentation/providers/voice_model_download_provider.dart
 import '../../../voice/domain/exceptions/model_not_downloaded_exception.dart';
 import '../../../prompt_engine/presentation/providers/prompt_engine_providers.dart';
 import '../../../prompt_engine/domain/models/citation_record.dart';
+import '../../../prompt_engine/domain/services/citation_verifier.dart';
 import 'citation_chips_widget.dart';
 class MessageBubble extends ConsumerWidget {
   final ChatMessage message;
@@ -113,7 +114,18 @@ class MessageBubble extends ConsumerWidget {
 
     final bool isTyping = !isUser && message.content.isEmpty;
     final allCitations = !isUser ? ref.watch(chatCitationsProvider(message.chatId)) : const <CitationRecord>[];
-    final messageCitations = allCitations.where((c) => c.messageId == message.id).toList();
+    List<CitationRecord> messageCitations = allCitations.where((c) => c.messageId == message.id).toList();
+
+    // Fallback: When re-entering a chat from history, recover verified citations dynamically from content
+    if (!isUser && messageCitations.isEmpty && message.content.isNotEmpty) {
+      final dynamicResult = CitationVerifier.verify(
+        generatedText: message.content,
+        sourceMap: const {},
+        chatId: message.chatId,
+        messageId: message.id,
+      );
+      messageCitations = dynamicResult.records;
+    }
 
     final bubbleWidget = isTyping
         ? const CupertinoTypingIndicator()

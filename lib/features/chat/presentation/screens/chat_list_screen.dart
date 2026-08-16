@@ -22,36 +22,120 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
   bool _isCreating = false;
 
   Future<void> _handleCreateNewChat() async {
-    if (_isCreating) return;
-    setState(() => _isCreating = true);
+    final profile = await ref.read(assistantProfileRepositoryProvider).getProfile();
+    final defaultTitle = 'Consultation with ${profile.displayName}';
+    final titleController = TextEditingController(text: defaultTitle);
+    final userController = TextEditingController(text: 'User');
 
-    try {
-      final profile = await ref.read(assistantProfileRepositoryProvider).getProfile();
-      final repository = ref.read(chatRepositoryProvider);
-      final session = await repository.createChat(
-        profile.id,
-        'Consultation with ${profile.displayName}',
-        userName: 'User',
-      );
-      ref.invalidate(chatListProvider);
+    if (!mounted) return;
 
-      if (mounted) {
-        context.push('/chats/${session.id}');
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to start consultation: $e'),
-            backgroundColor: AppColors.error,
+    await showCupertinoDialog<void>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        title: const Text('Start New Consultation'),
+        content: Padding(
+          padding: const EdgeInsets.only(top: 14.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Set the consultation topic and your name:',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Chat Name',
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+              CupertinoTextField(
+                controller: titleController,
+                placeholder: 'e.g. Fiqh of Prayer, Ramadan Inquiries',
+                style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceLight,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColors.border, width: 0.5),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Your Name',
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+              CupertinoTextField(
+                controller: userController,
+                placeholder: 'Your Name (e.g. Hamza)',
+                style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceLight,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColors.border, width: 0.5),
+                ),
+              ),
+            ],
           ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isCreating = false);
-      }
-    }
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () async {
+              final chosenTitle = titleController.text.trim().isNotEmpty
+                  ? titleController.text.trim()
+                  : defaultTitle;
+              final chosenUser = userController.text.trim().isNotEmpty
+                  ? userController.text.trim()
+                  : 'User';
+
+              Navigator.pop(ctx);
+
+              setState(() => _isCreating = true);
+              try {
+                final repository = ref.read(chatRepositoryProvider);
+                final session = await repository.createChat(
+                  profile.id,
+                  chosenTitle,
+                  userName: chosenUser,
+                );
+                ref.invalidate(chatListProvider);
+
+                if (mounted) {
+                  context.push('/chats/${session.id}');
+                }
+              } catch (e) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Failed to start consultation: $e'),
+                      backgroundColor: AppColors.error,
+                    ),
+                  );
+                }
+              } finally {
+                if (mounted) {
+                  setState(() => _isCreating = false);
+                }
+              }
+            },
+            child: const Text('Start'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
