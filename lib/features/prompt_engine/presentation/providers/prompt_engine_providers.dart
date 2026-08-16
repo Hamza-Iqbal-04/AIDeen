@@ -53,7 +53,7 @@ final latestCitationVerificationProvider = StateProvider.family<CitationVerifica
 
 /// Currently selected Islamic Model Preset (Llama 3.2, Qwen 2.5, Mistral, Gemma 2, Phi 3.5)
 final activeModelPresetIdProvider = StateProvider<String>((ref) {
-  return 'llama3_2_3b_instruct';
+  return 'noor_ul_llm_qwen2_5_7b';
 });
 
 final activeModelPresetProvider = Provider<IslamicModelPreset>((ref) {

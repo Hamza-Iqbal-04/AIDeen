@@ -14,6 +14,12 @@ void main() {
       expect(presets.any((p) => p.templateType == ChatTemplateType.gemma), isTrue);
       expect(presets.any((p) => p.templateType == ChatTemplateType.phi3), isTrue);
 
+      final noorUlLlm = IslamicModelPreset.findById('noor_ul_llm_qwen2_5_7b');
+      expect(noorUlLlm.displayName, contains('Noor-ul-LLM'));
+      expect(noorUlLlm.templateType, equals(ChatTemplateType.chatml));
+      expect(noorUlLlm.stopTokens, contains('<|im_end|>'));
+      expect(IslamicModelPreset.defaultPreset.id, equals('noor_ul_llm_qwen2_5_7b'));
+
       final llama3Preset = IslamicModelPreset.findById('llama3_2_3b_instruct');
       expect(llama3Preset.stopTokens, contains('<|eot_id|>'));
       expect(llama3Preset.defaultTemperature, equals(0.3));

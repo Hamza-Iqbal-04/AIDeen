@@ -34,19 +34,20 @@ class IslamicModelPreset {
 
   static const List<IslamicModelPreset> presets = [
     IslamicModelPreset(
-      id: 'llama3_2_1b_aideen',
-      displayName: 'Llama 3.2 1B (AIDeen Islamic Format)',
-      description: 'Ultra-fast on-device mobile model optimized for low RAM devices with Llama-3 special tokens.',
-      templateType: ChatTemplateType.llama3,
-      stopTokens: ['<|eot_id|>', '<|end_of_text|>'],
+      id: 'noor_ul_llm_qwen2_5_7b',
+      displayName: 'Noor-ul-LLM (Qwen 2.5 7B Q4_K_M)',
+      description: 'Fine-tuned Islamic LLM based on Qwen 2.5 7B. Employs ChatML format (<|im_start|>, <|im_end|>) with rich Arabic and Islamic jurisprudence reasoning.',
+      templateType: ChatTemplateType.chatml,
+      stopTokens: ['<|im_end|>', '<|endoftext|>', '<|im_start|>'],
       defaultTemperature: 0.3,
       defaultTopP: 0.9,
-      recommendedContextLength: 4096,
-      hfModelId: 'meta-llama/Llama-3.2-1B-Instruct',
+      defaultRepeatPenalty: 1.15,
+      recommendedContextLength: 8192,
+      hfModelId: 'noor-ul-llm/qwen2.5-7b-instruct-q4km',
     ),
     IslamicModelPreset(
       id: 'llama3_2_3b_instruct',
-      displayName: 'Llama 3.2 3B Instruct (Recommended)',
+      displayName: 'Llama 3.2 3B Instruct',
       description: 'Optimal balance of deep Islamic reasoning, Arabic script fidelity, and snappy mobile generation.',
       templateType: ChatTemplateType.llama3,
       stopTokens: ['<|eot_id|>', '<|end_of_text|>'],
@@ -112,7 +113,7 @@ class IslamicModelPreset {
     ),
   ];
 
-  static IslamicModelPreset get defaultPreset => presets[1]; // Llama 3.2 3B
+  static IslamicModelPreset get defaultPreset => presets[0]; // Noor-ul-LLM (Qwen 2.5 7B)
 
   static IslamicModelPreset findById(String id) {
     return presets.firstWhere(
