@@ -287,17 +287,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (avatar != null) {
       return CircleAvatar(radius: 18, backgroundImage: MemoryImage(avatar));
     }
-    return CircleAvatar(
+    return const CircleAvatar(
       radius: 18,
-      backgroundColor: AppColors.surfaceLight,
-      child: Text(
-        character?.name.isNotEmpty == true
-            ? character!.name[0].toUpperCase()
-            : '?',
-        style: const TextStyle(
-          color: AppColors.primary,
-          fontWeight: FontWeight.bold,
-        ),
+      backgroundColor: AppColors.primary,
+      child: Icon(
+        CupertinoIcons.sparkles,
+        size: 16,
+        color: Colors.white,
       ),
     );
   }
@@ -527,7 +523,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                       height: 24,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        color: Color(0xFF0A84FF),
+                                        color: AppColors.primary,
                                       ),
                                     ),
                                   )
@@ -539,7 +535,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                       shape: BoxShape.circle,
                                       color: isEmpty
                                           ? Colors.transparent
-                                          : const Color(0xFF0A84FF),
+                                          : AppColors.primary,
                                     ),
                                     child: Center(
                                       child: Icon(

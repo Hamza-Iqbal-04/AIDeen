@@ -3,7 +3,6 @@ import '../../presentation/providers/voice_providers.dart';
 import 'speech_synthesis_service.dart';
 import '../../../../features/settings/presentation/providers/chat_defaults_provider.dart';
 import '../../../../features/assistant/data/repositories/assistant_profile_repository.dart';
-import '../../../../features/assistant/domain/entities/islamic_assistant_profile.dart';
 
 final chatVoiceServiceProvider = Provider<ChatVoiceService>((ref) {
   return ChatVoiceService(

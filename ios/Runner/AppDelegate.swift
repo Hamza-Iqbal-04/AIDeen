@@ -22,7 +22,7 @@ import Darwin
   }
 
   private func setupSystemMonitorChannel(controller: FlutterViewController) {
-    let channel = FlutterMethodChannel(name: "private_tavern/system_monitor", binaryMessenger: controller.binaryMessenger)
+    let channel = FlutterMethodChannel(name: "aideen/system_monitor", binaryMessenger: controller.binaryMessenger)
     channel.setMethodCallHandler { [weak self] (call: FlutterMethodCall, result: @escaping FlutterResult) in
       guard let self = self else { return }
       if call.method == "getSystemResourceMetrics" {

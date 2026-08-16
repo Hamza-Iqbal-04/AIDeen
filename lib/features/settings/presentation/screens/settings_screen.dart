@@ -54,22 +54,37 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       // Query database counts
       final charRepo = ref.read(characterRepositoryProvider);
       final characters = await charRepo.getCharacters();
-      info['Characters'] = _StorageInfo(fileCount: characters.length, totalSizeBytes: 0, isDatabase: true);
+      info['Characters'] = _StorageInfo(
+        fileCount: characters.length,
+        totalSizeBytes: 0,
+        isDatabase: true,
+      );
 
       final loreRepo = ref.read(lorebookRepositoryProvider);
       final lorebooks = await loreRepo.getLorebooks();
-      info['Lorebooks'] = _StorageInfo(fileCount: lorebooks.length, totalSizeBytes: 0, isDatabase: true);
+      info['Lorebooks'] = _StorageInfo(
+        fileCount: lorebooks.length,
+        totalSizeBytes: 0,
+        isDatabase: true,
+      );
 
       final chatRepo = ref.read(chatRepositoryProvider);
       final chats = await chatRepo.getChats();
-      info['Chats'] = _StorageInfo(fileCount: chats.length, totalSizeBytes: 0, isDatabase: true);
+      info['Chats'] = _StorageInfo(
+        fileCount: chats.length,
+        totalSizeBytes: 0,
+        isDatabase: true,
+      );
 
       final exportsDir = await FileUtils.getExportsDirectory();
       info['Exports'] = await _getDirectoryInfo(exportsDir);
 
       // Query sqlite database file size
       final docDir = await getApplicationDocumentsDirectory();
-      final dbFile = File(p.join(docDir.path, 'private_tavern.sqlite'));
+      var dbFile = File(p.join(docDir.path, 'aideen.sqlite'));
+      if (!await dbFile.exists()) {
+        dbFile = File(p.join(docDir.path, 'private_tavern.sqlite'));
+      }
       final dbSize = await dbFile.exists() ? await dbFile.length() : 0;
       info['App Database'] = _StorageInfo(fileCount: 1, totalSizeBytes: dbSize);
 
@@ -101,7 +116,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       appBar: AppBar(
         title: Text(
           'Settings',
-          style: AppTypography.titleMedium.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.bold),
+          style: AppTypography.titleMedium.copyWith(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         centerTitle: true,
         elevation: 0,
@@ -111,7 +129,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(CupertinoIcons.refresh, color: AppColors.textSecondary),
+            icon: const Icon(
+              CupertinoIcons.refresh,
+              color: AppColors.textSecondary,
+            ),
             tooltip: 'Refresh Models',
             onPressed: () {
               ref.invalidate(availableModelsProvider);
@@ -123,135 +144,129 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       body: ResponsiveContainer(
         maxWidth: 800,
         child: ListView(
-          padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 100),
+          padding: const EdgeInsets.only(
+            left: 16,
+            right: 16,
+            top: 16,
+            bottom: 100,
+          ),
           children: [
-          // ─── Model Section ───
-          _buildSectionHeader(
-            icon: CupertinoIcons.device_desktop,
-            title: 'AI Models',
-            subtitle: 'Select, load and manage inference models',
-          ),
-          const SizedBox(height: 8),
-          _buildSettingsGroup(
-            children: [
-              const ModelPicker(),
-            ],
-          ),
+            // ─── Model Section ───
+            _buildSectionHeader(
+              icon: CupertinoIcons.device_desktop,
+              title: 'AI Models',
+              subtitle: 'Select, load and manage inference models',
+            ),
+            const SizedBox(height: 8),
+            _buildSettingsGroup(children: [const ModelPicker()]),
 
-          const SizedBox(height: 32),
+            const SizedBox(height: 32),
 
-          // ─── Voice Section ───
-          _buildSectionHeader(
-            icon: CupertinoIcons.waveform,
-            title: 'Voice',
-            subtitle: 'Voice synthesis, models, and library management',
-          ),
-          const SizedBox(height: 8),
-          _buildVoiceCard(),
+            // ─── Voice Section ───
+            _buildSectionHeader(
+              icon: CupertinoIcons.waveform,
+              title: 'Voice',
+              subtitle: 'Voice synthesis, models, and library management',
+            ),
+            const SizedBox(height: 8),
+            _buildVoiceCard(),
 
-          const SizedBox(height: 32),
+            const SizedBox(height: 32),
 
-          // ─── Hardware & Resources Section ───
-          _buildSectionHeader(
-            icon: CupertinoIcons.gear_alt,
-            title: 'Hardware & Resource Allocation',
-            subtitle: 'Configure context limits, GPU layers, and CPU threads',
-          ),
-          const SizedBox(height: 8),
-          _buildSettingsGroup(
-            children: [
-              const ModelSettingsPanel(),
-            ],
-          ),
+            // ─── Hardware & Resources Section ───
+            _buildSectionHeader(
+              icon: CupertinoIcons.gear_alt,
+              title: 'Hardware & Resource Allocation',
+              subtitle: 'Configure context limits, GPU layers, and CPU threads',
+            ),
+            const SizedBox(height: 8),
+            _buildSettingsGroup(children: [const ModelSettingsPanel()]),
 
-          const SizedBox(height: 32),
+            const SizedBox(height: 32),
 
-          // ─── Sampling Parameters Section ───
-          _buildSectionHeader(
-            icon: CupertinoIcons.slider_horizontal_3,
-            title: 'Generation & Sampling Parameters',
-            subtitle: 'Control temperature, nucleus sampling, and repetition penalties',
-          ),
-          const SizedBox(height: 8),
-          _buildSettingsGroup(
-            children: [
-              const SamplingSettingsPanel(),
-            ],
-          ),
+            // ─── Sampling Parameters Section ───
+            _buildSectionHeader(
+              icon: CupertinoIcons.slider_horizontal_3,
+              title: 'Generation & Sampling Parameters',
+              subtitle:
+                  'Control temperature, nucleus sampling, and repetition penalties',
+            ),
+            const SizedBox(height: 8),
+            _buildSettingsGroup(children: [const SamplingSettingsPanel()]),
 
-          const SizedBox(height: 32),
+            const SizedBox(height: 32),
 
-          // ─── Chat Defaults Section ───
-          _buildSectionHeader(
-            icon: CupertinoIcons.slider_horizontal_3,
-            title: 'Chat Defaults',
-            subtitle: 'Default context and history management settings',
-          ),
-          const SizedBox(height: 8),
-          _buildChatDefaultsCard(),
+            // ─── Chat Defaults Section ───
+            _buildSectionHeader(
+              icon: CupertinoIcons.slider_horizontal_3,
+              title: 'Chat Defaults',
+              subtitle: 'Default context and history management settings',
+            ),
+            const SizedBox(height: 8),
+            _buildChatDefaultsCard(),
 
-          const SizedBox(height: 32),
+            const SizedBox(height: 32),
 
-          // ─── Story Knowledge Generator Section ───
-          _buildSectionHeader(
-            icon: CupertinoIcons.sparkles,
-            title: 'Story Knowledge Generator',
-            subtitle: 'Configure background world-state extraction',
-          ),
-          const SizedBox(height: 8),
-          _buildStoryKnowledgeGeneratorCard(),
+            // ─── Story Knowledge Generator Section ───
+            _buildSectionHeader(
+              icon: CupertinoIcons.sparkles,
+              title: 'Story Knowledge Generator',
+              subtitle: 'Configure background world-state extraction',
+            ),
+            const SizedBox(height: 8),
+            _buildStoryKnowledgeGeneratorCard(),
 
-          const SizedBox(height: 32),
+            const SizedBox(height: 32),
 
-          // ─── Developer Section ───
-          _buildSectionHeader(
-            icon: CupertinoIcons.hammer,
-            title: 'Developer',
-            subtitle: 'Configure diagnostics and verbose pipeline observability',
-          ),
-          const SizedBox(height: 8),
-          _buildDeveloperCard(),
+            // ─── Developer Section ───
+            _buildSectionHeader(
+              icon: CupertinoIcons.hammer,
+              title: 'Developer',
+              subtitle:
+                  'Configure diagnostics and verbose pipeline observability',
+            ),
+            const SizedBox(height: 8),
+            _buildDeveloperCard(),
 
-          const SizedBox(height: 32),
+            const SizedBox(height: 32),
 
-          // ─── Storage Section ───
-          _buildSectionHeader(
-            icon: CupertinoIcons.folder,
-            title: 'Storage',
-            subtitle: 'Documents directory usage',
-          ),
-          const SizedBox(height: 8),
-          _buildStorageCard(),
+            // ─── Storage Section ───
+            _buildSectionHeader(
+              icon: CupertinoIcons.folder,
+              title: 'Storage',
+              subtitle: 'Documents directory usage',
+            ),
+            const SizedBox(height: 8),
+            _buildStorageCard(),
 
-          const SizedBox(height: 32),
+            const SizedBox(height: 32),
 
-          
-          // ─── Privacy Section ───
-          _buildSectionHeader(
-            icon: CupertinoIcons.lock_shield,
-            title: 'Privacy & Network',
-            subtitle: 'Manage local inference and web search permissions',
-          ),
-          const SizedBox(height: 8),
-          _buildPrivacyCard(),
+            // ─── Privacy Section ───
+            _buildSectionHeader(
+              icon: CupertinoIcons.lock_shield,
+              title: 'Privacy & Network',
+              subtitle: 'Manage local inference and web search permissions',
+            ),
+            const SizedBox(height: 8),
+            _buildPrivacyCard(),
 
-          const SizedBox(height: 32),
+            const SizedBox(height: 32),
 
-          // ─── About Section ───
-          _buildSectionHeader(
-            icon: CupertinoIcons.info,
-            title: 'About',
-            subtitle: 'Application information',
-          ),
-          const SizedBox(height: 8),
-          _buildAboutCard(),
+            // ─── About Section ───
+            _buildSectionHeader(
+              icon: CupertinoIcons.info,
+              title: 'About',
+              subtitle: 'Application information',
+            ),
+            const SizedBox(height: 8),
+            _buildAboutCard(),
 
-          const SizedBox(height: 32),
-        ],
+            const SizedBox(height: 32),
+          ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildSectionHeader({
     required IconData icon,
@@ -275,11 +290,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             children: [
               Text(
                 title,
-                style: AppTypography.titleMedium.copyWith(color: AppColors.textPrimary),
+                style: AppTypography.titleMedium.copyWith(
+                  color: AppColors.textPrimary,
+                ),
               ),
               Text(
                 subtitle,
-                style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.textMuted,
+                ),
               ),
             ],
           ),
@@ -311,12 +330,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         // Placeholder for future playback settings (Phase 7)
         Text('Playback Settings', style: AppTypography.titleSmall),
         const SizedBox(height: 4),
-        Text('Coming soon...', style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted)),
-        
+        Text(
+          'Coming soon...',
+          style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+        ),
+
         const SizedBox(height: 16),
         const Divider(color: AppColors.border, height: 1),
         const SizedBox(height: 16),
-        
+
         // Use PocketTTS Feature Flag
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -325,7 +347,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Use PocketTTS (Experimental)', style: AppTypography.titleSmall),
+                  Text(
+                    'Use PocketTTS (Experimental)',
+                    style: AppTypography.titleSmall,
+                  ),
                   const SizedBox(height: 2),
                   Text(
                     'Enable the new PocketTTS engine for zero-shot voice synthesis.',
@@ -341,18 +366,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   value: usePocketTts,
                   activeColor: AppColors.primary,
                   onChanged: (val) {
-                    ref.read(usePocketTtsProvider.notifier).setUsePocketTts(val);
+                    ref
+                        .read(usePocketTtsProvider.notifier)
+                        .setUsePocketTts(val);
                   },
                 );
               },
             ),
           ],
         ),
-        
+
         const SizedBox(height: 16),
         const Divider(color: AppColors.border, height: 1),
         const SizedBox(height: 16),
-        
+
         // Skip Roleplay Narration Setting
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -361,7 +388,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Skip roleplay narration (*...*)', style: AppTypography.titleSmall),
+                  Text(
+                    'Skip roleplay narration (*...*)',
+                    style: AppTypography.titleSmall,
+                  ),
                   const SizedBox(height: 2),
                   Text(
                     'Automatically sanitizes and skips TTS generation for text enclosed in asterisks.',
@@ -372,23 +402,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             Consumer(
               builder: (context, ref, child) {
-                final skipNarration = ref.watch(chatDefaultsProvider).skipAnnotationText;
+                final skipNarration = ref
+                    .watch(chatDefaultsProvider)
+                    .skipAnnotationText;
                 return CupertinoSwitch(
                   value: skipNarration,
                   activeColor: AppColors.primary,
                   onChanged: (val) {
-                    ref.read(chatDefaultsProvider.notifier).updateSkipRoleplayNarration(val);
+                    ref
+                        .read(chatDefaultsProvider.notifier)
+                        .updateSkipRoleplayNarration(val);
                   },
                 );
               },
             ),
           ],
         ),
-        
+
         const SizedBox(height: 16),
         const Divider(color: AppColors.border, height: 1),
         const SizedBox(height: 16),
-        
+
         // Voice Models
         Text('Voice Models', style: AppTypography.titleSmall),
         const SizedBox(height: 8),
@@ -404,10 +438,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(model.displayName, style: AppTypography.bodyMedium),
+                          Text(
+                            model.displayName,
+                            style: AppTypography.bodyMedium,
+                          ),
                           Text(
                             '${(model.totalSizeBytes / 1024 / 1024).toStringAsFixed(1)} MB',
-                            style: AppTypography.monoSmall.copyWith(color: AppColors.textMuted),
+                            style: AppTypography.monoSmall.copyWith(
+                              color: AppColors.textMuted,
+                            ),
                           ),
                         ],
                       ),
@@ -416,7 +455,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           children: [
                             Icon(Icons.check, color: Colors.green, size: 16),
                             SizedBox(width: 4),
-                            Text('Downloaded', style: TextStyle(color: Colors.green, fontSize: 12)),
+                            Text(
+                              'Downloaded',
+                              style: TextStyle(
+                                color: Colors.green,
+                                fontSize: 12,
+                              ),
+                            ),
                           ],
                         )
                       else
@@ -428,10 +473,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               builder: (ctx) => VoiceModelDownloadSheet(
                                 modelInfo: model,
                                 onDownloadRequested: () {
-                                  ref.read(voiceModelDownloadProvider.notifier).startDownload(model.modelId);
+                                  ref
+                                      .read(voiceModelDownloadProvider.notifier)
+                                      .startDownload(model.modelId);
                                 },
                                 onCancelRequested: () {
-                                  ref.read(voiceModelDownloadProvider.notifier).cancelDownload(model.modelId);
+                                  ref
+                                      .read(voiceModelDownloadProvider.notifier)
+                                      .cancelDownload(model.modelId);
                                   Navigator.pop(ctx);
                                 },
                               ),
@@ -448,11 +497,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           loading: () => const Center(child: CupertinoActivityIndicator()),
           error: (err, stack) => Text('Error loading voice models: $err'),
         ),
-        
+
         const SizedBox(height: 16),
         const Divider(color: AppColors.border, height: 1),
         const SizedBox(height: 16),
-        
+
         // Manage Voice Library Button
         SizedBox(
           width: double.infinity,
@@ -487,7 +536,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         // Keep oldest count
         _buildSettingSlider(
           title: 'Keep Oldest Messages',
-          description: 'Number of earliest messages preserved during truncation for grounding context.',
+          description:
+              'Number of earliest messages preserved during truncation for grounding context.',
           value: chatDefaults.keepOldestMessages.toDouble(),
           min: 1,
           max: 10,
@@ -499,7 +549,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         // Lore token budget
         _buildSettingSlider(
           title: 'Lore Token Budget',
-          description: 'Maximum tokens allocated to lorebook entries in the prompt.',
+          description:
+              'Maximum tokens allocated to lorebook entries in the prompt.',
           value: chatDefaults.loreBudget.toDouble(),
           min: 256,
           max: 4096,
@@ -523,7 +574,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         // Recent history limit
         _buildSettingSlider(
           title: 'Recent History Limit',
-          description: 'Number of recent turns preserved in context before dynamic retrieval starts packing entries.',
+          description:
+              'Number of recent turns preserved in context before dynamic retrieval starts packing entries.',
           value: chatDefaults.recentHistoryLimit.toDouble(),
           min: 5,
           max: 100,
@@ -535,7 +587,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         // Entity TTL
         _buildSettingSlider(
           title: 'Entity TTL',
-          description: 'Number of conversational turns an active entity remains relevant without being explicitly named.',
+          description:
+              'Number of conversational turns an active entity remains relevant without being explicitly named.',
           value: chatDefaults.entityTtl.toDouble(),
           min: 1,
           max: 10,
@@ -562,9 +615,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Model Provider', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 14)),
+                  Text(
+                    'Model Provider',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
                   SizedBox(height: 2),
-                  Text('Use the active chat model or a dedicated background model.', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                  Text(
+                    'Use the active chat model or a dedicated background model.',
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                  ),
                 ],
               ),
             ),
@@ -583,11 +646,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   items: const [
                     DropdownMenuItem<String>(
                       value: 'active_chat',
-                      child: Text('Active Chat Model', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                      child: Text(
+                        'Active Chat Model',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 13,
+                        ),
+                      ),
                     ),
                     DropdownMenuItem<String>(
                       value: 'dedicated',
-                      child: Text('Dedicated Model', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                      child: Text(
+                        'Dedicated Model',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 13,
+                        ),
+                      ),
                     ),
                   ],
                   onChanged: (val) {
@@ -606,7 +681,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const Divider(color: AppColors.border, height: 1),
           const SizedBox(height: 16),
           // Dedicated Model ID selection
-          const Text('Dedicated Model Select:', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+          const Text(
+            'Dedicated Model Select:',
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          ),
           const SizedBox(height: 6),
           availableModelsAsync.when(
             data: (models) {
@@ -616,12 +694,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   style: TextStyle(color: AppColors.error, fontSize: 12),
                 );
               }
-              
+
               // Find matching or default to empty
-              final currentVal = models.any((m) => m.path == chatDefaults.skDedicatedModelId) 
-                  ? chatDefaults.skDedicatedModelId 
+              final currentVal =
+                  models.any((m) => m.path == chatDefaults.skDedicatedModelId)
+                  ? chatDefaults.skDedicatedModelId
                   : (models.isNotEmpty ? models.first.path : '');
-                  
+
               return Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -640,7 +719,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         value: m.path,
                         child: Text(
                           m.name,
-                          style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 13,
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       );
@@ -655,7 +737,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               );
             },
             loading: () => const Center(child: CupertinoActivityIndicator()),
-            error: (err, stack) => Text('Error loading GGUF models: $err', style: const TextStyle(color: AppColors.error)),
+            error: (err, stack) => Text(
+              'Error loading GGUF models: $err',
+              style: const TextStyle(color: AppColors.error),
+            ),
           ),
         ],
 
@@ -666,7 +751,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         // Batch Size Slider
         _buildSettingSlider(
           title: 'Extraction Batch Size',
-          description: 'Number of truncated messages to accumulate before running a background extraction.',
+          description:
+              'Number of truncated messages to accumulate before running a background extraction.',
           value: chatDefaults.skBatchSize.toDouble(),
           min: 1,
           max: 50,
@@ -678,7 +764,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         // Compaction Threshold Slider
         _buildSettingSlider(
           title: 'Compaction Threshold',
-          description: 'Token count at which a Living State entry triggers compaction.',
+          description:
+              'Token count at which a Living State entry triggers compaction.',
           value: chatDefaults.skCompactionThreshold.toDouble(),
           min: 100,
           max: 800,
@@ -705,7 +792,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           onChanged: (val) {
             final int newVal = val.round();
             if (newVal >= chatDefaults.skCompactionThreshold) {
-              notifier.updateSkCompactionTarget(chatDefaults.skCompactionThreshold - 10);
+              notifier.updateSkCompactionTarget(
+                chatDefaults.skCompactionThreshold - 10,
+              );
             } else {
               notifier.updateSkCompactionTarget(newVal);
             }
@@ -731,12 +820,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Expanded(
-              child: Text(title, style: AppTypography.titleSmall),
-            ),
+            Expanded(child: Text(title, style: AppTypography.titleSmall)),
             Text(
               label,
-              style: AppTypography.monoSmall.copyWith(color: AppColors.secondary),
+              style: AppTypography.monoSmall.copyWith(
+                color: AppColors.secondary,
+              ),
             ),
           ],
         ),
@@ -800,7 +889,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Experimental Prompt Layout', style: AppTypography.titleSmall),
+                  Text(
+                    'Experimental Prompt Layout',
+                    style: AppTypography.titleSmall,
+                  ),
                   const SizedBox(height: 2),
                   Text(
                     'Places dynamic Story Knowledge after conversation history to benchmark KV cache performance.',
@@ -811,12 +903,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             Consumer(
               builder: (context, ref, child) {
-                final isExperimental = ref.watch(chatDefaultsProvider).experimentalPromptLayout;
+                final isExperimental = ref
+                    .watch(chatDefaultsProvider)
+                    .experimentalPromptLayout;
                 return CupertinoSwitch(
                   value: isExperimental,
                   activeColor: AppColors.primary,
                   onChanged: (val) {
-                    ref.read(chatDefaultsProvider.notifier).updateExperimentalPromptLayout(val);
+                    ref
+                        .read(chatDefaultsProvider.notifier)
+                        .updateExperimentalPromptLayout(val);
                   },
                 );
               },
@@ -866,21 +962,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Expanded(
                 child: Text(
                   entry.key,
-                  style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary),
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
               Text(
                 info.isDatabase
                     ? '${info.fileCount} entries'
                     : '${info.fileCount} ${entry.key == 'App Database' ? 'file' : 'files'}',
-                style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
+                ),
               ),
               const SizedBox(width: 16),
               SizedBox(
                 width: 80,
                 child: Text(
                   info.isDatabase ? '—' : _formatBytes(info.totalSizeBytes),
-                  style: AppTypography.monoSmall.copyWith(color: AppColors.primary),
+                  style: AppTypography.monoSmall.copyWith(
+                    color: AppColors.primary,
+                  ),
                   textAlign: TextAlign.end,
                 ),
               ),
@@ -891,7 +993,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  
   Widget _buildPrivacyCard() {
     final privacyAsync = ref.watch(privacySettingsProvider);
     final notifier = ref.read(privacySettingsProvider.notifier);
@@ -938,15 +1039,33 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       items: const [
                         DropdownMenuItem(
                           value: PrivacyMode.privateOnly,
-                          child: Text('Private Only (100% Offline)', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                          child: Text(
+                            'Private Only (100% Offline)',
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 13,
+                            ),
+                          ),
                         ),
                         DropdownMenuItem(
                           value: PrivacyMode.askBeforeWeb,
-                          child: Text('Ask Before Web Search', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                          child: Text(
+                            'Ask Before Web Search',
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 13,
+                            ),
+                          ),
                         ),
                         DropdownMenuItem(
                           value: PrivacyMode.webEnabled,
-                          child: Text('Web Enabled', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                          child: Text(
+                            'Web Enabled',
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 13,
+                            ),
+                          ),
                         ),
                       ],
                       onChanged: (val) {
@@ -959,7 +1078,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             );
           },
           loading: () => const Center(child: CupertinoActivityIndicator()),
-          error: (e, st) => Text('Error loading privacy settings', style: TextStyle(color: AppColors.error)),
+          error: (e, st) => Text(
+            'Error loading privacy settings',
+            style: TextStyle(color: AppColors.error),
+          ),
         ),
       ],
     );
@@ -980,19 +1102,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(CupertinoIcons.lock_shield, color: Colors.white, size: 24),
+              child: const Icon(
+                CupertinoIcons.lock_shield,
+                color: Colors.white,
+                size: 24,
+              ),
             ),
             const SizedBox(width: 12),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Private Tavern',
-                  style: AppTypography.titleLarge.copyWith(color: AppColors.textPrimary),
+                  'AI Deen',
+                  style: AppTypography.titleLarge.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
                 ),
                 Text(
                   'v1.0.0-alpha',
-                  style: AppTypography.monoSmall.copyWith(color: AppColors.textMuted),
+                  style: AppTypography.monoSmall.copyWith(
+                    color: AppColors.textMuted,
+                  ),
                 ),
               ],
             ),
@@ -1003,7 +1133,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           'A premium local AI roleplay application. '
           'Fully offline, powered by llama.cpp. '
           'Your characters, your models, your privacy.',
-          style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary, height: 1.5),
+          style: AppTypography.bodySmall.copyWith(
+            color: AppColors.textSecondary,
+            height: 1.5,
+          ),
         ),
         const SizedBox(height: 16),
         const Divider(),
@@ -1022,8 +1155,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted)),
-          Text(value, style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary)),
+          Text(
+            label,
+            style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+          ),
+          Text(
+            value,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
         ],
       ),
     );

@@ -5,8 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
 
 // Screens
-import '../../features/characters/presentation/screens/character_list_screen.dart';
-import '../../features/characters/presentation/screens/character_editor_screen.dart';
 import '../../features/chat/presentation/screens/chat_list_screen.dart';
 import '../../features/chat/presentation/screens/chat_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
@@ -19,7 +17,7 @@ final _shellNavigatorKey = GlobalKey<NavigatorState>();
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    initialLocation: '/characters',
+    initialLocation: '/chats',
     navigatorKey: _rootNavigatorKey,
     routes: [
       ShellRoute(
@@ -28,25 +26,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           return MainNavigationShell(child: child);
         },
         routes: [
-          GoRoute(
-            path: '/characters',
-            builder: (context, state) => const CharacterListScreen(),
-            routes: [
-              GoRoute(
-                path: 'create',
-                parentNavigatorKey: _rootNavigatorKey,
-                builder: (context, state) => const CharacterEditorScreen(),
-              ),
-              GoRoute(
-                path: 'edit/:id',
-                parentNavigatorKey: _rootNavigatorKey,
-                builder: (context, state) {
-                  final id = state.pathParameters['id'];
-                  return CharacterEditorScreen(characterId: id);
-                },
-              ),
-            ],
-          ),
           GoRoute(
             path: '/chats',
             builder: (context, state) => const ChatListScreen(),
@@ -103,10 +82,8 @@ class MainNavigationShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.toString();
     int currentIndex = 0;
-    if (location.startsWith('/chats')) {
+    if (location.startsWith('/settings')) {
       currentIndex = 1;
-    } else if (location.startsWith('/settings')) {
-      currentIndex = 2;
     }
 
     final width = MediaQuery.of(context).size.width;
@@ -125,7 +102,7 @@ class MainNavigationShell extends StatelessWidget {
               left: isWide ? 0 : 36,
               right: isWide ? 0 : 36,
             ),
-            width: isWide ? 500 : null,
+            width: isWide ? 420 : null,
             height: 64,
             decoration: BoxDecoration(
               color: AppColors.surface.withOpacity(0.85),
@@ -148,23 +125,14 @@ class MainNavigationShell extends StatelessWidget {
                   context: context,
                   index: 0,
                   currentIndex: currentIndex,
-                  icon: CupertinoIcons.sparkles,
-                  activeIcon: CupertinoIcons.sparkles,
-                  label: 'Assistant',
-                  route: '/characters',
-                ),
-                _buildNavItem(
-                  context: context,
-                  index: 1,
-                  currentIndex: currentIndex,
                   icon: CupertinoIcons.chat_bubble_2,
                   activeIcon: CupertinoIcons.chat_bubble_2_fill,
-                  label: 'Chats',
+                  label: 'Consultations',
                   route: '/chats',
                 ),
                 _buildNavItem(
                   context: context,
-                  index: 2,
+                  index: 1,
                   currentIndex: currentIndex,
                   icon: CupertinoIcons.gear_alt,
                   activeIcon: CupertinoIcons.gear_alt_fill,
