@@ -28,6 +28,8 @@ import '../../../web_search/presentation/providers/web_search_providers.dart';
 import '../../../evaluation/presentation/screens/evaluation_benchmark_screen.dart';
 import '../../../prompt_engine/domain/models/islamic_model_preset.dart';
 import '../../../prompt_engine/presentation/providers/prompt_engine_providers.dart';
+import '../../../hardware/domain/services/device_performance_profile_service.dart';
+import '../../../hardware/presentation/providers/hardware_providers.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -177,11 +179,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             // ─── Hardware & Resources Section ───
             _buildSectionHeader(
               icon: CupertinoIcons.gear_alt,
-              title: 'Hardware & Resource Allocation',
-              subtitle: 'Configure context limits, GPU layers, and CPU threads',
+              title: 'Hardware & Metal GPU Allocation',
+              subtitle: 'Configure device RAM tier, Metal GPU offload layers, and thread allocation',
             ),
             const SizedBox(height: 8),
-            _buildSettingsGroup(children: [const ModelSettingsPanel()]),
+            _buildSettingsGroup(children: [
+              _buildDeviceMemoryTierSelector(),
+              const SizedBox(height: 16),
+              const Divider(color: AppColors.border, height: 1),
+              const SizedBox(height: 16),
+              const ModelSettingsPanel(),
+            ]),
 
             const SizedBox(height: 32),
 
@@ -1095,6 +1103,104 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         label,
         style: AppTypography.monoSmall.copyWith(fontSize: 10, color: AppColors.textMuted),
       ),
+    );
+  }
+
+  Widget _buildDeviceMemoryTierSelector() {
+    final activeProfile = ref.watch(activeDevicePerformanceProfileProvider);
+    final activeTier = ref.watch(activeDeviceMemoryTierProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Apple Silicon & Metal Hardware Profile',
+                  style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Auto-calibrates Metal GPU layers and RAM headroom',
+                  style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                ),
+              ],
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.green.withAlpha(25),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: Colors.green.withAlpha(80), width: 0.5),
+              ),
+              child: Text(
+                '12GB METAL',
+                style: AppTypography.monoSmall.copyWith(
+                  color: Colors.green,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 10,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceLight,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.border, width: 0.5),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DropdownButtonHideUnderline(
+                child: DropdownButton<DeviceMemoryTier>(
+                  isExpanded: true,
+                  value: activeTier,
+                  dropdownColor: AppColors.surface,
+                  icon: const Icon(CupertinoIcons.chevron_down, size: 16, color: AppColors.textPrimary),
+                  items: DevicePerformanceProfileService.allProfiles.map((p) {
+                    return DropdownMenuItem<DeviceMemoryTier>(
+                      value: p.tier,
+                      child: Text(
+                        p.title,
+                        style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (newTier) {
+                    if (newTier != null) {
+                      ref.read(activeDeviceMemoryTierProvider.notifier).state = newTier;
+                    }
+                  },
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                activeProfile.description,
+                style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  _buildPresetTag('GPU: ${activeProfile.gpuLayers} Layers (100% Metal)'),
+                  _buildPresetTag('Context: ${activeProfile.contextLength} Tokens'),
+                  _buildPresetTag('Threads: ${activeProfile.threads}'),
+                  _buildPresetTag('Est. VRAM: ${activeProfile.estimatedVramUsageGb} GB'),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
