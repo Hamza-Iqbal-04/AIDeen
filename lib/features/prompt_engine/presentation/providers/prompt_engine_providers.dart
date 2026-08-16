@@ -9,6 +9,7 @@ import '../../domain/strategies/knowledge_retrieval_strategy.dart';
 import '../../data/services/knowledge_retrieval_engine.dart';
 import '../../domain/models/citation_record.dart';
 import '../../domain/services/citation_verifier.dart';
+import '../../domain/models/islamic_model_preset.dart';
 
 final knowledgeRetrievalStrategyProvider = Provider<KnowledgeRetrievalStrategy>((ref) {
   final islamicRepo = ref.watch(islamicKnowledgeRepositoryProvider);
@@ -48,4 +49,14 @@ final chatCitationsProvider = StateProvider.family<List<CitationRecord>, String>
 /// Tracks the latest citation verification result for debugging and UI inspection.
 final latestCitationVerificationProvider = StateProvider.family<CitationVerificationResult?, String>((ref, chatId) {
   return null;
+});
+
+/// Currently selected Islamic Model Preset (Llama 3.2, Qwen 2.5, Mistral, Gemma 2, Phi 3.5)
+final activeModelPresetIdProvider = StateProvider<String>((ref) {
+  return 'llama3_2_3b_instruct';
+});
+
+final activeModelPresetProvider = Provider<IslamicModelPreset>((ref) {
+  final presetId = ref.watch(activeModelPresetIdProvider);
+  return IslamicModelPreset.findById(presetId);
 });

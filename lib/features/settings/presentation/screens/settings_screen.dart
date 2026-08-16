@@ -26,6 +26,8 @@ import '../../../../core/privacy/domain/entities/privacy_settings.dart';
 import '../../../qdi/presentation/providers/qdi_providers.dart';
 import '../../../web_search/presentation/providers/web_search_providers.dart';
 import '../../../evaluation/presentation/screens/evaluation_benchmark_screen.dart';
+import '../../../prompt_engine/domain/models/islamic_model_preset.dart';
+import '../../../prompt_engine/presentation/providers/prompt_engine_providers.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -147,11 +149,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             // ─── Model Section ───
             _buildSectionHeader(
               icon: CupertinoIcons.device_desktop,
-              title: 'AI Models',
-              subtitle: 'Select, load and manage inference models',
+              title: 'AI Models & Formatting Templates',
+              subtitle: 'Select inference models and token alignment chat templates',
             ),
             const SizedBox(height: 8),
-            _buildSettingsGroup(children: [const ModelPicker()]),
+            _buildSettingsGroup(children: [
+              const ModelPicker(),
+              const SizedBox(height: 16),
+              const Divider(color: AppColors.border, height: 1),
+              const SizedBox(height: 16),
+              _buildIslamicModelPresetsSelector(),
+            ]),
 
             const SizedBox(height: 32),
 
@@ -975,6 +983,118 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ],
         ),
       ],
+    );
+  }
+
+  Widget _buildIslamicModelPresetsSelector() {
+    final activePreset = ref.watch(activeModelPresetProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Chat Template & Token Alignment',
+                  style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Aligns special delimiter tokens for on-device inference',
+                  style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                ),
+              ],
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withAlpha(25),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: AppColors.primary.withAlpha(80), width: 0.5),
+              ),
+              child: Text(
+                activePreset.templateType.name.toUpperCase(),
+                style: AppTypography.monoSmall.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 10,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceLight,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.border, width: 0.5),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  isExpanded: true,
+                  value: activePreset.id,
+                  dropdownColor: AppColors.surface,
+                  icon: const Icon(CupertinoIcons.chevron_down, size: 16, color: AppColors.textPrimary),
+                  items: IslamicModelPreset.presets.map((preset) {
+                    return DropdownMenuItem<String>(
+                      value: preset.id,
+                      child: Text(
+                        preset.displayName,
+                        style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (newId) {
+                    if (newId != null) {
+                      ref.read(activeModelPresetIdProvider.notifier).state = newId;
+                    }
+                  },
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                activePreset.description,
+                style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  _buildPresetTag('Stop: ${activePreset.stopTokens.first}'),
+                  _buildPresetTag('Temp: ${activePreset.defaultTemperature}'),
+                  _buildPresetTag('Top-P: ${activePreset.defaultTopP}'),
+                  _buildPresetTag('Context: ${activePreset.recommendedContextLength}'),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPresetTag(String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: AppColors.border, width: 0.5),
+      ),
+      child: Text(
+        label,
+        style: AppTypography.monoSmall.copyWith(fontSize: 10, color: AppColors.textMuted),
+      ),
     );
   }
 
