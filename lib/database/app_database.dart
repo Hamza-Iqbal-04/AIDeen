@@ -206,6 +206,34 @@ class AppDatabase extends _$AppDatabase {
         beforeOpen: (details) async {
           // Enable foreign keys
           await customStatement('PRAGMA foreign_keys = ON');
+
+          try {
+            await customStatement('''
+              INSERT OR IGNORE INTO characters_table (
+                id, name, description, personality, scenario, greetings_json,
+                example_messages, creator_notes, system_prompt, tags_json,
+                enable_online_images, universe, media_type, created_at, updated_at
+              ) VALUES (
+                'aideen_default', 'AIDeen', 'Islamic AI Assistant',
+                'Knowledgeable, humble, respectful Islamic assistant', 'Islamic knowledge consultation',
+                '["As-salamu alaykum. How may I assist you with Quran, Hadith, or Islamic jurisprudence today?"]',
+                '', '', '', '["Islamic","Quran","Hadith","Fiqh"]',
+                0, '', 'Other', strftime('%s', 'now'), strftime('%s', 'now')
+              );
+            ''');
+
+            await customStatement('''
+              INSERT OR IGNORE INTO assistant_profile_table (
+                id, display_name, default_madhhab, perspective_mode,
+                citation_style, confidence_mode, response_style, language_preference,
+                tts_enabled, created_at, updated_at
+              ) VALUES (
+                'aideen_default', 'AIDeen', 'general', 'general',
+                'inline_ids', 'when_low', 'detailed', 'en',
+                0, strftime('%s', 'now'), strftime('%s', 'now')
+              );
+            ''');
+          } catch (_) {}
         },
       );
 }

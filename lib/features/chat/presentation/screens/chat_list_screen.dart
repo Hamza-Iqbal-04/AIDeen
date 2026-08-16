@@ -8,8 +8,6 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/responsive_container.dart';
 import '../../presentation/providers/chat_providers.dart';
 import '../../domain/entities/chat_session.dart';
-import '../../../characters/presentation/providers/character_providers.dart';
-import '../../../characters/domain/entities/character.dart';
 import '../../../assistant/data/repositories/assistant_profile_repository.dart';
 
 class ChatListScreen extends ConsumerStatefulWidget {
@@ -21,26 +19,44 @@ class ChatListScreen extends ConsumerStatefulWidget {
 
 class _ChatListScreenState extends ConsumerState<ChatListScreen> {
   String _searchQuery = '';
+  bool _isCreating = false;
 
-  Future<void> _handleCreateNewChat(BuildContext context, WidgetRef ref) async {
-    final profile = await ref.read(assistantProfileRepositoryProvider).getProfile();
-    final repository = ref.read(chatRepositoryProvider);
-    final session = await repository.createChat(
-      profile.id,
-      'Consultation with ${profile.displayName}',
-      userName: 'User',
-    );
-    ref.invalidate(chatListProvider);
+  Future<void> _handleCreateNewChat() async {
+    if (_isCreating) return;
+    setState(() => _isCreating = true);
 
-    if (context.mounted) {
-      context.push('/chats/${session.id}');
+    try {
+      final profile = await ref.read(assistantProfileRepositoryProvider).getProfile();
+      final repository = ref.read(chatRepositoryProvider);
+      final session = await repository.createChat(
+        profile.id,
+        'Consultation with ${profile.displayName}',
+        userName: 'User',
+      );
+      ref.invalidate(chatListProvider);
+
+      if (mounted) {
+        context.push('/chats/${session.id}');
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to start consultation: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isCreating = false);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final chatsAsync = ref.watch(chatListProvider);
-    final charactersAsync = ref.watch(characterListProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -59,258 +75,247 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(CupertinoIcons.square_pencil, color: AppColors.primary),
+            icon: _isCreating
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CupertinoActivityIndicator(color: AppColors.primary),
+                  )
+                : const Icon(CupertinoIcons.square_pencil, color: AppColors.primary),
             tooltip: 'New Consultation',
-            onPressed: () => _handleCreateNewChat(context, ref),
+            onPressed: _isCreating ? null : _handleCreateNewChat,
           ),
         ],
       ),
       body: ResponsiveContainer(
         maxWidth: 800,
-        child: charactersAsync.when(
-          data: (characters) {
-            final characterMap = {for (final c in characters) c.id: c};
+        child: chatsAsync.when(
+          data: (chats) {
+            final query = _searchQuery.toLowerCase().trim();
+            final filteredChats = chats.where((chat) {
+              if (query.isEmpty) return true;
+              return chat.title.toLowerCase().contains(query) ||
+                  query.contains('aideen') ||
+                  query.contains('consultation');
+            }).toList();
 
-            return chatsAsync.when(
-              data: (chats) {
-                final filteredChats = chats.where((chat) {
-                  final character = characterMap[chat.characterId];
-                  final query = _searchQuery.toLowerCase();
-                  final titleMatch = chat.title.toLowerCase().contains(query);
-                  final nameMatch =
-                      character?.name.toLowerCase().contains(query) ?? false;
-                  return titleMatch || nameMatch || query.contains('aideen');
-                }).toList();
-
-                if (chats.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 32.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(22),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary.withAlpha(30),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AppColors.primary.withAlpha(80),
-                                width: 1.5,
+            if (chats.isEmpty) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(22),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withAlpha(30),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.primary.withAlpha(80),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: const Icon(
+                          CupertinoIcons.sparkles,
+                          color: AppColors.secondary,
+                          size: 48,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        'Welcome to AIDeen',
+                        style: AppTypography.titleLarge.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        'Your private, on-device Islamic AI assistant.\nExplore verified Quran verses, authentic Hadiths, and scholarly jurisprudence.',
+                        textAlign: TextAlign.center,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.textSecondary,
+                          height: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      CupertinoButton(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(14),
+                        onPressed: _isCreating ? null : _handleCreateNewChat,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (_isCreating) ...[
+                              const CupertinoActivityIndicator(color: Colors.white),
+                              const SizedBox(width: 8),
+                            ] else ...[
+                              const Icon(CupertinoIcons.chat_bubble_fill, size: 18, color: Colors.white),
+                              const SizedBox(width: 8),
+                            ],
+                            const Text(
+                              'Start Consultation',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
                               ),
                             ),
-                            child: const Icon(
-                              CupertinoIcons.sparkles,
-                              color: AppColors.secondary,
-                              size: 48,
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            return SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: 12,
+                bottom: 100,
+              ),
+              child: Column(
+                children: [
+                  // Search Bar
+                  CupertinoSearchTextField(
+                    placeholder: 'Search consultations...',
+                    placeholderStyle: AppTypography.bodyMedium.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+                    style: const TextStyle(color: AppColors.textPrimary),
+                    backgroundColor: AppColors.surface,
+                    borderRadius: BorderRadius.circular(10),
+                    onChanged: (val) {
+                      setState(() {
+                        _searchQuery = val;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  if (filteredChats.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 40.0),
+                      child: Text(
+                        'No matching consultations found.',
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    )
+                  else
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.border,
+                          width: 0.5,
+                        ),
+                      ),
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: filteredChats.length,
+                        separatorBuilder: (context, index) => const Divider(
+                          height: 1,
+                          color: AppColors.border,
+                          indent: 72,
+                        ),
+                        itemBuilder: (context, index) {
+                          final chat = filteredChats[index];
+
+                          return ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 4,
                             ),
-                          ),
-                          const SizedBox(height: 24),
-                          Text(
-                            'Welcome to AIDeen',
-                            style: AppTypography.titleLarge.copyWith(
-                              color: AppColors.textPrimary,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 20,
+                            leading: Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: AppColors.border, width: 0.5),
+                                gradient: const LinearGradient(
+                                  colors: [AppColors.primary, AppColors.secondary],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                              ),
+                              child: const Center(
+                                child: Icon(
+                                  CupertinoIcons.sparkles,
+                                  color: Colors.white,
+                                  size: 22,
+                                ),
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'Your private, on-device Islamic AI assistant.\nExplore verified Quran verses, authentic Hadiths, and scholarly jurisprudence.',
-                            textAlign: TextAlign.center,
-                            style: AppTypography.bodyMedium.copyWith(
-                              color: AppColors.textSecondary,
-                              height: 1.5,
+                            title: Text(
+                              chat.title,
+                              style: AppTypography.titleMedium.copyWith(
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 28),
-                          CupertinoButton(
-                            color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(14),
-                            onPressed: () => _handleCreateNewChat(context, ref),
-                            child: Row(
+                            subtitle: Padding(
+                              padding: const EdgeInsets.only(top: 4.0),
+                              child: Text(
+                                'AIDeen · ${DateFormat('MMMd').add_jm().format(chat.updatedAt)}',
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                            ),
+                            trailing: Row(
                               mainAxisSize: MainAxisSize.min,
-                              children: const [
-                                Icon(CupertinoIcons.chat_bubble_fill, size: 18, color: Colors.white),
-                                SizedBox(width: 8),
-                                Text(
-                                  'Start Consultation',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
+                              children: [
+                                IconButton(
+                                  icon: const Icon(
+                                    CupertinoIcons.ellipsis_circle,
+                                    size: 20,
+                                    color: AppColors.textMuted,
                                   ),
+                                  onPressed: () => _showChatActionsSheet(
+                                    context,
+                                    ref,
+                                    chat,
+                                  ),
+                                ),
+                                const Icon(
+                                  CupertinoIcons.chevron_right,
+                                  size: 14,
+                                  color: AppColors.textMuted,
                                 ),
                               ],
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-
-                return SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(
-                    left: 16,
-                    right: 16,
-                    top: 12,
-                    bottom: 100,
-                  ),
-                  child: Column(
-                    children: [
-                      // Search Bar
-                      CupertinoSearchTextField(
-                        placeholder: 'Search consultations...',
-                        placeholderStyle: AppTypography.bodyMedium.copyWith(
-                          color: AppColors.textMuted,
-                        ),
-                        style: const TextStyle(color: AppColors.textPrimary),
-                        backgroundColor: AppColors.surface,
-                        borderRadius: BorderRadius.circular(10),
-                        onChanged: (val) {
-                          setState(() {
-                            _searchQuery = val;
-                          });
+                            onTap: () {
+                              context.push('/chats/${chat.id}');
+                            },
+                          );
                         },
                       ),
-                      const SizedBox(height: 16),
-
-                      if (filteredChats.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 40.0),
-                          child: Text(
-                            'No matching consultations found.',
-                            style: AppTypography.bodyMedium.copyWith(
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                        )
-                      else
-                        Container(
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: AppColors.border,
-                              width: 0.5,
-                            ),
-                          ),
-                          child: ListView.separated(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: filteredChats.length,
-                            separatorBuilder: (context, index) => const Divider(
-                              height: 1,
-                              color: AppColors.border,
-                              indent: 72,
-                            ),
-                            itemBuilder: (context, index) {
-                              final chat = filteredChats[index];
-                              final character = characterMap[chat.characterId];
-
-                              return ListTile(
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 4,
-                                ),
-                                leading: _buildAvatar(character),
-                                title: Text(
-                                  chat.title,
-                                  style: AppTypography.titleMedium.copyWith(
-                                    color: AppColors.textPrimary,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                subtitle: Padding(
-                                  padding: const EdgeInsets.only(top: 4.0),
-                                  child: Text(
-                                    '${character?.name ?? 'AIDeen'} · ${DateFormat('MMMd').add_jm().format(chat.updatedAt)}',
-                                    style: AppTypography.bodySmall.copyWith(
-                                      color: AppColors.textMuted,
-                                    ),
-                                  ),
-                                ),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    IconButton(
-                                      icon: const Icon(
-                                        CupertinoIcons.ellipsis_circle,
-                                        size: 20,
-                                        color: AppColors.textMuted,
-                                      ),
-                                      onPressed: () => _showChatActionsSheet(
-                                        context,
-                                        ref,
-                                        chat,
-                                      ),
-                                    ),
-                                    const Icon(
-                                      CupertinoIcons.chevron_right,
-                                      size: 14,
-                                      color: AppColors.textMuted,
-                                    ),
-                                  ],
-                                ),
-                                onTap: () {
-                                  context.push('/chats/${chat.id}');
-                                },
-                              );
-                            },
-                          ),
-                        ),
-                    ],
-                  ),
-                );
-              },
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => Center(child: Text('Error loading chats: $err')),
+                    ),
+                ],
+              ),
             );
           },
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, _) => Center(child: Text('Error: $err')),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAvatar(Character? character) {
-    final avatar = character?.avatarBytes;
-
-    if (avatar != null) {
-      return Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.border, width: 0.5),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: Image.memory(avatar, fit: BoxFit.cover),
-        ),
-      );
-    }
-
-    return Container(
-      width: 48,
-      height: 48,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border, width: 0.5),
-        gradient: const LinearGradient(
-          colors: [AppColors.primary, AppColors.secondary],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: const Center(
-        child: Icon(
-          CupertinoIcons.sparkles,
-          color: Colors.white,
-          size: 22,
+          loading: () => const Center(child: CupertinoActivityIndicator()),
+          error: (err, _) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(
+                'Error loading consultations: $err',
+                style: const TextStyle(color: AppColors.error),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
         ),
       ),
     );

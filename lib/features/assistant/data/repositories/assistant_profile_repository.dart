@@ -66,12 +66,35 @@ class AssistantProfileRepository {
     );
   }
 
+  Future<void> _ensureCharacterRowExists(String displayName, {String? customPrompt}) async {
+    try {
+      await _db.into(_db.charactersTable).insertOnConflictUpdate(
+        CharactersTableCompanion.insert(
+          id: _defaultProfileId,
+          name: displayName,
+          description: 'Islamic AI Assistant',
+          personality: 'Knowledgeable, humble, respectful Islamic assistant',
+          scenario: 'Islamic knowledge consultation',
+          greetingsJson: '["As-salamu alaykum. How may I assist you with Quran, Hadith, or Islamic jurisprudence today?"]',
+          exampleMessages: '',
+          creatorNotes: '',
+          systemPrompt: customPrompt ?? '',
+          tagsJson: '["Islamic","Quran","Hadith","Fiqh"]',
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        ),
+      );
+    } catch (_) {}
+  }
+
   Future<IslamicAssistantProfile> getProfile() async {
     final query = _db.select(_db.assistantProfileTable)..where((t) => t.id.equals(_defaultProfileId));
     final result = await query.getSingleOrNull();
 
     if (result != null) {
-      return _mapToEntity(result);
+      final profile = _mapToEntity(result);
+      await _ensureCharacterRowExists(profile.displayName, customPrompt: profile.customSystemPrompt);
+      return profile;
     }
 
     // Create default profile if not exists
@@ -89,7 +112,8 @@ class AssistantProfileRepository {
       updatedAt: DateTime.now(),
     );
 
-    await _db.into(_db.assistantProfileTable).insert(_mapToCompanion(defaultProfile));
+    await _ensureCharacterRowExists(defaultProfile.displayName);
+    await _db.into(_db.assistantProfileTable).insertOnConflictUpdate(_mapToCompanion(defaultProfile));
     return defaultProfile;
   }
 
@@ -98,13 +122,16 @@ class AssistantProfileRepository {
         .watchSingleOrNull()
         .asyncMap((result) async {
           if (result != null) {
-            return _mapToEntity(result);
+            final profile = _mapToEntity(result);
+            await _ensureCharacterRowExists(profile.displayName, customPrompt: profile.customSystemPrompt);
+            return profile;
           }
           return await getProfile();
         });
   }
 
   Future<void> updateProfile(IslamicAssistantProfile updated) async {
+    await _ensureCharacterRowExists(updated.displayName, customPrompt: updated.customSystemPrompt);
     await _db.into(_db.assistantProfileTable).insertOnConflictUpdate(_mapToCompanion(updated));
   }
 }
