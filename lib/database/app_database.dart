@@ -26,6 +26,7 @@ import 'tables/tafsir_table.dart';
 import 'tables/hadith_collection_table.dart';
 import 'tables/hadith_book_table.dart';
 import 'tables/hadith_table.dart';
+import '../features/qdi/data/services/islamic_knowledge_seeder.dart';
 
 
 part 'app_database.g.dart';
@@ -233,6 +234,9 @@ class AppDatabase extends _$AppDatabase {
                 0, strftime('%s', 'now'), strftime('%s', 'now')
               );
             ''');
+
+            // Automatically seed canonical Quran & Hadith packs if database is empty
+            await IslamicKnowledgeSeeder(this).seedIfEmpty();
           } catch (_) {}
         },
       );

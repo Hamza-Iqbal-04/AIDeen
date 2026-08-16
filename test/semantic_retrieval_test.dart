@@ -32,6 +32,8 @@ void main() {
 
       // Verify unit length
       expect(VectorUtils.magnitude(vQuery), closeTo(1.0, 0.01));
+      expect(VectorUtils.magnitude(vRelated), closeTo(1.0, 0.01));
+      expect(VectorUtils.magnitude(vUnrelated), closeTo(1.0, 0.01));
 
       final scoreRelated = SemanticEmbeddingService.calculateRelevance(query, textRelated);
       final scoreUnrelated = SemanticEmbeddingService.calculateRelevance(query, textUnrelated);
