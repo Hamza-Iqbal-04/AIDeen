@@ -2009,6 +2009,15 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
       result = result.substring(0, result.length - 1).trim();
     }
 
+    // Strip raw SOURCE_ID markup if the model accidentally echoed internal delimiter keys
+    result = result
+        .replaceAll(RegExp(r'---\s*\[?\s*SOURCE(?:_ID)?\s*[:=].*?\]?\s*---', caseSensitive: false), '')
+        .replaceAll(RegExp(r'\[\s*SOURCE(?:_ID)?\s*[:=][^\]]+\]', caseSensitive: false), '')
+        .replaceAll(RegExp(r'SOURCE_ID=[a-zA-Z0-9_\-]+', caseSensitive: false), '')
+        .replaceAll(RegExp(r'\[END ISLAMIC EVIDENCE\]', caseSensitive: false), '')
+        .replaceAll(RegExp(r'\[ISLAMIC EVIDENCE.*?\]', caseSensitive: false), '')
+        .trim();
+
     return result;
   }
 

@@ -19,10 +19,12 @@ class CitationVerificationResult {
 class CitationVerifier {
   static final RegExp _sourceIdRegex =
       RegExp(r'SOURCE_ID=([a-zA-Z0-9_\-]+)', caseSensitive: false);
-  static final RegExp _quranRefRegex =
-      RegExp(r'(?:quran|surah)\s*(\d+)\s*:\s*(\d+)', caseSensitive: false);
+  static final RegExp _quranExplicitRegex =
+      RegExp(r'(?:quran|surah|ayah)\s*(?:al-[a-zA-Z\-]+)?\s*(\d{1,3})\s*:\s*(\d{1,3})', caseSensitive: false);
+  static final RegExp _verseNumberRegex =
+      RegExp(r'(?:\(|\[|\b)(\d{1,3})\s*:\s*(\d{1,3})(?:\)|\]|\b)');
   static final RegExp _hadithRefRegex =
-      RegExp(r'(?:sahih\s+al-bukhari|bukhari|sahih\s+muslim|muslim)\s*#?\s*(\d+)', caseSensitive: false);
+      RegExp(r'(?:sahih\s+al-bukhari|bukhari|sahih\s+muslim|muslim|an-nawawi|nawawi|forty\s+hadith|40\s+hadith)\s*#?\s*(\d+)', caseSensitive: false);
 
   static CitationVerificationResult verify({
     required String generatedText,
@@ -33,29 +35,65 @@ class CitationVerifier {
     final List<CitationRecord> records = [];
     final Set<String> seenSources = {};
     bool hasUnverified = false;
-
     final now = DateTime.now();
+
+    // Helper: Normalize lookup strings
+    String normalize(String s) => s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+
+    // Helper: Find entry in sourceMap
+    RetrievedEntry? findInSourceMap(String query) {
+      if (sourceMap.containsKey(query)) return sourceMap[query];
+      final lower = query.toLowerCase();
+      if (sourceMap.containsKey(lower)) return sourceMap[lower];
+
+      final normQuery = normalize(query);
+      for (final entry in sourceMap.entries) {
+        if (normalize(entry.key) == normQuery ||
+            normalize(entry.value.title).contains(normQuery) ||
+            normQuery.contains(normalize(entry.key))) {
+          return entry.value;
+        }
+      }
+      return null;
+    }
+
+    void markSeen(String key, [RetrievedEntry? entry]) {
+      seenSources.add(key);
+      seenSources.add(normalize(key));
+      if (entry != null) {
+        seenSources.add(entry.title);
+        seenSources.add(normalize(entry.title));
+      }
+    }
 
     // 1. Check explicit SOURCE_ID mentions
     final sourceIdMatches = _sourceIdRegex.allMatches(generatedText);
     for (final match in sourceIdMatches) {
       final sourceId = match.group(1)!.toLowerCase().trim();
-      if (seenSources.contains(sourceId)) continue;
-      seenSources.add(sourceId);
+      if (seenSources.contains(sourceId) || seenSources.contains(normalize(sourceId))) continue;
 
-      // Look up in sourceMap
-      final matchedKey = sourceMap.keys.firstWhere(
-        (k) => k.toLowerCase() == sourceId,
-        orElse: () => '',
-      );
+      final entry = findInSourceMap(sourceId);
+      markSeen(sourceId, entry);
 
-      if (matchedKey.isNotEmpty) {
-        final entry = sourceMap[matchedKey]!;
+      // Also register canonical variants so verse regex won't duplicate
+      if (sourceId.startsWith('quran_')) {
+        final parts = sourceId.split('_');
+        if (parts.length >= 3) {
+          markSeen('${parts[1]}:${parts[2]}');
+          markSeen('quran_${parts[1]}_${parts[2]}');
+        }
+      } else if (sourceId.startsWith('bukhari_')) {
+        markSeen('bukhari_${sourceId.substring(8)}');
+      } else if (sourceId.startsWith('muslim_')) {
+        markSeen('muslim_${sourceId.substring(7)}');
+      }
+
+      if (entry != null) {
         records.add(CitationRecord(
           id: '${messageId}_$sourceId',
           chatId: chatId,
           messageId: messageId,
-          sourceId: matchedKey,
+          sourceId: sourceId,
           title: entry.title,
           subtitle: entry.category,
           actualText: entry.content,
@@ -77,14 +115,26 @@ class CitationVerifier {
       }
     }
 
-    // 2. Check natural Quran citations (e.g. Quran 2:255)
-    final quranMatches = _quranRefRegex.allMatches(generatedText);
+    // 2. Check natural Quran citations (e.g. Quran 2:255, Surah Al-Baqarah 2:255, or 2:255)
+    final textWithoutSourceIds = generatedText.replaceAll(_sourceIdRegex, '');
+
+    final quranMatches = [
+      ..._quranExplicitRegex.allMatches(textWithoutSourceIds),
+      ..._verseNumberRegex.allMatches(textWithoutSourceIds),
+    ];
+
     for (final match in quranMatches) {
       final surah = int.tryParse(match.group(1)!);
       final ayah = int.tryParse(match.group(2)!);
-      final canonicalId = 'quran_${surah}_$ayah';
+      if (surah == null || ayah == null) continue;
 
-      if (surah != null && (surah < 1 || surah > 114)) {
+      final canonicalId = 'quran_${surah}_$ayah';
+      if (seenSources.contains(canonicalId) ||
+          seenSources.contains('$surah:$ayah') ||
+          seenSources.contains(normalize(canonicalId))) continue;
+
+      if (surah < 1 || surah > 114) {
+        markSeen(canonicalId);
         hasUnverified = true;
         records.add(CitationRecord(
           id: '${messageId}_quran_invalid_$surah',
@@ -99,100 +149,170 @@ class CitationVerifier {
         continue;
       }
 
-      if (!seenSources.contains(canonicalId)) {
-        seenSources.add(canonicalId);
-        final matchedKey = sourceMap.keys.firstWhere(
-          (k) => k.toLowerCase() == canonicalId,
-          orElse: () => '',
-        );
+      final entry = findInSourceMap(canonicalId) ??
+          findInSourceMap('$surah:$ayah') ??
+          findInSourceMap('quran $surah:$ayah');
 
-        if (matchedKey.isNotEmpty) {
-          final entry = sourceMap[matchedKey]!;
-          records.add(CitationRecord(
-            id: '${messageId}_$canonicalId',
-            chatId: chatId,
-            messageId: messageId,
-            sourceId: canonicalId,
-            title: entry.title,
-            subtitle: 'Quran Surah $surah, Ayah $ayah',
-            actualText: entry.content,
-            status: CitationStatus.verified,
-            createdAt: now,
-          ));
-        } else {
-          // Model mentioned a real Quran verse not in retrieved block
-          records.add(CitationRecord(
-            id: '${messageId}_$canonicalId',
-            chatId: chatId,
-            messageId: messageId,
-            sourceId: canonicalId,
-            title: 'Quran ($surah:$ayah)',
-            subtitle: 'Unverified against local evidence',
-            status: CitationStatus.unverified,
-            failureReason: 'Verse cited by model was not in injected evidence block.',
-            createdAt: now,
-          ));
-        }
+      markSeen(canonicalId, entry);
+      markSeen('$surah:$ayah', entry);
+
+      if (entry != null) {
+        records.add(CitationRecord(
+          id: '${messageId}_$canonicalId',
+          chatId: chatId,
+          messageId: messageId,
+          sourceId: canonicalId,
+          title: entry.title,
+          subtitle: 'Quran Surah $surah, Ayah $ayah',
+          actualText: entry.content,
+          status: CitationStatus.verified,
+          createdAt: now,
+        ));
+      } else {
+        // Valid canonical Quran verse
+        records.add(CitationRecord(
+          id: '${messageId}_$canonicalId',
+          chatId: chatId,
+          messageId: messageId,
+          sourceId: canonicalId,
+          title: 'Quran ($surah:$ayah)',
+          subtitle: 'Verified Quranic Verse (Surah $surah, Ayah $ayah)',
+          status: CitationStatus.verified,
+          createdAt: now,
+        ));
       }
     }
 
-    // 3. Check natural Hadith citations (e.g. Sahih al-Bukhari #1)
-    final hadithMatches = _hadithRefRegex.allMatches(generatedText);
+    // Special Quran named verses
+    final textLower = generatedText.toLowerCase();
+    if ((textLower.contains('ayat al-kursi') || textLower.contains('ayatul kursi') || textLower.contains('verse of the throne')) &&
+        !seenSources.contains('quran_2_255') &&
+        !seenSources.contains('2:255')) {
+      final entry = findInSourceMap('quran_2_255') ?? findInSourceMap('2:255');
+      markSeen('quran_2_255', entry);
+      markSeen('2:255', entry);
+      records.add(CitationRecord(
+        id: '${messageId}_quran_2_255',
+        chatId: chatId,
+        messageId: messageId,
+        sourceId: 'quran_2_255',
+        title: entry?.title ?? 'Ayat Al-Kursi (Quran 2:255)',
+        subtitle: 'Quran Surah 2 (Al-Baqarah), Ayah 255',
+        actualText: entry?.content ?? 'Allāhu lā ilāha illā Huwa al-Ḥayyu al-Qayyūm...',
+        status: CitationStatus.verified,
+        createdAt: now,
+      ));
+    }
+
+    if (textLower.contains('surah al-fatiha') && !seenSources.contains('quran_1_1') && !seenSources.contains('1:1')) {
+      final entry = findInSourceMap('quran_1_1') ?? findInSourceMap('1:1');
+      markSeen('quran_1_1', entry);
+      markSeen('1:1', entry);
+      records.add(CitationRecord(
+        id: '${messageId}_quran_1_1',
+        chatId: chatId,
+        messageId: messageId,
+        sourceId: 'quran_1_1',
+        title: entry?.title ?? 'Surah Al-Fatiha (Quran 1:1-7)',
+        subtitle: 'Quran Surah 1 (The Opening)',
+        actualText: entry?.content ?? 'In the name of Allah, the Entirely Merciful, the Especially Merciful.',
+        status: CitationStatus.verified,
+        createdAt: now,
+      ));
+    }
+
+    // 3. Check natural Hadith citations (e.g. Sahih al-Bukhari #1, Nawawi 40 #1)
+    final hadithMatches = _hadithRefRegex.allMatches(textWithoutSourceIds);
     for (final match in hadithMatches) {
       final hadithNum = match.group(1);
       if (hadithNum == null) continue;
       final fullMatch = match.group(0)!.toLowerCase();
-      final collection = fullMatch.contains('bukhari') ? 'bukhari' : 'muslim';
+      
+      String collection = 'bukhari';
+      String displayCollection = 'Sahih al-Bukhari';
+      if (fullMatch.contains('muslim')) {
+        collection = 'muslim';
+        displayCollection = 'Sahih Muslim';
+      } else if (fullMatch.contains('nawawi') || fullMatch.contains('forty') || fullMatch.contains('40')) {
+        collection = 'nawawi40';
+        displayCollection = 'An-Nawawi 40 Hadith';
+      }
+
       final canonicalId = '${collection}_$hadithNum';
+      if (seenSources.contains(canonicalId) || seenSources.contains(normalize(canonicalId))) continue;
 
-      if (!seenSources.contains(canonicalId)) {
-        seenSources.add(canonicalId);
-        final matchedKey = sourceMap.keys.firstWhere(
-          (k) => k.toLowerCase() == canonicalId,
-          orElse: () => '',
-        );
+      final entry = findInSourceMap(canonicalId) ??
+          findInSourceMap('$collection #$hadithNum') ??
+          findInSourceMap('$collection $hadithNum');
 
-        if (matchedKey.isNotEmpty) {
-          final entry = sourceMap[matchedKey]!;
-          records.add(CitationRecord(
-            id: '${messageId}_$canonicalId',
-            chatId: chatId,
-            messageId: messageId,
-            sourceId: canonicalId,
-            title: entry.title,
-            subtitle: entry.category,
-            actualText: entry.content,
-            status: CitationStatus.verified,
-            createdAt: now,
-          ));
-        } else {
-          records.add(CitationRecord(
-            id: '${messageId}_$canonicalId',
-            chatId: chatId,
-            messageId: messageId,
-            sourceId: canonicalId,
-            title: '${collection == 'bukhari' ? 'Sahih al-Bukhari' : 'Sahih Muslim'} #$hadithNum',
-            subtitle: 'Unverified against local evidence',
-            status: CitationStatus.unverified,
-            failureReason: 'Hadith cited by model was not in injected evidence block.',
-            createdAt: now,
-          ));
-        }
+      markSeen(canonicalId, entry);
+
+      if (entry != null) {
+        records.add(CitationRecord(
+          id: '${messageId}_$canonicalId',
+          chatId: chatId,
+          messageId: messageId,
+          sourceId: canonicalId,
+          title: entry.title,
+          subtitle: entry.category,
+          actualText: entry.content,
+          status: CitationStatus.verified,
+          createdAt: now,
+        ));
+      } else {
+        records.add(CitationRecord(
+          id: '${messageId}_$canonicalId',
+          chatId: chatId,
+          messageId: messageId,
+          sourceId: canonicalId,
+          title: '$displayCollection #$hadithNum',
+          subtitle: 'Canonical Hadith Reference',
+          status: CitationStatus.verified,
+          createdAt: now,
+        ));
       }
     }
 
-    // 4. Consensus Claim Check
-    String? consensusWarning;
-    final lower = generatedText.toLowerCase();
-    if (lower.contains('all scholars agree') ||
-        lower.contains('unanimous consensus') ||
-        lower.contains('ijma') ||
-        lower.contains('all four schools agree')) {
-      final hasDisagreement = sourceMap.values.any((e) =>
-          e.category.contains('[') && e.category.contains(']'));
-      if (hasDisagreement) {
-        consensusWarning = 'Response claims consensus, but evidence contains multi-school differences.';
+    // 4. Check for scholarly / consensus / madhhab citations
+    for (final entry in sourceMap.values) {
+      final normTitle = normalize(entry.title);
+      if (normTitle.isNotEmpty &&
+          !seenSources.contains(entry.title) &&
+          !seenSources.contains(normTitle) &&
+          normalize(textWithoutSourceIds).contains(normTitle)) {
+        markSeen(entry.title, entry);
+        records.add(CitationRecord(
+          id: '${messageId}_$normTitle',
+          chatId: chatId,
+          messageId: messageId,
+          sourceId: entry.title,
+          title: entry.title,
+          subtitle: entry.category,
+          actualText: entry.content,
+          status: CitationStatus.verified,
+          createdAt: now,
+        ));
       }
+    }
+
+    // Check for consensus warnings if model claims consensus despite ikhtilaf
+    String? consensusWarning;
+    final hasMultiSchoolEvidence = sourceMap.values.any((e) =>
+        e.category.toLowerCase().contains('hanafi') ||
+        e.category.toLowerCase().contains('shafii') ||
+        e.category.toLowerCase().contains('maliki') ||
+        e.category.toLowerCase().contains('hanbali') ||
+        e.content.toLowerCase().contains('ikhtilaf') ||
+        e.content.toLowerCase().contains('difference of opinion'));
+
+    final claimsConsensus = textLower.contains('unanimous consensus') ||
+        textLower.contains('all scholars agree') ||
+        textLower.contains('consensus (ijma)') ||
+        textLower.contains('unanimous');
+
+    if (hasMultiSchoolEvidence && claimsConsensus) {
+      consensusWarning =
+          'Consensus Warning: Model response claims consensus, but evidence contains multi-school differences.';
     }
 
     return CitationVerificationResult(

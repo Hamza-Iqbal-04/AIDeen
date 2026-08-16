@@ -379,7 +379,7 @@ class PromptAssembler {
     // Dynamic Islamic Evidence: inserted immediately before the last user message.
     final effectiveMadhhabMode = profile.perspectiveMode == 'compare' ? 'compare' : profile.defaultMadhhab;
     final evidenceResult = EvidenceBlockBuilder.build(
-      entries: [...dynamicLoreEntries, ...dynamicStoryKnowledge],
+      entries: injectedEntries,
       activeMadhhabMode: effectiveMadhhabMode,
     );
     final String dynamicLoreSection = evidenceResult.formattedBlock;
@@ -390,7 +390,7 @@ class PromptAssembler {
     // 6. Assemble final prompt text
     String updatedSystemHeader = systemHeader;
     int updatedSystemHeaderTokens = systemHeaderTokens;
-    if (dynamicLoreEntries.isNotEmpty) {
+    if (injectedEntries.isNotEmpty) {
       if (!isCustom) {
         if (isLlama3 && updatedSystemHeader.endsWith('<|eot_id|>\n')) {
           final prefix = updatedSystemHeader.substring(0, updatedSystemHeader.length - '<|eot_id|>\n'.length);

@@ -6,7 +6,7 @@ import 'madhab_filter.dart';
 class EvidenceBlockResult {
   final String formattedBlock;
   final EvidenceState evidenceState;
-  final Map<String, RetrievedEntry> sourceMap; // Maps sourceId -> entry
+  final Map<String, RetrievedEntry> sourceMap; // Maps sourceId/alias -> entry
   final ContradictionAnalysis contradictionAnalysis;
 
   const EvidenceBlockResult({
@@ -49,7 +49,8 @@ class EvidenceBlockBuilder {
     buffer.write(
       '[ISLAMIC EVIDENCE — AUTHORITATIVE SOURCE OF TRUTH]\n'
       'These entries are verified Islamic reference sources. '
-      'Cite sources using their exact SOURCE_ID (e.g. SOURCE_ID=quran_2_255 or SOURCE_ID=bukhari_1). '
+      'Cite sources naturally using authentic classical notation (e.g. [Quran 2:255], [Sahih al-Bukhari #1], or [Al-Hidayah, Hanafi Fiqh]). '
+      'Do not output raw system keys or SOURCE_ID tags in your response. '
       'Do not invent sources not present in this block. '
       'Do not merge conflicting legal opinions.\n\n',
     );
@@ -80,7 +81,21 @@ class EvidenceBlockBuilder {
       if (!entry.passedThreshold) continue;
 
       final sourceId = _generateSourceId(entry, index++);
+      
+      // Register multiple lookup aliases into sourceMap
       sourceMap[sourceId] = entry;
+      sourceMap[sourceId.toLowerCase()] = entry;
+      sourceMap[entry.title.toLowerCase()] = entry;
+
+      final quranMatch = RegExp(r'(\d+)\s*:\s*(\d+)').firstMatch(entry.title);
+      if (quranMatch != null) {
+        final surah = quranMatch.group(1)!;
+        final ayah = quranMatch.group(2)!;
+        sourceMap['quran_${surah}_$ayah'] = entry;
+        sourceMap['$surah:$ayah'] = entry;
+        sourceMap['quran $surah:$ayah'] = entry;
+        sourceMap['surah $surah:$ayah'] = entry;
+      }
 
       final detectedSchool = MadhabFilter.detectEntryMadhhab(entry);
       final schoolLabel = detectedSchool != null
