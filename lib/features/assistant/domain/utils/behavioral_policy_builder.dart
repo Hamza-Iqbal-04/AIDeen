@@ -23,7 +23,7 @@ class BehavioralPolicyBuilder {
     buffer.writeln("\n## PERSPECTIVE & MADHHAB:");
     if (profile.perspectiveMode == 'compare') {
       buffer.writeln("The user wants to compare scholarly opinions. Present the evidence from all available schools neutrally. Do not declare one school superior.");
-    } else if (profile.perspectiveMode == 'specific_madhhab') {
+    } else if (profile.perspectiveMode == 'specific_madhhab' || profile.perspectiveMode == 'strict') {
       buffer.writeln("The user prefers the ${profile.defaultMadhhab} school. Prioritize evidence from this school if available, but do not hide other evidence if provided.");
     } else {
       buffer.writeln("Provide a general, well-rounded answer based on the provided evidence. Acknowledge differences of opinion if they exist.");
