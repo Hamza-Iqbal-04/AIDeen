@@ -1007,24 +1007,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Chat Template & Token Alignment',
-                  style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Aligns special delimiter tokens for on-device inference',
-                  style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
-                ),
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Chat Template & Token Alignment',
+                    style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Aligns special delimiter tokens for on-device inference',
+                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                  ),
+                ],
+              ),
             ),
+            const SizedBox(width: 8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
               decoration: BoxDecoration(
                 color: AppColors.primary.withAlpha(25),
                 borderRadius: BorderRadius.circular(6),
@@ -1082,7 +1085,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 8),
               Wrap(
                 spacing: 6,
-                runSpacing: 4,
+                runSpacing: 5,
                 children: [
                   _buildPresetTag('Stop: ${activePreset.stopTokens.first}'),
                   _buildPresetTag('Temp: ${activePreset.defaultTemperature}'),
@@ -1099,7 +1102,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Widget _buildPresetTag(String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(4),
@@ -1108,6 +1111,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       child: Text(
         label,
         style: AppTypography.monoSmall.copyWith(fontSize: 10, color: AppColors.textMuted),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
     );
   }
@@ -1120,24 +1125,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Apple Silicon & Metal Hardware Profile',
-                  style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Auto-calibrates Metal GPU layers and RAM headroom',
-                  style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
-                ),
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Apple Silicon & Metal Hardware Profile',
+                    style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Auto-calibrates Metal GPU layers and RAM headroom',
+                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                  ),
+                ],
+              ),
             ),
+            const SizedBox(width: 8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
               decoration: BoxDecoration(
                 color: Colors.green.withAlpha(25),
                 borderRadius: BorderRadius.circular(6),
@@ -1195,10 +1203,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 8),
               Wrap(
                 spacing: 6,
-                runSpacing: 4,
+                runSpacing: 5,
                 children: [
-                  _buildPresetTag('GPU: ${activeProfile.gpuLayers} Layers (100% Metal)'),
-                  _buildPresetTag('Context: ${activeProfile.contextLength} Tokens'),
+                  _buildPresetTag('GPU: ${activeProfile.gpuLayers} Layers (Metal)'),
+                  _buildPresetTag('Context: ${activeProfile.contextLength}'),
                   _buildPresetTag('Threads: ${activeProfile.threads}'),
                   _buildPresetTag('Est. VRAM: ${activeProfile.estimatedVramUsageGb} GB'),
                 ],
@@ -1218,24 +1226,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Inference Execution Engine',
-                  style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Select Metal GGUF, Apple MLX native bridge, or local server',
-                  style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
-                ),
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Inference Execution Engine',
+                    style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Select Metal GGUF, Apple MLX native bridge, or local server',
+                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                  ),
+                ],
+              ),
             ),
+            const SizedBox(width: 8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
               decoration: BoxDecoration(
                 color: AppColors.primary.withAlpha(25),
                 borderRadius: BorderRadius.circular(6),
@@ -1295,9 +1306,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 8),
               Wrap(
                 spacing: 6,
-                runSpacing: 4,
+                runSpacing: 5,
                 children: [
-                  _buildPresetTag('Metal GPU: ${activeBackend.supportsMetalGpu ? 'Enabled' : 'Disabled'}'),
+                  _buildPresetTag('Metal: ${activeBackend.supportsMetalGpu ? 'On' : 'Off'}'),
                   _buildPresetTag('Quant: ${activeBackend.supportsQuantizationQ4 ? 'Q4_K_M' : 'FP16'}'),
                   _buildPresetTag('Streaming: ${activeBackend.supportsStreaming ? 'Active' : 'Buffered'}'),
                 ],
