@@ -3,6 +3,8 @@ import '../../../lorebook/domain/repositories/lorebook_repository.dart';
 import '../../../story_knowledge/domain/repositories/story_knowledge_repository.dart';
 import '../../../qdi/data/repositories/islamic_knowledge_repository.dart';
 import '../../../qdi/domain/utils/qdi_parser.dart';
+import '../../../web_search/data/services/tavily_islamic_search_service.dart';
+import '../../../web_search/domain/services/web_evidence_verifier.dart';
 import '../../domain/models/evidence_state.dart';
 import '../../domain/models/retrieval_context.dart';
 import '../../domain/services/contradiction_detector.dart';
@@ -20,6 +22,10 @@ class HybridIslamicRetrievalStrategy implements KnowledgeRetrievalStrategy {
   final LorebookRepository loreRepo;
   final StoryKnowledgeRepository skRepo;
   final AssistantProfileRepository? profileRepo;
+  final TavilyIslamicSearchService? webSearchService;
+  final WebEvidenceVerifier? webVerifier;
+  final Future<String?> Function()? getTavilyApiKey;
+  final Future<bool> Function()? isWebSearchAllowed;
   final KeywordMatchingStrategy _keywordFallback;
 
   static const bool debugRetrieval = true;
@@ -29,6 +35,10 @@ class HybridIslamicRetrievalStrategy implements KnowledgeRetrievalStrategy {
     required this.loreRepo,
     required this.skRepo,
     this.profileRepo,
+    this.webSearchService,
+    this.webVerifier,
+    this.getTavilyApiKey,
+    this.isWebSearchAllowed,
   }) : _keywordFallback = KeywordMatchingStrategy(loreRepo: loreRepo, skRepo: skRepo);
 
   @override
@@ -42,7 +52,7 @@ class HybridIslamicRetrievalStrategy implements KnowledgeRetrievalStrategy {
     }
 
     if (debugRetrieval) {
-      developer.log('=== HYBRID ISLAMIC RETRIEVAL (PHASE 8: SEMANTIC + RRF) ===', name: 'IslamicRetrieval');
+      developer.log('=== HYBRID ISLAMIC RETRIEVAL (PHASE 10: WEB MODE + PRIVACY GUARD) ===', name: 'IslamicRetrieval');
       developer.log('Query: "$userMessage"', name: 'IslamicRetrieval');
     }
 
@@ -55,6 +65,7 @@ class HybridIslamicRetrievalStrategy implements KnowledgeRetrievalStrategy {
     final List<RetrievedEntry> directChannel = [];
     final List<RetrievedEntry> synonymChannel = [];
     final List<RetrievedEntry> scholarlyChannel = [];
+    final List<RetrievedEntry> webChannel = [];
 
     // --- CHANNEL 1: Direct QDI Citation & Exact Keyword Matches ---
     if (analysis.hasDirectCitation) {
@@ -99,6 +110,62 @@ class HybridIslamicRetrievalStrategy implements KnowledgeRetrievalStrategy {
     final loreAndSkResults = await _keywordFallback.retrieve(context);
     scholarlyChannel.addAll(loreAndSkResults);
 
+    // --- CHANNEL 4: Web Search (Tavily Islamic Search with Privacy Guard) ---
+    bool webAllowed = false;
+    if (isWebSearchAllowed != null) {
+      try {
+        webAllowed = await isWebSearchAllowed!();
+      } catch (_) {}
+    }
+
+    if (webAllowed && webSearchService != null) {
+      String? apiKey;
+      if (getTavilyApiKey != null) {
+        try {
+          apiKey = await getTavilyApiKey!();
+        } catch (_) {}
+      }
+
+      if (apiKey != null && apiKey.trim().isNotEmpty) {
+        // Trigger web search if query is contemporary, controversial, or if offline canonical matches are low
+        final bool shouldSearchWeb = analysis.isContemporary ||
+            analysis.isControversial ||
+            directChannel.isEmpty ||
+            synonymChannel.length <= 3;
+
+        if (shouldSearchWeb) {
+          try {
+            final queryForWeb = TavilyIslamicSearchService.formulateIslamicQuery(
+              userMessage,
+              targetMadhhab: analysis.madhhabSignal,
+            );
+
+            if (debugRetrieval) {
+              developer.log('Executing verified Islamic Web Search: "$queryForWeb"', name: 'IslamicRetrieval');
+            }
+
+            final webResults = await webSearchService!.search(
+              apiKey: apiKey,
+              query: queryForWeb,
+              maxResults: 4,
+            );
+
+            if (webResults.isNotEmpty) {
+              final verifier = webVerifier ?? WebEvidenceVerifier(knowledgeRepo: islamicRepo);
+              final verifiedWebEntries = await verifier.verifyAndConvert(webResults);
+              webChannel.addAll(verifiedWebEntries.map((e) => e.entry));
+
+              if (debugRetrieval) {
+                developer.log('Web search returned ${webResults.length} entries (${verifiedWebEntries.where((e) => e.hasVerifiedCanonicalAnchor).length} canonical-verified).', name: 'IslamicRetrieval');
+              }
+            }
+          } catch (e) {
+            developer.log('Web search error: $e', name: 'IslamicRetrieval');
+          }
+        }
+      }
+    }
+
     // --- FUSION: Multi-Channel Reciprocal Rank Fusion (RRF) ---
     final rankedLists = <WeightedRankList>[
       if (directChannel.isNotEmpty)
@@ -107,13 +174,15 @@ class HybridIslamicRetrievalStrategy implements KnowledgeRetrievalStrategy {
         WeightedRankList(entries: synonymChannel, weight: 1.0, channelName: 'Synonym Expansion'),
       if (scholarlyChannel.isNotEmpty)
         WeightedRankList(entries: scholarlyChannel, weight: 0.9, channelName: 'Scholarly Lore'),
+      if (webChannel.isNotEmpty)
+        WeightedRankList(entries: webChannel, weight: 1.1, channelName: 'Verified Web Search'),
     ];
 
     List<RetrievedEntry> fusedCandidates = rankedLists.isNotEmpty
         ? ReciprocalRankFusion.fuse(rankedLists: rankedLists)
         : [];
 
-    // --- CHANNEL 4: Dense Semantic Similarity Rescoring ---
+    // --- CHANNEL 5: Dense Semantic Similarity Rescoring ---
     final List<RetrievedEntry> semanticScored = [];
     for (final entry in fusedCandidates) {
       final semanticScore = SemanticEmbeddingService.calculateRelevance(userMessage, entry.content);

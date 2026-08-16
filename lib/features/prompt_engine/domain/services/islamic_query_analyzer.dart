@@ -33,6 +33,9 @@ class IslamicQueryAnalysis {
   bool get hasDirectCitation =>
       directCitation != null && directCitation!.type != IslamicSourceType.unknown;
 
+  bool get isContemporary =>
+      requiresRecency || primaryTopics.contains(IslamicTopic.contemporary);
+
   @override
   String toString() {
     return 'IslamicQueryAnalysis(topics: $primaryTopics, madhhab: $madhhabSignal, '
@@ -79,7 +82,8 @@ class IslamicQueryAnalyzer {
   static const Set<String> _contemporaryKeywords = {
     'crypto', 'cryptocurrency', 'bitcoin', 'ethereum', 'ai', 'artificial intelligence',
     'organ donation', 'ivf', 'cloning', 'stocks', 'trading', 'forex', 'insurance',
-    'mortgage', 'digital art', 'nft', 'nisab rate', 'modern', 'online',
+    'mortgage', 'digital art', 'nft', 'nisab rate', 'modern', 'online', 'contemporary',
+    'synthetic', 'lab-grown', 'lab grown', 'bioethics', 'medical', 'inhaler', 'inhalers', 'cultivated',
   };
 
   static const Set<String> _controversialKeywords = {

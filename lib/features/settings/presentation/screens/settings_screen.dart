@@ -24,6 +24,8 @@ import '../providers/use_pocket_tts_provider.dart';
 import '../../../../core/privacy/presentation/providers/privacy_mode_provider.dart';
 import '../../../../core/privacy/domain/entities/privacy_settings.dart';
 import '../../../qdi/presentation/providers/qdi_providers.dart';
+import '../../../web_search/presentation/providers/web_search_providers.dart';
+import '../../../web_search/data/services/tavily_islamic_search_service.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -36,11 +38,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   // Storage stats
   Map<String, _StorageInfo>? _storageInfo;
   bool _loadingStorage = false;
+  final TextEditingController _tavilyApiKeyController = TextEditingController();
+  bool _tavilyObscured = true;
 
   @override
   void initState() {
     super.initState();
     _loadStorageInfo();
+  }
+
+  @override
+  void dispose() {
+    _tavilyApiKeyController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadStorageInfo() async {
@@ -1074,6 +1084,99 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                 ),
+                if (settings.mode != PrivacyMode.privateOnly) ...[
+                  const SizedBox(height: 16),
+                  const Divider(color: AppColors.border, height: 1),
+                  const SizedBox(height: 16),
+                  Text('Tavily Search API Key', style: AppTypography.titleSmall),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Required for live Islamic fatwa and contemporary query search.',
+                    style: AppTypography.bodySmall,
+                  ),
+                  const SizedBox(height: 8),
+                  Consumer(
+                    builder: (context, ref, child) {
+                      final keyAsync = ref.watch(tavilyApiKeyProvider);
+                      final currentKey = keyAsync.value ?? '';
+                      if (_tavilyApiKeyController.text.isEmpty && currentKey.isNotEmpty) {
+                        _tavilyApiKeyController.text = currentKey;
+                      }
+
+                      return Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _tavilyApiKeyController,
+                              obscureText: _tavilyObscured,
+                              style: AppTypography.bodyMedium,
+                              decoration: InputDecoration(
+                                hintText: 'tvly-xxxx...',
+                                isDense: true,
+                                filled: true,
+                                fillColor: AppColors.surfaceLight,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  borderSide: const BorderSide(color: AppColors.border, width: 0.5),
+                                ),
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                    _tavilyObscured ? CupertinoIcons.eye : CupertinoIcons.eye_slash,
+                                    size: 18,
+                                    color: AppColors.textMuted,
+                                  ),
+                                  onPressed: () => setState(() => _tavilyObscured = !_tavilyObscured),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          CupertinoButton(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(8),
+                            onPressed: () async {
+                              final text = _tavilyApiKeyController.text.trim();
+                              await ref.read(tavilyApiKeyProvider.notifier).setApiKey(text);
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Tavily API key saved successfully.')),
+                                );
+                              }
+                            },
+                            child: const Text('Save', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  Text('Trusted Islamic Web Sources:', style: AppTypography.labelSmall),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      'quran.com',
+                      'sunnah.com',
+                      'seekersguidance.org',
+                      'islamqa.info',
+                      'islamweb.net',
+                      'dar-alifta.org',
+                    ].map((domain) => Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withAlpha(20),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: AppColors.primary.withAlpha(50), width: 0.5),
+                      ),
+                      child: Text(
+                        domain,
+                        style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.w500),
+                      ),
+                    )).toList(),
+                  ),
+                ],
               ],
             );
           },
