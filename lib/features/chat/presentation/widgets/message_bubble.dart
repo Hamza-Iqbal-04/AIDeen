@@ -15,6 +15,7 @@ import '../../../voice/domain/exceptions/model_not_downloaded_exception.dart';
 import '../../../prompt_engine/presentation/providers/prompt_engine_providers.dart';
 import '../../../prompt_engine/domain/models/citation_record.dart';
 import '../../../prompt_engine/domain/services/citation_verifier.dart';
+import '../../../settings/presentation/providers/chat_defaults_provider.dart';
 import 'citation_chips_widget.dart';
 class MessageBubble extends ConsumerWidget {
   final ChatMessage message;
@@ -284,7 +285,7 @@ class MessageBubble extends ConsumerWidget {
                     VoiceControlsWidget(
                       messageId: message.id,
                       content: message.content,
-                      voiceId: voiceId ?? 'default_voice',
+                      voiceId: voiceId ?? ref.watch(chatDefaultsProvider).selectedVoiceId,
                       characterId: characterId,
                     ),
                   if (message.tokenCount > 0) ...[

@@ -883,7 +883,7 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
       SpeechChunkAccumulator? ttsAccumulator;
       final effectiveVoiceId = (profile.voiceId != null && profile.voiceId!.isNotEmpty)
           ? profile.voiceId!
-          : 'default_voice';
+          : _ref.read(chatDefaultsProvider).selectedVoiceId;
 
       if (autoPlay && effectiveVoiceId.isNotEmpty) {
         ttsSession = _ref

@@ -31,6 +31,7 @@ import '../../../hardware/domain/services/device_performance_profile_service.dar
 import '../../../hardware/presentation/providers/hardware_providers.dart';
 import '../../../model_backend/domain/services/mlx_inference_bridge.dart';
 import '../../../model_backend/presentation/providers/backend_engine_providers.dart';
+import '../../../voice/presentation/providers/voice_providers.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -43,6 +44,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   // Storage stats
   Map<String, _StorageInfo>? _storageInfo;
   bool _loadingStorage = false;
+  bool _isTestingVoice = false;
 
   @override
   void initState() {
@@ -454,6 +456,138 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               },
             ),
           ],
+        ),
+
+        const SizedBox(height: 16),
+        const Divider(color: AppColors.border, height: 1),
+        const SizedBox(height: 16),
+
+        // Active Voice Profile Selector
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Active Spoken Voice',
+                    style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Select the voice profile used for reading Quran, Hadith, and guidance.',
+                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Consumer(
+          builder: (context, ref, child) {
+            final voicesAsync = ref.watch(voiceLibraryProvider);
+            final customVoices = voicesAsync.valueOrNull ?? [];
+
+            final List<DropdownMenuItem<String>> items = [
+              const DropdownMenuItem(
+                value: 'default_voice',
+                child: Text('AIDeen Natural (Default)'),
+              ),
+              const DropdownMenuItem(
+                value: 'af_bella',
+                child: Text('Bella (Clear Natural Tone)'),
+              ),
+              const DropdownMenuItem(
+                value: 'am_adam',
+                child: Text('Adam (Deep Natural Tone)'),
+              ),
+              const DropdownMenuItem(
+                value: 'af_sarah',
+                child: Text('Sarah (Gentle Tone)'),
+              ),
+              const DropdownMenuItem(
+                value: 'am_michael',
+                child: Text('Michael (Resonant Tone)'),
+              ),
+              ...customVoices.map((v) => DropdownMenuItem(
+                    value: v.id,
+                    child: Text('${v.name} (Custom)'),
+                  )),
+            ];
+
+            final currentVoice = items.any((i) => i.value == chatDefaults.selectedVoiceId)
+                ? chatDefaults.selectedVoiceId
+                : 'default_voice';
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceLight,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.border, width: 0.5),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: currentVoice,
+                      isExpanded: true,
+                      dropdownColor: AppColors.surface,
+                      style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+                      items: items,
+                      onChanged: (val) {
+                        if (val != null) {
+                          defaultsNotifier.updateSelectedVoiceId(val);
+                        }
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _isTestingVoice
+                        ? null
+                        : () async {
+                            setState(() => _isTestingVoice = true);
+                            try {
+                              await ref.read(chatVoiceServiceProvider).playProgressive(
+                                    text:
+                                        'As-salamu alaykum. This is your AIDeen Islamic assistant voice.',
+                                    voiceId: currentVoice,
+                                  );
+                            } catch (e) {
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Voice playback notice: $e'),
+                                    backgroundColor: AppColors.primary,
+                                  ),
+                                );
+                              }
+                            } finally {
+                              if (mounted) {
+                                setState(() => _isTestingVoice = false);
+                              }
+                            }
+                          },
+                    icon: _isTestingVoice
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CupertinoActivityIndicator(color: AppColors.primary),
+                          )
+                        : const Icon(CupertinoIcons.speaker_2_fill, size: 16),
+                    label: Text(_isTestingVoice ? 'Playing Sample Voice...' : 'Test Voice Playback'),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
 
         const SizedBox(height: 16),

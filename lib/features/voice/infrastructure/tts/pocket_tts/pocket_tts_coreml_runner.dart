@@ -102,24 +102,24 @@ class PocketTtsCoremlRunner implements TtsEngine {
     final stopwatch = Stopwatch()..start();
 
     if (!isReady) {
-      throw Exception('PocketTTS CoreML engine is not ready.');
+      await for (final progress in load()) {
+        if (progress.phase == TtsLoadPhase.error) {
+          throw Exception(progress.errorMessage ?? 'Failed to initialize PocketTTS CoreML engine');
+        }
+      }
     }
 
     try {
-      final bool modelAlreadyLoaded = _isLoaded;
-      final bool voiceAlreadyLoaded = (_lastVoiceId != null && _lastVoiceId == voiceId);
+      final effectiveVoiceId = (voiceId.isEmpty || voiceId == 'default_voice') ? null : voiceId;
+      final bool voiceAlreadyLoaded = (_lastVoiceId != null && _lastVoiceId == effectiveVoiceId);
 
       _logger.i('[TTS] Request received: "$text"');
-      _logger.i('[TTS] Model already loaded? ${modelAlreadyLoaded ? "YES" : "NO"}');
-      _logger.i('[TTS] Voice already loaded? ${voiceAlreadyLoaded ? "YES" : "NO"}');
-      VoiceLogger.logEvent('[TTS] Request received: "$text" (voice: "$voiceId")\n'
-          '[TTS] Model already loaded? ${modelAlreadyLoaded ? "YES" : "NO"}\n'
-          '[TTS] Voice already loaded? ${voiceAlreadyLoaded ? "YES" : "NO"}');
+      VoiceLogger.logEvent('[TTS] Request received: "$text" (voice: "${effectiveVoiceId ?? 'default'}")');
 
-      if (!voiceAlreadyLoaded) {
-        _logger.i('[TTS] Loading voice.safetensors ("$voiceId")...');
-        VoiceLogger.logEvent('[TTS] Loading voice.safetensors ("$voiceId")...');
-        _lastVoiceId = voiceId;
+      if (!voiceAlreadyLoaded && effectiveVoiceId != null) {
+        _logger.i('[TTS] Loading voice.safetensors ("$effectiveVoiceId")...');
+        VoiceLogger.logEvent('[TTS] Loading voice.safetensors ("$effectiveVoiceId")...');
+        _lastVoiceId = effectiveVoiceId;
       }
 
       _logger.i('[TTS] Beginning synthesis...');
@@ -127,7 +127,7 @@ class PocketTtsCoremlRunner implements TtsEngine {
 
       final resultMap = await PocketTtsCoreml.synthesize(
         text: text, 
-        voice: voiceId,
+        voice: effectiveVoiceId,
       );
 
       final audioBytes = resultMap?['audio'] as Uint8List?;

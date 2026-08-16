@@ -17,6 +17,7 @@ class ChatDefaultsState {
   final bool experimentalPromptLayout;
   final bool skipAnnotationText;
   final bool autoPlayTts;
+  final String selectedVoiceId;
 
   const ChatDefaultsState({
     required this.freeContext,
@@ -33,6 +34,7 @@ class ChatDefaultsState {
     required this.experimentalPromptLayout,
     required this.skipAnnotationText,
     this.autoPlayTts = false,
+    this.selectedVoiceId = 'default_voice',
   });
 
   ChatDefaultsState copyWith({
@@ -50,6 +52,7 @@ class ChatDefaultsState {
     bool? experimentalPromptLayout,
     bool? skipAnnotationText,
     bool? autoPlayTts,
+    String? selectedVoiceId,
   }) {
     return ChatDefaultsState(
       freeContext: freeContext ?? this.freeContext,
@@ -66,6 +69,7 @@ class ChatDefaultsState {
       experimentalPromptLayout: experimentalPromptLayout ?? this.experimentalPromptLayout,
       skipAnnotationText: skipAnnotationText ?? this.skipAnnotationText,
       autoPlayTts: autoPlayTts ?? this.autoPlayTts,
+      selectedVoiceId: selectedVoiceId ?? this.selectedVoiceId,
     );
   }
 }
@@ -88,6 +92,7 @@ class ChatDefaultsNotifier extends StateNotifier<ChatDefaultsState> {
           skCompactionTarget: 200,
           experimentalPromptLayout: false,
           skipAnnotationText: true,
+          selectedVoiceId: 'default_voice',
         )) {
     _loadSettings();
   }
@@ -109,6 +114,7 @@ class ChatDefaultsNotifier extends StateNotifier<ChatDefaultsState> {
       bool experimentalPromptLayout = false;
       bool skipAnnotationText = true;
       bool autoPlayTts = false;
+      String selectedVoiceId = 'default_voice';
 
       for (final row in settings) {
         if (row.key == 'free_context') {
@@ -139,6 +145,8 @@ class ChatDefaultsNotifier extends StateNotifier<ChatDefaultsState> {
           skipAnnotationText = row.value == 'true';
         } else if (row.key == 'auto_play_tts') {
           autoPlayTts = row.value == 'true';
+        } else if (row.key == 'selected_voice_id') {
+          selectedVoiceId = row.value;
         }
       }
 
@@ -157,6 +165,7 @@ class ChatDefaultsNotifier extends StateNotifier<ChatDefaultsState> {
         experimentalPromptLayout: experimentalPromptLayout,
         skipAnnotationText: skipAnnotationText,
         autoPlayTts: autoPlayTts,
+        selectedVoiceId: selectedVoiceId,
       );
     } catch (_) {}
   }
@@ -229,6 +238,11 @@ class ChatDefaultsNotifier extends StateNotifier<ChatDefaultsState> {
   Future<void> updateAutoPlayTts(bool val) async {
     state = state.copyWith(autoPlayTts: val);
     await _saveSetting('auto_play_tts', val.toString());
+  }
+
+  Future<void> updateSelectedVoiceId(String val) async {
+    state = state.copyWith(selectedVoiceId: val);
+    await _saveSetting('selected_voice_id', val);
   }
 
   Future<void> _saveSetting(String key, String value) async {

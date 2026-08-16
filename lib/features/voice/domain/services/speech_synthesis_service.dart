@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../infrastructure/tts/tts_engine_registry.dart';
 import '../../infrastructure/tts/pocket_tts/pocket_tts_coreml_runner.dart';
 import '../repositories/voice_repository.dart';
+import '../entities/voice_profile.dart';
 import '../../presentation/providers/voice_providers.dart';
 import '../../utils/voice_logger.dart';
 
@@ -431,8 +432,16 @@ class SpeechSynthesisService {
     required String voiceId,
     required double speedFactor,
   }) async {
-    final voice = await voiceRepository.getVoiceById(voiceId);
-    if (voice == null) throw Exception('Voice not found: $voiceId');
+    final voice = await voiceRepository.getVoiceById(voiceId) ??
+        VoiceProfile(
+          id: voiceId,
+          name: 'AIDeen Natural Voice',
+          referenceTranscript: '',
+          preferredEngineId: 'pocket_tts_coreml',
+          engineVersion: '1.0',
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
 
     final engineId = voice.preferredEngineId;
     final engine = registry.findEngine(engineId) ?? registry.defaultEngine;
