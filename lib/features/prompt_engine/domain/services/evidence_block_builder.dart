@@ -49,8 +49,8 @@ class EvidenceBlockBuilder {
     buffer.write(
       '[ISLAMIC EVIDENCE — AUTHORITATIVE SOURCE OF TRUTH]\n'
       'These entries are verified Islamic reference sources. '
-      'Cite sources naturally using authentic classical notation (e.g. [Quran 2:255], [Sahih al-Bukhari #1], or [Al-Hidayah, Hanafi Fiqh]). '
-      'Do not output raw system keys or SOURCE_ID tags in your response. '
+      'Cite sources naturally using authentic classical or institutional notation (e.g. [Quran 2:255], [Sahih al-Bukhari 1], [SeekersGuidance], [IslamQA], or [Dar al-Ifta]). '
+      'CRITICAL: NEVER output raw technical strings, website URLs, or SOURCE_ID keys in your text. Cite by scholarly institution name only.\n'
       'Do not invent sources not present in this block. '
       'Do not merge conflicting legal opinions.\n\n',
     );
@@ -95,6 +95,19 @@ class EvidenceBlockBuilder {
         sourceMap['$surah:$ayah'] = entry;
         sourceMap['quran $surah:$ayah'] = entry;
         sourceMap['surah $surah:$ayah'] = entry;
+      }
+
+      if (entry.source == 'web' || entry.category.toLowerCase().contains('web')) {
+        final domainMatch = RegExp(r'\[Web:\s*([^\]]+)\]').firstMatch(entry.title);
+        if (domainMatch != null) {
+          final domain = domainMatch.group(1)!.trim();
+          final domainBase = domain.split('.').first;
+          sourceMap[domain] = entry;
+          sourceMap[domain.toLowerCase()] = entry;
+          sourceMap[domainBase] = entry;
+          sourceMap[domainBase.toLowerCase()] = entry;
+          sourceMap['web_$domainBase'] = entry;
+        }
       }
 
       final detectedSchool = MadhabFilter.detectEntryMadhhab(entry);

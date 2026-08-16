@@ -55,8 +55,17 @@ class TavilyApiKeyNotifier extends StateNotifier<AsyncValue<String>> {
   }
 }
 
+/// Tracks per-turn user permission when PrivacyMode is askBeforeWeb
+final turnWebSearchPermissionProvider = StateProvider<bool?>((ref) => null);
+
 final isWebSearchAllowedProvider = Provider<bool>((ref) {
   final privacy = ref.watch(privacySettingsProvider).value;
   if (privacy == null) return false;
-  return privacy.mode != PrivacyMode.privateOnly;
+  if (privacy.mode == PrivacyMode.privateOnly) return false;
+  if (privacy.mode == PrivacyMode.webEnabled) return true;
+  if (privacy.mode == PrivacyMode.askBeforeWeb) {
+    final turnPermission = ref.watch(turnWebSearchPermissionProvider);
+    return turnPermission == true;
+  }
+  return false;
 });

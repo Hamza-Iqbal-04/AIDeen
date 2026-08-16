@@ -19,6 +19,9 @@ import '../../domain/entities/chat_message.dart';
 import '../../../voice/presentation/providers/voice_providers.dart';
 import '../../../model_backend/presentation/providers/resource_monitor_providers.dart';
 import '../../../model_backend/data/services/resource_monitor_service.dart';
+import '../../../../core/privacy/domain/entities/privacy_settings.dart';
+import '../../../../core/privacy/presentation/providers/privacy_mode_provider.dart';
+import '../../../web_search/presentation/providers/web_search_providers.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   final String chatId;
@@ -530,7 +533,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
-  void _handleSend() {
+  Future<void> _handleSend() async {
     final text = _inputController.text.trim();
     if (text.isEmpty) return;
 
@@ -547,6 +550,36 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ),
       );
       return;
+    }
+
+    // Check privacy settings if web permission is required for this turn
+    final privacy = ref.read(privacySettingsProvider).value;
+    if (privacy != null && privacy.mode == PrivacyMode.askBeforeWeb) {
+      final bool? allow = await showCupertinoDialog<bool>(
+        context: context,
+        builder: (ctx) => CupertinoAlertDialog(
+          title: const Text('Allow Web Search?'),
+          content: Padding(
+            padding: const EdgeInsets.only(top: 10.0),
+            child: Text(
+              'Privacy Mode is set to "Ask for Permission".\n\nAllow AIDeen to search verified Islamic web sources for evidence regarding:\n\n"$text"?',
+              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            ),
+          ),
+          actions: [
+            CupertinoDialogAction(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Offline Only'),
+            ),
+            CupertinoDialogAction(
+              isDefaultAction: true,
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Allow Search'),
+            ),
+          ],
+        ),
+      );
+      ref.read(turnWebSearchPermissionProvider.notifier).state = (allow == true);
     }
 
     _inputController.clear();
