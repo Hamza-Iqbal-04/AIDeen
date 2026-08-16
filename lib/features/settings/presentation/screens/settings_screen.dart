@@ -12,12 +12,11 @@ import '../../../model_backend/presentation/widgets/model_picker.dart';
 import '../../../model_backend/presentation/widgets/model_settings_panel.dart';
 import '../../../model_backend/presentation/widgets/sampling_settings_panel.dart';
 import '../../../model_backend/presentation/providers/model_providers.dart';
-import '../../../characters/presentation/providers/character_providers.dart';
 import '../../../chat/presentation/providers/chat_providers.dart';
-import '../../../lorebook/presentation/providers/lorebook_providers.dart';
 import '../../../voice/presentation/providers/voice_model_download_provider.dart';
 import '../../../voice/presentation/widgets/voice_model_download_sheet.dart';
-import '../../../../features/voice/domain/entities/voice_model_info.dart';
+import '../../../voice/domain/entities/voice_model_info.dart';
+import '../../../assistant/data/repositories/assistant_profile_repository.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/chat_defaults_provider.dart';
 import '../providers/debug_mode_provider.dart';
@@ -49,28 +48,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       final Map<String, _StorageInfo> info = {};
 
       final modelsDir = await FileUtils.getModelsDirectory();
-      info['Models'] = await _getDirectoryInfo(modelsDir);
-
-      // Query database counts
-      final charRepo = ref.read(characterRepositoryProvider);
-      final characters = await charRepo.getCharacters();
-      info['Characters'] = _StorageInfo(
-        fileCount: characters.length,
-        totalSizeBytes: 0,
-        isDatabase: true,
-      );
-
-      final loreRepo = ref.read(lorebookRepositoryProvider);
-      final lorebooks = await loreRepo.getLorebooks();
-      info['Lorebooks'] = _StorageInfo(
-        fileCount: lorebooks.length,
-        totalSizeBytes: 0,
-        isDatabase: true,
-      );
+      info['AI Models'] = await _getDirectoryInfo(modelsDir);
 
       final chatRepo = ref.read(chatRepositoryProvider);
       final chats = await chatRepo.getChats();
-      info['Chats'] = _StorageInfo(
+      info['Consultations'] = _StorageInfo(
         fileCount: chats.length,
         totalSizeBytes: 0,
         isDatabase: true,
@@ -86,7 +68,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         dbFile = File(p.join(docDir.path, 'private_tavern.sqlite'));
       }
       final dbSize = await dbFile.exists() ? await dbFile.length() : 0;
-      info['App Database'] = _StorageInfo(fileCount: 1, totalSizeBytes: dbSize);
+      info['Knowledge Database'] = _StorageInfo(fileCount: 1, totalSizeBytes: dbSize);
 
       setState(() => _storageInfo = info);
     } catch (_) {
@@ -207,14 +189,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const SizedBox(height: 32),
 
-            // ─── Story Knowledge Generator Section ───
+            // ─── Islamic Jurisprudence & Madhhab Section ───
             _buildSectionHeader(
-              icon: CupertinoIcons.sparkles,
-              title: 'Story Knowledge Generator',
-              subtitle: 'Configure background world-state extraction',
+              icon: CupertinoIcons.book,
+              title: 'Islamic Jurisprudence & Madhhab',
+              subtitle: 'Configure school of thought, comparative mode, and citation policy',
             ),
             const SizedBox(height: 8),
-            _buildStoryKnowledgeGeneratorCard(),
+            _buildIslamicAssistantSettingsCard(),
 
             const SizedBox(height: 32),
 
@@ -600,207 +582,213 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildStoryKnowledgeGeneratorCard() {
-    final chatDefaults = ref.watch(chatDefaultsProvider);
-    final notifier = ref.read(chatDefaultsProvider.notifier);
-    final availableModelsAsync = ref.watch(availableModelsProvider);
+  Widget _buildIslamicAssistantSettingsCard() {
+    final profileAsync = ref.watch(activeAssistantProfileProvider);
+    final repo = ref.read(assistantProfileRepositoryProvider);
 
-    return _buildSettingsGroup(
-      children: [
-        // Model Provider selection
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return profileAsync.when(
+      data: (profile) {
+        return _buildSettingsGroup(
           children: [
-            const Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Model Provider',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                  SizedBox(height: 2),
-                  Text(
-                    'Use the active chat model or a dedicated background model.',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceLight,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.border, width: 0.5),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  dropdownColor: AppColors.surface,
-                  value: chatDefaults.skModelProvider,
-                  items: const [
-                    DropdownMenuItem<String>(
-                      value: 'active_chat',
-                      child: Text(
-                        'Active Chat Model',
+            // Default Madhhab dropdown
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Jurisprudence (Madhhab)',
                         style: TextStyle(
                           color: AppColors.textPrimary,
-                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
                         ),
                       ),
-                    ),
-                    DropdownMenuItem<String>(
-                      value: 'dedicated',
-                      child: Text(
-                        'Dedicated Model',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 13,
-                        ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Default school of thought for fiqh queries.',
+                        style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                       ),
-                    ),
-                  ],
-                  onChanged: (val) {
-                    if (val != null) {
-                      notifier.updateSkModelProvider(val);
-                    }
-                  },
+                    ],
+                  ),
                 ),
-              ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceLight,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.border, width: 0.5),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      dropdownColor: AppColors.surface,
+                      value: profile.defaultMadhhab,
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'general',
+                          child: Text('General (All 4 Schools)', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                        ),
+                        DropdownMenuItem(
+                          value: 'hanafi',
+                          child: Text('Hanafi', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                        ),
+                        DropdownMenuItem(
+                          value: 'maliki',
+                          child: Text('Maliki', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                        ),
+                        DropdownMenuItem(
+                          value: 'shafii',
+                          child: Text('Shafi\'i', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                        ),
+                        DropdownMenuItem(
+                          value: 'hanbali',
+                          child: Text('Hanbali', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                        ),
+                      ],
+                      onChanged: (val) {
+                        if (val != null) {
+                          repo.updateProfile(profile.copyWith(defaultMadhhab: val));
+                        }
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 16),
+            const Divider(color: AppColors.border, height: 1),
+            const SizedBox(height: 16),
+
+            // Perspective Mode
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Perspective Mode',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Single school adherence vs cross-school comparison.',
+                        style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceLight,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.border, width: 0.5),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      dropdownColor: AppColors.surface,
+                      value: profile.perspectiveMode,
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'general',
+                          child: Text('Balanced', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                        ),
+                        DropdownMenuItem(
+                          value: 'strict',
+                          child: Text('Strict Single School', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                        ),
+                        DropdownMenuItem(
+                          value: 'compare',
+                          child: Text('Comparative Fiqh', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                        ),
+                      ],
+                      onChanged: (val) {
+                        if (val != null) {
+                          repo.updateProfile(profile.copyWith(perspectiveMode: val));
+                        }
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 16),
+            const Divider(color: AppColors.border, height: 1),
+            const SizedBox(height: 16),
+
+            // Confidence & Humility Gate
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Epistemic Humility Gate',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'State uncertainty when no direct canonical sources are matched.',
+                        style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceLight,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.border, width: 0.5),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      dropdownColor: AppColors.surface,
+                      value: profile.confidenceMode,
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'when_low',
+                          child: Text('When Evidence is Low', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                        ),
+                        DropdownMenuItem(
+                          value: 'always',
+                          child: Text('Always Explicit', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                        ),
+                      ],
+                      onChanged: (val) {
+                        if (val != null) {
+                          repo.updateProfile(profile.copyWith(confidenceMode: val));
+                        }
+                      },
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
-        ),
-
-        if (chatDefaults.skModelProvider == 'dedicated') ...[
-          const SizedBox(height: 16),
-          const Divider(color: AppColors.border, height: 1),
-          const SizedBox(height: 16),
-          // Dedicated Model ID selection
-          const Text(
-            'Dedicated Model Select:',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-          ),
-          const SizedBox(height: 6),
-          availableModelsAsync.when(
-            data: (models) {
-              if (models.isEmpty) {
-                return const Text(
-                  'No GGUF models downloaded. Download GGUF models to select a dedicated background extractor.',
-                  style: TextStyle(color: AppColors.error, fontSize: 12),
-                );
-              }
-
-              // Find matching or default to empty
-              final currentVal =
-                  models.any((m) => m.path == chatDefaults.skDedicatedModelId)
-                  ? chatDefaults.skDedicatedModelId
-                  : (models.isNotEmpty ? models.first.path : '');
-
-              return Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceLight,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.border, width: 0.5),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    isExpanded: true,
-                    dropdownColor: AppColors.surface,
-                    value: currentVal.isEmpty ? null : currentVal,
-                    items: models.map((m) {
-                      return DropdownMenuItem<String>(
-                        value: m.path,
-                        child: Text(
-                          m.name,
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 13,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      );
-                    }).toList(),
-                    onChanged: (val) {
-                      if (val != null) {
-                        notifier.updateSkDedicatedModelId(val);
-                      }
-                    },
-                  ),
-                ),
-              );
-            },
-            loading: () => const Center(child: CupertinoActivityIndicator()),
-            error: (err, stack) => Text(
-              'Error loading GGUF models: $err',
-              style: const TextStyle(color: AppColors.error),
-            ),
-          ),
-        ],
-
-        const SizedBox(height: 16),
-        const Divider(color: AppColors.border, height: 1),
-        const SizedBox(height: 16),
-
-        // Batch Size Slider
-        _buildSettingSlider(
-          title: 'Extraction Batch Size',
-          description:
-              'Number of truncated messages to accumulate before running a background extraction.',
-          value: chatDefaults.skBatchSize.toDouble(),
-          min: 1,
-          max: 50,
-          divisions: 49,
-          label: '${chatDefaults.skBatchSize} messages',
-          onChanged: (val) => notifier.updateSkBatchSize(val.round()),
-        ),
-
-        // Compaction Threshold Slider
-        _buildSettingSlider(
-          title: 'Compaction Threshold',
-          description:
-              'Token count at which a Living State entry triggers compaction.',
-          value: chatDefaults.skCompactionThreshold.toDouble(),
-          min: 100,
-          max: 800,
-          divisions: 70,
-          label: 'Compact above ${chatDefaults.skCompactionThreshold} tokens',
-          onChanged: (val) {
-            final int newVal = val.round();
-            notifier.updateSkCompactionThreshold(newVal);
-            if (chatDefaults.skCompactionTarget >= newVal) {
-              notifier.updateSkCompactionTarget(newVal - 10);
-            }
-          },
-        ),
-
-        // Compaction Target Slider
-        _buildSettingSlider(
-          title: 'Compaction Target',
-          description: 'Token count target for a compacted entry.',
-          value: chatDefaults.skCompactionTarget.toDouble(),
-          min: 50,
-          max: 600,
-          divisions: 55,
-          label: 'Target ≤ ${chatDefaults.skCompactionTarget} tokens',
-          onChanged: (val) {
-            final int newVal = val.round();
-            if (newVal >= chatDefaults.skCompactionThreshold) {
-              notifier.updateSkCompactionTarget(
-                chatDefaults.skCompactionThreshold - 10,
-              );
-            } else {
-              notifier.updateSkCompactionTarget(newVal);
-            }
-          },
-        ),
-      ],
+        );
+      },
+      loading: () => const Center(child: CupertinoActivityIndicator()),
+      error: (err, _) => Text('Error loading profile: $err', style: const TextStyle(color: AppColors.error)),
     );
   }
 

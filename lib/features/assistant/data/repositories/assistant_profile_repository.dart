@@ -10,6 +10,11 @@ final assistantProfileRepositoryProvider = Provider<AssistantProfileRepository>(
   return AssistantProfileRepository(db);
 });
 
+final activeAssistantProfileProvider = StreamProvider<IslamicAssistantProfile>((ref) {
+  final repo = ref.watch(assistantProfileRepositoryProvider);
+  return repo.watchProfile();
+});
+
 class AssistantProfileRepository {
   final AppDatabase _db;
   static const _defaultProfileId = 'aideen_default';
