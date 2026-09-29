@@ -14,9 +14,9 @@ workflows:
       - name: Get Flutter packages
         script: |
           flutter packages pub get
-      - name: Install pods
+      - name: Clean legacy CocoaPods caches
         script: |
-          find . -name "Podfile" -execdir pod install \;
+          rm -rf ios/Pods ios/Podfile.lock ios/Podfile /Users/builder/clone/build/ios/SourcePackages
       - name: Build iOS IPA
         script: |
           if [ -f "/Users/builder/export_options.plist" ]; then
