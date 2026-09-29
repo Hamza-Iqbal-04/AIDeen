@@ -67,7 +67,6 @@ dependencies:
   crypto: ^3.0.7
   audioplayers: ^6.7.1
   logger: ^2.7.0
-  ffmpeg_kit_flutter_new_audio: ^2.3.0
   archive: ^4.0.9
   pocket_tts_coreml:
     path: packages/pocket_tts_coreml
