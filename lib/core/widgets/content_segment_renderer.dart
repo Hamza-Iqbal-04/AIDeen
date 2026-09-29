@@ -54,80 +54,72 @@ class ContentSegmentRenderer extends StatelessWidget {
 
     if (cleanText.trim().isEmpty) return const SizedBox.shrink();
 
-    // Check if the text contains a quoted Arabic block
-    final arabicQuoteRegex = RegExp(
+    // Match quoted Arabic scripture blocks: "...", “...”, «...», ﴿...﴾
+    // Must have >= 15 Arabic characters and >= 75% Arabic ratio
+    final quotedArabicRegex = RegExp(
       r'["“«﴿]([\u0600-\u06FF\s\d،؛؟.\-–—:]{15,})["”»﴾]',
       unicode: true,
     );
 
-    final List<Widget> widgets = [];
+    final List<_ParsedSegment> segments = [];
     int lastEnd = 0;
 
-    for (final match in arabicQuoteRegex.allMatches(cleanText)) {
-      if (match.start > lastEnd) {
-        final preceding = cleanText.substring(lastEnd, match.start).trim();
-        if (preceding.isNotEmpty) {
-          widgets.add(_buildPlainText(preceding));
+    for (final match in quotedArabicRegex.allMatches(cleanText)) {
+      final candidate = match.group(1)!.trim();
+      final arabicChars = RegExp(r'[\u0600-\u06FF]').allMatches(candidate).length;
+      final nonWs = candidate.replaceAll(RegExp(r'\s+'), '').length;
+
+      // Verify that this is truly predominantly an Arabic scripture quote
+      if (arabicChars >= 15 && nonWs > 0 && (arabicChars / nonWs) >= 0.75) {
+        if (match.start > lastEnd) {
+          final preceding = cleanText.substring(lastEnd, match.start).trim();
+          if (preceding.isNotEmpty) {
+            segments.addAll(_splitParagraphsForScripture(preceding));
+          }
         }
+
+        // Detect reference in preceding snippet
+        final precedingSnippet = cleanText.substring(
+          (match.start - 120).clamp(0, match.start),
+          match.start,
+        );
+        final ref = _findScriptureRef(precedingSnippet);
+
+        segments.add(_ParsedSegment(
+          text: candidate,
+          isScripture: true,
+          reference: ref,
+        ));
+
+        lastEnd = match.end;
       }
-
-      final arabicContent = match.group(1)!.trim();
-      // Detect Quran or Hadith reference in preceding context
-      String? ref;
-      final precedingSnippet = cleanText.substring(
-        (match.start - 100).clamp(0, match.start),
-        match.start,
-      );
-      final refMatch = RegExp(
-        r'(?:\[|\b)(?:Quran|Surah|Ayah|Ayat)\s*([a-zA-Z\s\-]+)?\s*(\d{1,3}\s*:\s*\d{1,3})(?:\]|\b)',
-        caseSensitive: false,
-      ).firstMatch(precedingSnippet);
-      if (refMatch != null) {
-        ref = 'Quran ${refMatch.group(2)!.trim()}';
-      }
-
-      // Check if immediately followed by an English translation quote or statement
-      String? englishTrans;
-      final followingSnippet = cleanText.substring(
-        match.end,
-        (match.end + 400).clamp(match.end, cleanText.length),
-      );
-      final transMatch = RegExp(
-        r'^\s*(?:Translation:\s*|Meaning:\s*)?["“]([^"”]{10,350})["”]',
-        caseSensitive: false,
-      ).firstMatch(followingSnippet);
-
-      int consumedEnd = match.end;
-      if (transMatch != null && !RegExp(r'[\u0600-\u06FF]').hasMatch(transMatch.group(1)!)) {
-        englishTrans = transMatch.group(1)!.trim();
-        consumedEnd = match.end + transMatch.end;
-      }
-
-      widgets.add(AyahCardWidget(
-        arabicText: arabicContent,
-        reference: ref,
-        englishTranslation: englishTrans,
-      ));
-
-      lastEnd = consumedEnd;
     }
 
     if (lastEnd < cleanText.length) {
       final remaining = cleanText.substring(lastEnd).trim();
       if (remaining.isNotEmpty) {
-        // Also check if remaining is purely a standalone Arabic paragraph
-        final arabicCharCount = RegExp(r'[\u0600-\u06FF]').allMatches(remaining).length;
-        final nonWhitespaceLen = remaining.replaceAll(RegExp(r'\s+'), '').length;
-        if (arabicCharCount > 20 && nonWhitespaceLen > 0 && (arabicCharCount / nonWhitespaceLen) > 0.5) {
-          widgets.add(AyahCardWidget(arabicText: remaining));
-        } else {
-          widgets.add(_buildPlainText(remaining));
-        }
+        segments.addAll(_splitParagraphsForScripture(remaining));
       }
     }
 
-    if (widgets.isEmpty) {
+    if (segments.isEmpty) {
+      segments.addAll(_splitParagraphsForScripture(cleanText));
+    }
+
+    if (segments.isEmpty) {
       return _buildPlainText(textStr);
+    }
+
+    final List<Widget> widgets = [];
+    for (final seg in segments) {
+      if (seg.isScripture) {
+        widgets.add(AyahCardWidget(
+          arabicText: seg.text,
+          reference: seg.reference,
+        ));
+      } else {
+        widgets.add(_buildPlainText(seg.text));
+      }
     }
 
     return Column(
@@ -135,6 +127,62 @@ class ContentSegmentRenderer extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: widgets,
     );
+  }
+
+  List<_ParsedSegment> _splitParagraphsForScripture(String text) {
+    final List<_ParsedSegment> list = [];
+    final paragraphs = text.split(RegExp(r'\n\s*\n'));
+
+    for (int i = 0; i < paragraphs.length; i++) {
+      final p = paragraphs[i];
+      final trimmed = p.trim();
+      if (trimmed.isEmpty) continue;
+
+      final arabicChars = RegExp(r'[\u0600-\u06FF]').allMatches(trimmed).length;
+      final nonWs = trimmed.replaceAll(RegExp(r'\s+'), '').length;
+
+      // Standalone unquoted scripture block must be >= 20 Arabic chars and >= 80% Arabic
+      if (arabicChars >= 20 && nonWs > 0 && (arabicChars / nonWs) >= 0.80) {
+        String? ref;
+        if (i > 0) {
+          ref = _findScriptureRef(paragraphs[i - 1]);
+        }
+        list.add(_ParsedSegment(
+          text: trimmed
+              .replaceAll('"', '')
+              .replaceAll('«', '')
+              .replaceAll('»', '')
+              .trim(),
+          isScripture: true,
+          reference: ref,
+        ));
+      } else {
+        list.add(_ParsedSegment(
+          text: trimmed,
+          isScripture: false,
+        ));
+      }
+    }
+
+    return list;
+  }
+
+  String? _findScriptureRef(String snippet) {
+    final quranMatch = RegExp(
+      r'(?:\[|\b)(?:Quran|Surah|Ayah|Ayat)\s*([a-zA-Z\s\-]+)?\s*(\d{1,3}\s*[:_]\s*\d{1,3})(?:\]|\b)',
+      caseSensitive: false,
+    ).firstMatch(snippet);
+    if (quranMatch != null) {
+      return 'Quran ${quranMatch.group(2)!.replaceAll('_', ':').trim()}';
+    }
+    final hadithMatch = RegExp(
+      r'(?:\[|\b)(Sahih\s*(?:al-)?Bukhari|Sahih\s*Muslim|Sunan\s*[a-zA-Z]+|Hadith)\s*#?[:_]?\s*(\d+)(?:\]|\b)',
+      caseSensitive: false,
+    ).firstMatch(snippet);
+    if (hadithMatch != null) {
+      return '${hadithMatch.group(1)} #${hadithMatch.group(2)}';
+    }
+    return null;
   }
 
   Widget _buildPlainText(String textStr) {
@@ -266,4 +314,16 @@ class ContentSegmentRenderer extends StatelessWidget {
     
     return spans;
   }
+}
+
+class _ParsedSegment {
+  final String text;
+  final bool isScripture;
+  final String? reference;
+
+  _ParsedSegment({
+    required this.text,
+    required this.isScripture,
+    this.reference,
+  });
 }
