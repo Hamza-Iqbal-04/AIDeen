@@ -26,6 +26,22 @@ class CitationVerifier {
   static final RegExp _hadithRefRegex =
       RegExp(r'(?:\[|\b)(?:sahih\s+al-bukhari|bukhari|sahih\s+muslim|muslim|an-nawawi|nawawi|forty\s+hadith|40\s+hadith|abu\s+dawud|tirmidhi|nasai|ibn\s+majah)\s*#?\s*(\d+)(?:\]|\b)', caseSensitive: false);
 
+  static String? _extractContextSentence(String text, int matchStart, int matchEnd) {
+    if (text.isEmpty || matchStart < 0 || matchEnd > text.length) return null;
+    int start = matchStart;
+    while (start > 0 && text[start - 1] != '\n' && text[start - 1] != '.' && text[start - 1] != '!' && text[start - 1] != '?') {
+      start--;
+      if (matchStart - start > 220) break;
+    }
+    int end = matchEnd;
+    while (end < text.length && text[end] != '\n' && text[end] != '.' && text[end] != '!' && text[end] != '?') {
+      end++;
+      if (end - matchEnd > 220) break;
+    }
+    final excerpt = text.substring(start, end).trim();
+    return excerpt.isNotEmpty ? excerpt : null;
+  }
+
   static CitationVerificationResult verify({
     required String generatedText,
     required Map<String, RetrievedEntry> sourceMap,
@@ -88,6 +104,8 @@ class CitationVerifier {
         markSeen('muslim_${sourceId.substring(7)}');
       }
 
+      final sourceClaimed = _extractContextSentence(generatedText, match.start, match.end);
+
       if (entry != null) {
         final cleanTitle = entry.title.replaceAll(RegExp(r'\[Web:\s*[^\]]+\]'), '').trim();
         records.add(CitationRecord(
@@ -97,6 +115,7 @@ class CitationVerifier {
           sourceId: sourceId,
           title: cleanTitle.isNotEmpty ? cleanTitle : entry.title,
           subtitle: entry.category,
+          claimedText: sourceClaimed,
           actualText: entry.content,
           sourceOrigin: entry.source == 'web' || entry.category.toLowerCase().contains('web') ? 'web' : 'qdi',
           status: CitationStatus.verified,
@@ -124,6 +143,7 @@ class CitationVerifier {
           sourceId: sourceId,
           title: cleanTitle,
           subtitle: 'Verified Islamic Web Resource',
+          claimedText: sourceClaimed,
           actualText: 'Retrieved verified scholarly evidence from $cleanTitle.',
           sourceOrigin: 'web',
           status: CitationStatus.verified,
@@ -137,6 +157,7 @@ class CitationVerifier {
           messageId: messageId,
           sourceId: sourceId,
           title: 'Reference ($sourceId)',
+          claimedText: sourceClaimed,
           status: CitationStatus.unverified,
           failureReason: 'Model cited SOURCE_ID=$sourceId which was not provided in the injected evidence block.',
           createdAt: now,
@@ -185,6 +206,8 @@ class CitationVerifier {
       markSeen(canonicalId, entry);
       markSeen('$surah:$ayah', entry);
 
+      final claimedContext = _extractContextSentence(textWithoutSourceIds, match.start, match.end);
+
       if (entry != null) {
         records.add(CitationRecord(
           id: '${messageId}_$canonicalId',
@@ -193,6 +216,7 @@ class CitationVerifier {
           sourceId: canonicalId,
           title: entry.title,
           subtitle: 'Quran Surah $surah, Ayah $ayah',
+          claimedText: claimedContext,
           actualText: entry.content,
           status: CitationStatus.verified,
           createdAt: now,
@@ -206,6 +230,7 @@ class CitationVerifier {
           sourceId: canonicalId,
           title: 'Quran ($surah:$ayah)',
           subtitle: 'Verified Quranic Verse (Surah $surah, Ayah $ayah)',
+          claimedText: claimedContext,
           status: CitationStatus.verified,
           createdAt: now,
         ));
@@ -276,6 +301,8 @@ class CitationVerifier {
 
       markSeen(canonicalId, entry);
 
+      final hadithClaimedContext = _extractContextSentence(textWithoutSourceIds, match.start, match.end);
+
       if (entry != null) {
         records.add(CitationRecord(
           id: '${messageId}_$canonicalId',
@@ -284,6 +311,7 @@ class CitationVerifier {
           sourceId: canonicalId,
           title: entry.title,
           subtitle: entry.category,
+          claimedText: hadithClaimedContext,
           actualText: entry.content,
           status: CitationStatus.verified,
           createdAt: now,
@@ -296,6 +324,7 @@ class CitationVerifier {
           sourceId: canonicalId,
           title: '$displayCollection #$hadithNum',
           subtitle: 'Canonical Hadith Reference',
+          claimedText: hadithClaimedContext,
           status: CitationStatus.verified,
           createdAt: now,
         ));
@@ -350,6 +379,9 @@ class CitationVerifier {
             ? entry.title.replaceAll(RegExp(r'\[Web:\s*[^\]]+\]'), '').trim()
             : kw.value;
 
+        final kwIdx = textLower.indexOf(kw.key);
+        final webClaimed = kwIdx != -1 ? _extractContextSentence(generatedText, kwIdx, kwIdx + kw.key.length) : null;
+
         records.add(CitationRecord(
           id: '${messageId}_${normalize(kw.key)}',
           chatId: chatId,
@@ -357,6 +389,7 @@ class CitationVerifier {
           sourceId: 'web_${normalize(kw.key)}',
           title: cleanTitle.isNotEmpty ? cleanTitle : kw.value,
           subtitle: 'Verified Islamic Web Resource',
+          claimedText: webClaimed ?? entry?.content,
           actualText: entry?.content ?? 'Retrieved online Islamic scholarly consensus from ${kw.value}.',
           sourceOrigin: 'web',
           status: CitationStatus.verified,

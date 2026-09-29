@@ -144,6 +144,9 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
   Future<void> deleteMessage(String messageId) async {
     await _repository.deleteMessage(messageId);
     state = state.where((m) => m.id != messageId).toList();
+    final currentCitations = _ref.read(chatCitationsProvider(chatId));
+    _ref.read(chatCitationsProvider(chatId).notifier).state =
+        currentCitations.where((c) => c.messageId != messageId).toList();
   }
 
   Future<void> editMessage(String messageId, String newContent) async {
@@ -225,6 +228,8 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
     try {
       final list = await _repository.getMessages(chatId);
       state = list;
+      final citations = await _repository.getCitations(chatId);
+      _ref.read(chatCitationsProvider(chatId).notifier).state = citations;
     } catch (e, stack) {
       developer.log('Error loading messages: $e\n$stack');
     }
@@ -1226,9 +1231,9 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
         eligibleForPromotion,
       );
 
-      // Run deterministic citation verification on the generated response
+      // Run deterministic citation verification on the unstripped generated response
       final citationResult = CitationVerifier.verify(
-        generatedText: finalizedWithTokens.content,
+        generatedText: finalMsg.content,
         sourceMap: assemblerResult.sourceMap,
         chatId: chatId,
         messageId: assistantMsgId,
@@ -1241,8 +1246,10 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
           ...currentCitations,
           ...citationResult.records,
         ];
+        // Persist verified citations to local SQLite database so they never disappear
+        await _repository.saveCitations(citationResult.records);
         developer.log(
-          'Citation verification completed: ${citationResult.records.length} citations found (${citationResult.verifiedSourceIds.length} verified).',
+          'Citation verification completed & saved to SQLite: ${citationResult.records.length} citations found (${citationResult.verifiedSourceIds.length} verified).',
           name: 'CitationVerification',
         );
       }
@@ -2032,8 +2039,12 @@ class ChatSessionNotifier extends StateNotifier<List<ChatMessage>> {
     result = result.replaceAll(RegExp(r'\bweb_[a-zA-Z0-9_\-]+\b', caseSensitive: false), '');
     // 7. Strip evidence boundaries
     result = result.replaceAll(RegExp(r'\[\/?(?:END )?ISLAMIC EVIDENCE.*?\]', caseSensitive: false), '');
-    // 8. Clean leftover empty brackets
-    result = result.replaceAll(RegExp(r'\[\s*\]|\(\s*\)'), '');
+    // 8. Clean leftover empty brackets and parenthetical remnants like [Quran 2:255] ():
+    result = result.replaceAllMapped(RegExp(r'(\[[^\]]+\])\s*\(\s*\)'), (m) => m.group(1)!);
+    result = result.replaceAll(RegExp(r'\s*\(\s*\)'), '');
+    result = result.replaceAll(RegExp(r'\s*\[\s*\]'), '');
+    result = result.replaceAllMapped(RegExp(r'[ \t]+([:;,.])'), (m) => m.group(1)!);
+    result = result.replaceAll(RegExp(r'[ \t]{2,}'), ' ');
     return result;
   }
 

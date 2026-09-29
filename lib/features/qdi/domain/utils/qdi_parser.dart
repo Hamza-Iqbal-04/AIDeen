@@ -35,9 +35,9 @@ class QDIParser {
     final lowerText = text.toLowerCase().trim();
 
     // 1. Check for Quran
-    if (lowerText.contains('quran') || lowerText.contains('surah')) {
-      // Regex for "Quran 2:255" or "2:255"
-      final colonMatch = RegExp(r'(\d+)\s*:\s*(\d+)').firstMatch(lowerText);
+    if (lowerText.contains('quran') || lowerText.contains('surah') || RegExp(r'\b\d{1,3}\s*:\s*\d{1,3}\b').hasMatch(lowerText)) {
+      // Regex for "Quran 2:255", "quran_2_255", or "2:255"
+      final colonMatch = RegExp(r'(\d{1,3})\s*[:_]\s*(\d{1,3})').firstMatch(lowerText);
       if (colonMatch != null) {
         return ParsedCitation(
           type: IslamicSourceType.quran,
@@ -47,15 +47,15 @@ class QDIParser {
         );
       }
       
-      // Could add named surah parsing here (e.g. Surah Baqarah verse 255)
       return ParsedCitation(type: IslamicSourceType.quran, rawText: text);
     }
 
     // 2. Check for Hadith
-    if (lowerText.contains('bukhari') || lowerText.contains('muslim') || lowerText.contains('hadith')) {
+    if (lowerText.contains('bukhari') || lowerText.contains('muslim') || lowerText.contains('nawawi') || lowerText.contains('hadith')) {
       String? collection;
       if (lowerText.contains('bukhari')) collection = 'bukhari';
       if (lowerText.contains('muslim')) collection = 'muslim';
+      if (lowerText.contains('nawawi') || lowerText.contains('forty') || lowerText.contains('40')) collection = 'nawawi40';
 
       // Look for numbers
       final numbers = RegExp(r'\d+').allMatches(lowerText).map((m) => int.parse(m.group(0)!)).toList();

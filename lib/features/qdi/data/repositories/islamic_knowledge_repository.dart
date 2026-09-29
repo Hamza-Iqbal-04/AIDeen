@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:drift/drift.dart';
 import '../../../../database/app_database.dart';
 import '../../../prompt_engine/domain/strategies/knowledge_retrieval_strategy.dart';
@@ -16,6 +19,23 @@ abstract class IslamicKnowledgeRepository {
 class IslamicKnowledgeRepositoryImpl implements IslamicKnowledgeRepository {
   final AppDatabase _db;
   bool _initialized = false;
+  static Map<String, dynamic>? _offlineQuranData;
+
+  static Future<void> _loadOfflineQuranIfNeeded() async {
+    if (_offlineQuranData != null) return;
+    try {
+      final jsonStr = await rootBundle.loadString('assets/data/quran_compact.json');
+      _offlineQuranData = jsonDecode(jsonStr) as Map<String, dynamic>;
+    } catch (_) {
+      try {
+        final file = File('assets/data/quran_compact.json');
+        if (await file.exists()) {
+          final content = await file.readAsString();
+          _offlineQuranData = jsonDecode(content) as Map<String, dynamic>;
+        }
+      } catch (_) {}
+    }
+  }
 
   static const Set<String> _stopwords = {
     'the', 'and', 'for', 'that', 'this', 'with', 'from', 'what', 'did', 'about',
@@ -52,6 +72,34 @@ class IslamicKnowledgeRepositoryImpl implements IslamicKnowledgeRepository {
       final surahData = result.readTable(_db.surahTable);
       return '[Quran ${surahData.nameEnglish} $surah:$ayah] ${ayahData.textArabic}\nTranslation: ${ayahData.textEnglish ?? ''}';
     }
+
+    // 100% offline fallback: load from bundled complete 6,236 ayah dataset
+    await _loadOfflineQuranIfNeeded();
+    final key = '$surah:$ayah';
+    if (_offlineQuranData != null && _offlineQuranData!.containsKey(key)) {
+      final pair = _offlineQuranData![key] as List;
+      final arabic = pair[0] as String;
+      final english = pair[1] as String;
+
+      final surahRow = await (_db.select(_db.surahTable)..where((t) => t.id.equals(surah))).getSingleOrNull();
+      final surahName = surahRow?.nameEnglish ?? 'Surah $surah';
+
+      // Cache into local SQLite ayah_table for future fast joins
+      try {
+        await _db.into(_db.ayahTable).insertOnConflictUpdate(
+          AyahTableCompanion.insert(
+            surahId: surah,
+            verseNumber: ayah,
+            textArabic: arabic,
+            textEnglish: Value(english),
+            juz: 1,
+          ),
+        );
+      } catch (_) {}
+
+      return '[Quran $surahName $surah:$ayah] $arabic\nTranslation: $english';
+    }
+
     return null;
   }
 

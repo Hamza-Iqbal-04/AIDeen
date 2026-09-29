@@ -210,6 +210,25 @@ class AppDatabase extends _$AppDatabase {
 
           try {
             await customStatement('''
+              CREATE TABLE IF NOT EXISTS citations_table (
+                id TEXT PRIMARY KEY,
+                chat_id TEXT NOT NULL,
+                message_id TEXT NOT NULL,
+                source_id TEXT NOT NULL,
+                source_origin TEXT NOT NULL DEFAULT 'local',
+                title TEXT NOT NULL,
+                subtitle TEXT,
+                claimed_text TEXT,
+                actual_text TEXT,
+                status TEXT NOT NULL DEFAULT 'verified',
+                failure_reason TEXT,
+                created_at INTEGER NOT NULL
+              );
+            ''');
+            await customStatement('CREATE INDEX IF NOT EXISTS idx_citations_chat_id ON citations_table (chat_id);');
+            await customStatement('CREATE INDEX IF NOT EXISTS idx_citations_message_id ON citations_table (message_id);');
+
+            await customStatement('''
               INSERT OR IGNORE INTO characters_table (
                 id, name, description, personality, scenario, greetings_json,
                 example_messages, creator_notes, system_prompt, tags_json,

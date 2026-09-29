@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../prompt_engine/domain/models/citation_record.dart';
@@ -31,6 +32,7 @@ class SourceDetailBottomSheet extends ConsumerStatefulWidget {
 class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomSheet> {
   String _arabicText = '';
   String _englishText = '';
+  String _explanationText = '';
 
   @override
   void initState() {
@@ -40,26 +42,56 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
   }
 
   void _parseInitialText() {
-    final raw = widget.citation.actualText ?? widget.citation.claimedText ?? '';
-    _extractArabicAndEnglish(raw);
+    final actual = widget.citation.actualText;
+    final claimed = widget.citation.claimedText;
+
+    if (actual != null && actual.trim().isNotEmpty) {
+      _extractArabicAndEnglish(actual);
+      if (claimed != null && claimed.trim().isNotEmpty) {
+        final cleanClaimed = claimed.trim();
+        if (cleanClaimed != _englishText && cleanClaimed != _arabicText) {
+          _explanationText = cleanClaimed;
+        }
+      }
+    } else if (claimed != null && claimed.trim().isNotEmpty) {
+      _extractArabicAndEnglish(claimed);
+    }
   }
 
   void _extractArabicAndEnglish(String text) {
-    if (text.isEmpty) return;
-    if (text.contains('Translation:')) {
-      final parts = text.split('Translation:');
-      _arabicText = parts[0].replaceAll(RegExp(r'\[Quran[^\]]+\]|\[Hadith[^\]]+\]'), '').trim();
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+
+    final arabicRegex = RegExp(r'[\u0600-\u06FF]');
+
+    if (trimmed.contains('Translation:')) {
+      final parts = trimmed.split('Translation:');
+      final potentialArabic = parts[0]
+          .replaceAll(RegExp(r'\[Quran[^\]]+\]|\[Hadith[^\]]+\]'), '')
+          .trim();
+      if (arabicRegex.hasMatch(potentialArabic)) {
+        _arabicText = potentialArabic;
+      } else if (potentialArabic.isNotEmpty) {
+        _explanationText = potentialArabic;
+      }
       _englishText = parts[1].trim();
-    } else if (text.contains('\n\n')) {
-      final parts = text.split('\n\n');
-      if (parts.length >= 2) {
-        _arabicText = parts[0].trim();
+    } else if (trimmed.contains('\n\n')) {
+      final parts = trimmed.split('\n\n');
+      final firstPart = parts[0]
+          .replaceAll(RegExp(r'\[Quran[^\]]+\]|\[Hadith[^\]]+\]'), '')
+          .trim();
+      if (arabicRegex.hasMatch(firstPart)) {
+        _arabicText = firstPart;
         _englishText = parts.sublist(1).join('\n\n').trim();
       } else {
-        _englishText = text.trim();
+        _englishText = trimmed;
       }
     } else {
-      _englishText = text.trim();
+      if (arabicRegex.hasMatch(trimmed)) {
+        _arabicText = trimmed;
+      } else {
+        _englishText = trimmed;
+      }
     }
   }
 
@@ -73,8 +105,9 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
     final citation = widget.citation;
 
     try {
-      // 1. Try resolving by Quran chapter:verse
-      final quranMatch = RegExp(r'(\d+)\s*:\s*(\d+)').firstMatch('${citation.sourceId} ${citation.title}');
+      // 1. Try resolving by Quran chapter:verse (handles 2:255, quran_2_255, Quran 2:255)
+      final quranMatch = RegExp(r'(?:quran[_\s:]*)?(\d+)\s*[:_]\s*(\d+)', caseSensitive: false)
+          .firstMatch('${citation.sourceId} ${citation.title}');
       if (quranMatch != null) {
         final surah = int.tryParse(quranMatch.group(1)!);
         final ayah = int.tryParse(quranMatch.group(2)!);
@@ -83,6 +116,12 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
           if (res != null && res.isNotEmpty && mounted) {
             setState(() {
               _extractArabicAndEnglish(res);
+              if (citation.claimedText != null && citation.claimedText!.trim().isNotEmpty) {
+                final claimed = citation.claimedText!.trim();
+                if (claimed != _englishText && claimed != _arabicText) {
+                  _explanationText = claimed;
+                }
+              }
             });
             return;
           }
@@ -90,7 +129,8 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
       }
 
       // 2. Try resolving by Hadith collection + number
-      final hadithMatch = RegExp(r'(bukhari|muslim|nawawi)\w*\s*#?(\d+)', caseSensitive: false).firstMatch('${citation.sourceId} ${citation.title}');
+      final hadithMatch = RegExp(r'(bukhari|muslim|nawawi)\w*\s*#?[:_]?\s*(\d+)', caseSensitive: false)
+          .firstMatch('${citation.sourceId} ${citation.title}');
       if (hadithMatch != null) {
         final coll = hadithMatch.group(1)!;
         final num = hadithMatch.group(2)!;
@@ -98,6 +138,12 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
         if (res != null && res.isNotEmpty && mounted) {
           setState(() {
             _extractArabicAndEnglish(res);
+            if (citation.claimedText != null && citation.claimedText!.trim().isNotEmpty) {
+              final claimed = citation.claimedText!.trim();
+              if (claimed != _englishText && claimed != _arabicText) {
+                _explanationText = claimed;
+              }
+            }
           });
           return;
         }
@@ -108,6 +154,12 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
       if (res != null && res.isNotEmpty && mounted) {
         setState(() {
           _extractArabicAndEnglish(res);
+          if (citation.claimedText != null && citation.claimedText!.trim().isNotEmpty) {
+            final claimed = citation.claimedText!.trim();
+            if (claimed != _englishText && claimed != _arabicText) {
+              _explanationText = claimed;
+            }
+          }
         });
       }
     } catch (_) {}
@@ -281,21 +333,22 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
                       ),
                       const SizedBox(height: 8),
                       Container(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                         decoration: BoxDecoration(
                           color: AppColors.surfaceLight,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.border),
+                          border: Border.all(color: AppColors.secondary.withAlpha(80)),
                         ),
                         child: Directionality(
                           textDirection: TextDirection.rtl,
-                          child: Text(
+                          child: SelectableText(
                             _arabicText,
-                            style: const TextStyle(
-                              fontSize: 19,
-                              height: 1.7,
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.amiri(
+                              fontSize: 20,
+                              height: 1.9,
+                              fontWeight: FontWeight.w500,
                               color: AppColors.textPrimary,
-                              fontFamily: 'Amiri',
                             ),
                           ),
                         ),
@@ -303,32 +356,84 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
                       const SizedBox(height: 16),
                     ],
 
-                    // English Translation / Content
-                    Text(
-                      'TRANSLATION & EVIDENCE EXPLANATION',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.textMuted,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.1,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceLight,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: SelectableText(
-                        _englishText.isNotEmpty ? _englishText : 'No additional text recorded.',
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: AppColors.textPrimary,
-                          height: 1.5,
+                    // English Translation / Source Content
+                    if (_englishText.isNotEmpty) ...[
+                      Text(
+                        _arabicText.isNotEmpty ? 'ENGLISH TRANSLATION' : 'SOURCE EVIDENCE & CONTENT',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.textMuted,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.1,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 24),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceLight,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: SelectableText(
+                          _englishText,
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.textPrimary,
+                            height: 1.5,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+
+                    // Evidence Explanation & Context
+                    if (_explanationText.isNotEmpty) ...[
+                      Text(
+                        'EVIDENCE CONTEXT & USAGE',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.textMuted,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.1,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceLight,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: SelectableText(
+                          _explanationText,
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.textSecondary,
+                            fontStyle: FontStyle.italic,
+                            height: 1.5,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+
+                    if (_arabicText.isEmpty && _englishText.isEmpty && _explanationText.isEmpty) ...[
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceLight,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Text(
+                          'Verified reference for $cleanTitle recorded in offline Islamic knowledge repository.',
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.textSecondary,
+                            height: 1.5,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    const SizedBox(height: 8),
                   ],
                 ),
               ),
@@ -349,9 +454,17 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
                       icon: const Icon(CupertinoIcons.doc_on_clipboard, size: 16, color: AppColors.primary),
                       label: const Text('Copy Citation', style: TextStyle(color: AppColors.primary)),
                       onPressed: () {
-                        Clipboard.setData(ClipboardData(
-                          text: '${citation.title}\n\n$_arabicText\n\n$_englishText',
-                        ));
+                        final buffer = StringBuffer(citation.title);
+                        if (_arabicText.isNotEmpty) {
+                          buffer.write('\n\n$_arabicText');
+                        }
+                        if (_englishText.isNotEmpty) {
+                          buffer.write('\n\nTranslation: $_englishText');
+                        }
+                        if (_explanationText.isNotEmpty) {
+                          buffer.write('\n\nContext: $_explanationText');
+                        }
+                        Clipboard.setData(ClipboardData(text: buffer.toString()));
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Citation copied to clipboard'), duration: Duration(seconds: 2)),
                         );

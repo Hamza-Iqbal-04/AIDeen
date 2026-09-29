@@ -16,6 +16,7 @@ import '../../../prompt_engine/presentation/providers/prompt_engine_providers.da
 import '../../../prompt_engine/domain/models/citation_record.dart';
 import '../../../prompt_engine/domain/services/citation_verifier.dart';
 import '../../../settings/presentation/providers/chat_defaults_provider.dart';
+import '../providers/chat_providers.dart';
 import 'citation_chips_widget.dart';
 class MessageBubble extends ConsumerWidget {
   final ChatMessage message;
@@ -126,6 +127,19 @@ class MessageBubble extends ConsumerWidget {
         messageId: message.id,
       );
       messageCitations = dynamicResult.records;
+      if (messageCitations.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final repo = ref.read(chatRepositoryProvider);
+          repo.saveCitations(dynamicResult.records);
+          final current = ref.read(chatCitationsProvider(message.chatId));
+          if (!current.any((c) => c.messageId == message.id)) {
+            ref.read(chatCitationsProvider(message.chatId).notifier).state = [
+              ...current,
+              ...dynamicResult.records,
+            ];
+          }
+        });
+      }
     }
 
     final bubbleWidget = isTyping

@@ -4,6 +4,7 @@ import '../../domain/entities/chat_session.dart';
 import '../../domain/entities/chat_message.dart';
 import '../../domain/entities/history_summary.dart';
 import '../../domain/repositories/chat_repository.dart';
+import '../../../prompt_engine/domain/models/citation_record.dart';
 import '../datasources/chat_local_datasource.dart';
 
 class ChatRepositoryImpl implements ChatRepository {
@@ -88,6 +89,26 @@ class ChatRepositoryImpl implements ChatRepository {
   @override
   Future<void> deleteMessage(String id) async {
     return _chatLocalDatasource.deleteMessage(id);
+  }
+
+  @override
+  Future<List<CitationRecord>> getCitations(String chatId) async {
+    return _chatLocalDatasource.getCitations(chatId);
+  }
+
+  @override
+  Future<void> saveCitations(List<CitationRecord> citations) async {
+    return _chatLocalDatasource.saveCitations(citations);
+  }
+
+  @override
+  Future<void> deleteCitationsForMessage(String messageId) async {
+    return _chatLocalDatasource.deleteCitationsForMessage(messageId);
+  }
+
+  @override
+  Future<void> deleteCitationsForChat(String chatId) async {
+    return _chatLocalDatasource.deleteCitationsForChat(chatId);
   }
 
   @override
