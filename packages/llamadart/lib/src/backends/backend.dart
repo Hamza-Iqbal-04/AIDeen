@@ -251,8 +251,19 @@ class BackendPerfContextData {
     return acceptedDraftTokens / draftTokens;
   }
 
-  /// Creates a new [BackendPerfContextData].
+  /// Time spent in native prompt eval GPU synchronization in ms.
+  final double? promptEvalSyncMs;
 
+  /// Time spent sampling the very first output token (token 0) in ms.
+  final double? firstTokenSampleMs;
+
+  /// Time spent yielding the very first output token in ms.
+  final double? firstTokenYieldMs;
+
+  /// Windowed performance telemetry capturing throughput over time.
+  final List<DecodeWindowStat> decodeWindows;
+
+  /// Creates a new [BackendPerfContextData].
   const BackendPerfContextData({
     required this.loadMs,
     required this.promptEvalMs,
@@ -267,7 +278,132 @@ class BackendPerfContextData {
     this.speculativeAcceptedDraftTokens,
     this.speculativeDraftMs,
     this.speculativeVerifyMs,
+    this.promptEvalSyncMs,
+    this.firstTokenSampleMs,
+    this.firstTokenYieldMs,
+    this.decodeWindows = const [],
   });
+}
+
+/// Windowed performance telemetry capturing throughput and latency breakdown
+/// across a discrete batch of generated tokens (e.g. 16 or 32 tokens).
+class DecodeWindowStat {
+  /// 1-based index of this window during generation.
+  final int windowIndex;
+
+  /// 1-based index of the first token in this window.
+  final int startToken;
+
+  /// 1-based index of the last token in this window.
+  final int endToken;
+
+  /// Number of tokens generated in this window.
+  final int tokenCount;
+
+  /// KV-cache position at the start of this window.
+  final int startKvPos;
+
+  /// KV-cache position at the end of this window.
+  final int endKvPos;
+
+  /// Time spent inside `llama_decode()` in ms for this window.
+  final double decodeMs;
+
+  /// Decode-only tokens per second inside `llama_decode()` for this window.
+  final double decodeTps;
+
+  /// Time spent sampling tokens (`llama_sampler_sample`) in ms for this window.
+  final double sampleMs;
+
+  /// Time spent converting tokens to pieces (`llama_token_to_piece`) in ms for this window.
+  final double pieceMs;
+
+  /// Time spent preparing the next batch & stop sequence check in ms for this window.
+  final double batchPrepMs;
+
+  /// Time spent waiting for stream `yield` / consumer resumption in ms for this window.
+  final double yieldMs;
+
+  /// Total elapsed wall-clock time in ms for this window on the generator thread.
+  final double totalWallMs;
+
+  /// Generator end-to-end throughput (tokens / totalWallMs) in tokens/second for this window.
+  final double wallTps;
+
+  /// Cumulative tokens generated from start of generation through this window.
+  final int cumulativeTokens;
+
+  /// Cumulative decode-only throughput from token 1 through this window.
+  final double cumulativeDecodeTps;
+
+  /// Cumulative end-to-end throughput from token 1 through this window.
+  final double cumulativeWallTps;
+
+  /// Memory / KV-cache state size in bytes reported by llama.cpp.
+  final int memoryBytes;
+
+  const DecodeWindowStat({
+    required this.windowIndex,
+    required this.startToken,
+    required this.endToken,
+    required this.tokenCount,
+    required this.startKvPos,
+    required this.endKvPos,
+    required this.decodeMs,
+    required this.decodeTps,
+    required this.sampleMs,
+    required this.pieceMs,
+    required this.batchPrepMs,
+    required this.yieldMs,
+    required this.totalWallMs,
+    required this.wallTps,
+    required this.cumulativeTokens,
+    required this.cumulativeDecodeTps,
+    required this.cumulativeWallTps,
+    this.memoryBytes = 0,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'windowIndex': windowIndex,
+    'startToken': startToken,
+    'endToken': endToken,
+    'tokenCount': tokenCount,
+    'startKvPos': startKvPos,
+    'endKvPos': endKvPos,
+    'decodeMs': decodeMs,
+    'decodeTps': decodeTps,
+    'sampleMs': sampleMs,
+    'pieceMs': pieceMs,
+    'batchPrepMs': batchPrepMs,
+    'yieldMs': yieldMs,
+    'totalWallMs': totalWallMs,
+    'wallTps': wallTps,
+    'cumulativeTokens': cumulativeTokens,
+    'cumulativeDecodeTps': cumulativeDecodeTps,
+    'cumulativeWallTps': cumulativeWallTps,
+    'memoryBytes': memoryBytes,
+  };
+
+  factory DecodeWindowStat.fromMap(Map<String, dynamic> map) => DecodeWindowStat(
+    windowIndex: (map['windowIndex'] as num?)?.toInt() ?? 0,
+    startToken: (map['startToken'] as num?)?.toInt() ?? 0,
+    endToken: (map['endToken'] as num?)?.toInt() ?? 0,
+    tokenCount: (map['tokenCount'] as num?)?.toInt() ?? 0,
+    startKvPos: (map['startKvPos'] as num?)?.toInt() ?? 0,
+    endKvPos: (map['endKvPos'] as num?)?.toInt() ?? 0,
+    decodeMs: (map['decodeMs'] as num?)?.toDouble() ?? 0.0,
+    decodeTps: (map['decodeTps'] as num?)?.toDouble() ?? 0.0,
+    sampleMs: (map['sampleMs'] as num?)?.toDouble() ?? 0.0,
+    pieceMs: (map['pieceMs'] as num?)?.toDouble() ?? 0.0,
+    batchPrepMs: (map['batchPrepMs'] as num?)?.toDouble() ?? 0.0,
+    yieldMs: (map['yieldMs'] as num?)?.toDouble() ?? 0.0,
+    totalWallMs: (map['totalWallMs'] as num?)?.toDouble() ?? 0.0,
+    wallTps: (map['wallTps'] as num?)?.toDouble() ?? 0.0,
+    cumulativeTokens: (map['cumulativeTokens'] as num?)?.toInt() ?? 0,
+    cumulativeDecodeTps: (map['cumulativeDecodeTps'] as num?)?.toDouble() ?? 0.0,
+    cumulativeWallTps: (map['cumulativeWallTps'] as num?)?.toDouble() ?? 0.0,
+    memoryBytes: (map['memoryBytes'] as num?)?.toInt() ?? 0,
+  );
 }
 
 /// Separate diagnostic model carrying KV cache instrumentation while leaving [BackendPerfContextData] unchanged.
@@ -298,6 +434,10 @@ class InferenceAuditData extends BackendPerfContextData {
     super.speculativeAcceptedDraftTokens,
     super.speculativeDraftMs,
     super.speculativeVerifyMs,
+    super.promptEvalSyncMs,
+    super.firstTokenSampleMs,
+    super.firstTokenYieldMs,
+    super.decodeWindows,
     this.turnNumber = 0,
     this.incomingPromptTokens = 0,
     this.cachedPromptTokensBefore = 0,

@@ -99,8 +99,27 @@ class NativeAutoBackend
     return _requireDelegate().modelFree(modelHandle);
   }
 
+  /// Diagnostic metadata captured from the most recent context creation.
+  Map<String, dynamic>? get lastContextDiagnostics {
+    final delegate = _delegate;
+    if (delegate is NativeLlamaBackend) {
+      return delegate.lastContextDiagnostics;
+    }
+    return null;
+  }
+
+  /// Diagnostic metadata captured from the most recent model load.
+  Map<String, dynamic>? get lastModelLoadDiagnostics {
+    final delegate = _delegate;
+    if (delegate is NativeLlamaBackend) {
+      return delegate.lastModelLoadDiagnostics;
+    }
+    return null;
+  }
+
   @override
   Future<int> contextCreate(int modelHandle, ModelParams params) {
+    print('[CONTEXT TRACE][NativeAutoBackend.contextCreate] params.contextSize=${params.contextSize}');
     return _requireDelegate().contextCreate(modelHandle, params);
   }
 

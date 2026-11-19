@@ -125,6 +125,30 @@ class LlamaEngine {
   /// Whether the engine is initialized and ready for inference.
   bool get isReady => _isReady;
 
+  /// Diagnostic metadata captured from the most recent context creation, if available.
+  Map<String, dynamic>? get lastContextDiagnostics {
+    dynamic b = backend;
+    try {
+      final diag = b.lastContextDiagnostics;
+      if (diag is Map<String, dynamic>) {
+        return diag;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  /// Diagnostic metadata captured from the most recent model load, if available.
+  Map<String, dynamic>? get lastModelLoadDiagnostics {
+    dynamic b = backend;
+    try {
+      final diag = b.lastModelLoadDiagnostics;
+      if (diag is Map<String, dynamic>) {
+        return diag;
+      }
+    } catch (_) {}
+    return null;
+  }
+
   /// Loads a model from a local [path].
   ///
   /// Optionally provide [ModelParams] to configure context size, GPU offloading,
@@ -144,6 +168,7 @@ class LlamaEngine {
     }
 
     try {
+      print('[CONTEXT TRACE][LlamaEngine.loadModel] modelParams.contextSize=${modelParams.contextSize}');
       await backend.setLogLevel(_nativeLogLevel);
       _ensureNotReady();
       _modelPath = path;
@@ -151,6 +176,7 @@ class LlamaEngine {
       _modelHandle = await backend.modelLoad(path, modelParams);
       _contextHandle = await backend.contextCreate(_modelHandle!, modelParams);
       _isReady = true;
+      print('[CONTEXT TRACE][LlamaEngine.loadModel] contextHandle=$_contextHandle, diagnostics=$lastContextDiagnostics');
       LlamaLogger.instance.info(
         'Model $modelName loaded successfully from $path',
       );
@@ -930,6 +956,7 @@ class LlamaEngine {
   Future<int> getContextSize() async {
     if (_isReady && _contextHandle != null) {
       final size = await backend.getContextSize(_contextHandle!);
+      print('[CONTEXT TRACE][LlamaEngine.getContextSize] from backend.getContextSize($_contextHandle)=$size');
       if (size > 0) return size;
     }
     final meta = await getMetadata();

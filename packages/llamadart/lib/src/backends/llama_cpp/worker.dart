@@ -65,7 +65,10 @@ void llamaWorkerEntry(SendPort initialSendPort) {
               message.modelPath,
               message.modelParams,
             );
-            message.sendPort.send(HandleResponse(handle));
+            message.sendPort.send(HandleResponse(
+              handle,
+              diagnostics: service.lastModelLoadDiagnostics,
+            ));
 
           case LogLevelRequest():
             service.setLogLevel(message.logLevel);
@@ -80,7 +83,10 @@ void llamaWorkerEntry(SendPort initialSendPort) {
               message.modelHandle,
               message.params,
             );
-            message.sendPort.send(HandleResponse(handle));
+            message.sendPort.send(HandleResponse(
+              handle,
+              diagnostics: service.lastContextCreateDiagnostics,
+            ));
 
           case ContextFreeRequest():
             service.freeContext(message.contextHandle);
@@ -199,6 +205,9 @@ void llamaWorkerEntry(SendPort initialSendPort) {
                     perf.speculativeAcceptedDraftTokens,
                 speculativeDraftMs: perf.speculativeDraftMs,
                 speculativeVerifyMs: perf.speculativeVerifyMs,
+                promptEvalSyncMs: perf.promptEvalSyncMs,
+                firstTokenSampleMs: perf.firstTokenSampleMs,
+                firstTokenYieldMs: perf.firstTokenYieldMs,
                 turnNumber: perf.turnNumber,
                 incomingPromptTokens: perf.incomingPromptTokens,
                 cachedPromptTokensBefore: perf.cachedPromptTokensBefore,
@@ -209,6 +218,13 @@ void llamaWorkerEntry(SendPort initialSendPort) {
                 cachedPromptTokensUpdatedAfterGen: perf.cachedPromptTokensUpdatedAfterGen,
                 cachedPromptTokensAfter: perf.cachedPromptTokensAfter,
                 assistantResponseLength: perf.assistantResponseLength,
+                terminationReason: perf.terminationReason,
+                decodeStatus: perf.decodeStatus,
+                nCtxTrain: perf.nCtxTrain,
+                nCtx: perf.nCtx,
+                matchedStopSequence: perf.matchedStopSequence,
+                lastException: perf.lastException,
+                decodeWindows: perf.decodeWindows,
               ),
             );
 

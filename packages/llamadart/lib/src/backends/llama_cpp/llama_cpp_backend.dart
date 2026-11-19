@@ -34,6 +34,10 @@ class NativeLlamaBackend
 
   bool _isReady = false;
   LlamaLogLevel _currentLogLevel = LlamaLogLevel.warn;
+  /// Diagnostic metadata captured from the most recent context creation.
+  Map<String, dynamic>? lastContextDiagnostics;
+  /// Diagnostic metadata captured from the most recent model load.
+  Map<String, dynamic>? lastModelLoadDiagnostics;
 
   /// Creates a new [NativeLlamaBackend] and initializes its ports.
   NativeLlamaBackend({SendPort? initialSendPort}) {
@@ -109,7 +113,10 @@ class NativeLlamaBackend
     _sendPort!.send(ModelLoadRequest(path, params, rp.sendPort));
     final res = await rp.first;
     rp.close();
-    if (res is HandleResponse) return res.handle;
+    if (res is HandleResponse) {
+      lastModelLoadDiagnostics = res.diagnostics;
+      return res.handle;
+    }
     if (res is ErrorResponse) throw Exception(res.message);
     throw Exception("Unknown response during model load");
   }
@@ -134,12 +141,17 @@ class NativeLlamaBackend
 
   @override
   Future<int> contextCreate(int modelHandle, ModelParams params) async {
+    print('[CONTEXT TRACE][NativeLlamaBackend.contextCreate] incoming params.contextSize=${params.contextSize}');
     await _ensureIsolate();
     final rp = ReceivePort();
     _sendPort!.send(ContextCreateRequest(modelHandle, params, rp.sendPort));
     final res = await rp.first;
     rp.close();
-    if (res is HandleResponse) return res.handle;
+    if (res is HandleResponse) {
+      lastContextDiagnostics = res.diagnostics;
+      print('[CONTEXT TRACE][NativeLlamaBackend.contextCreate] HandleResponse received: handle=${res.handle}, diagnostics=${res.diagnostics}');
+      return res.handle;
+    }
     if (res is ErrorResponse) throw Exception(res.message);
     throw Exception("Unknown response during context creation");
   }
@@ -487,6 +499,9 @@ class NativeLlamaBackend
         speculativeAcceptedDraftTokens: res.speculativeAcceptedDraftTokens,
         speculativeDraftMs: res.speculativeDraftMs,
         speculativeVerifyMs: res.speculativeVerifyMs,
+        promptEvalSyncMs: res.promptEvalSyncMs,
+        firstTokenSampleMs: res.firstTokenSampleMs,
+        firstTokenYieldMs: res.firstTokenYieldMs,
         turnNumber: res.turnNumber,
         incomingPromptTokens: res.incomingPromptTokens,
         cachedPromptTokensBefore: res.cachedPromptTokensBefore,
@@ -497,6 +512,7 @@ class NativeLlamaBackend
         cachedPromptTokensUpdatedAfterGen: res.cachedPromptTokensUpdatedAfterGen,
         cachedPromptTokensAfter: res.cachedPromptTokensAfter,
         assistantResponseLength: res.assistantResponseLength,
+        decodeWindows: res.decodeWindows,
       );
     }
     if (res is PerformanceContextResponse) {
@@ -514,6 +530,10 @@ class NativeLlamaBackend
         speculativeAcceptedDraftTokens: res.speculativeAcceptedDraftTokens,
         speculativeDraftMs: res.speculativeDraftMs,
         speculativeVerifyMs: res.speculativeVerifyMs,
+        promptEvalSyncMs: res.promptEvalSyncMs,
+        firstTokenSampleMs: res.firstTokenSampleMs,
+        firstTokenYieldMs: res.firstTokenYieldMs,
+        decodeWindows: res.decodeWindows,
       );
     }
 

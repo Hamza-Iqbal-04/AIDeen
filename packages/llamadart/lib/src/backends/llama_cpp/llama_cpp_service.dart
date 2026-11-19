@@ -14,6 +14,7 @@ import '../../core/models/config/gpu_device_info.dart';
 import '../../core/models/config/log_level.dart';
 import '../../core/models/inference/generation_params.dart';
 import '../../core/models/inference/model_params.dart';
+import '../backend.dart';
 import 'load_param_helpers.dart';
 import 'bindings.dart';
 
@@ -414,6 +415,10 @@ class LlamaCppService {
   };
 
   int _nextHandle = 1;
+  /// Diagnostic metrics captured during the most recent [createContext] call.
+  Map<String, dynamic>? lastContextCreateDiagnostics;
+  /// Diagnostic metrics captured during the most recent [loadModel] call.
+  Map<String, dynamic>? lastModelLoadDiagnostics;
   String? _backendModuleDirectory;
   final Set<String> _loadedBackendModules = <String>{};
   final Set<String> _failedBackendModules = <String>{};
@@ -1510,10 +1515,12 @@ class LlamaCppService {
       mparams.devices = preferredDevices;
     }
 
+    final loadStopwatch = Stopwatch()..start();
     Pointer<llama_model> modelPtr = nullptr;
     try {
       modelPtr = llama_model_load_from_file(modelPathPtr.cast(), mparams);
     } finally {
+      loadStopwatch.stop();
       malloc.free(modelPathPtr);
       if (preferredDevices != null) {
         malloc.free(preferredDevices);
@@ -1542,6 +1549,47 @@ class LlamaCppService {
     _modelLoadParams[handle] = modelParams;
     _activeBackendName = resolvedBackend;
     _activeResolvedGpuLayers = gpuLayers;
+
+    final registeredDevs = getBackendInfo();
+    String metalDevice = registeredDevs.firstWhere(
+      (d) =>
+          d.toLowerCase().contains('metal') ||
+          d.toLowerCase().contains('apple') ||
+          d.toLowerCase().contains('mtl'),
+      orElse: () => '',
+    );
+
+    final totalModelLayers = llama_model_n_layer(modelPtr);
+    final actualOffloadedLayers = forcedCpuFallback
+        ? 0
+        : (totalModelLayers > 0 ? math.min(gpuLayers, totalModelLayers) : gpuLayers);
+    final offloadSummary = 'offloaded $actualOffloadedLayers/$totalModelLayers layers to GPU';
+
+    lastModelLoadDiagnostics = {
+      'modelPath': modelPath,
+      'modelFileSize': modelFileSize,
+      'loadDurationMs': loadStopwatch.elapsedMilliseconds,
+      'requestedGpuLayers': modelParams.gpuLayers,
+      'resolvedGpuLayers': gpuLayers,
+      'resolvedBackend': resolvedBackend,
+      'forcedCpuFallback': forcedCpuFallback,
+      'actualOffloadedLayers': actualOffloadedLayers,
+      'totalModelLayers': totalModelLayers,
+      'metalDevice': metalDevice,
+      'offloadSummary': offloadSummary,
+      'registeredDevices': registeredDevs,
+      'availableBackends': getAvailableBackendInfo(),
+      'backendDiagnostics': _backendDiagnostics(),
+      'useMmap': mparams.use_mmap,
+      'logWarnings': <String>[],
+      'nativeLogs': <String>[],
+    };
+
+    LlamaLogger.instance.info(
+      'llama_cpp_service: model loaded in ${loadStopwatch.elapsedMilliseconds}ms, '
+      'backend=$resolvedBackend, requestedGpuLayers=${modelParams.gpuLayers}, '
+      'resolvedGpuLayers=$gpuLayers, offload="$offloadSummary"',
+    );
 
     return handle;
   }
@@ -3191,10 +3239,14 @@ class LlamaCppService {
       throw Exception("Invalid model handle");
     }
 
+    final incomingParamsContextSize = params.contextSize;
     final ctxParams = llama_context_default_params();
+    final defaultNCtx = ctxParams.n_ctx;
+    final modelNCtxTrain = llama_model_n_ctx_train(model.pointer);
+
     int nCtx = params.contextSize;
     if (nCtx <= 0) {
-      nCtx = llama_model_n_ctx_train(model.pointer);
+      nCtx = modelNCtxTrain;
     }
     final resolvedBatchSizes = resolveContextBatchSizes(params, nCtx);
     final maxSeqLimit = llama_max_parallel_sequences();
@@ -3204,6 +3256,8 @@ class LlamaCppService {
     );
 
     ctxParams.n_ctx = nCtx;
+    final nCtxImmediatelyAfterAssign = ctxParams.n_ctx;
+
     ctxParams.n_batch = resolvedBatchSizes.batchSize;
     ctxParams.n_ubatch = resolvedBatchSizes.microBatchSize;
     ctxParams.n_seq_max = resolvedMaxParallelSequences;
@@ -3216,11 +3270,14 @@ class LlamaCppService {
       ctxParams.kv_unified = true;
     }
 
+    // GPU-offload / Flash-Attention disable guards run FIRST so that
+    // applyContextParams() below cannot re-enable flash_attn on CPU paths.
     final resolvedModelGpuLayers = _modelResolvedGpuLayers[modelHandle];
-    if (shouldDisableContextGpuOffload(
+    final isGpuDisabled = shouldDisableContextGpuOffload(
       params,
       resolvedGpuLayers: resolvedModelGpuLayers,
-    )) {
+    );
+    if (isGpuDisabled) {
       ctxParams.offload_kqv = false;
       ctxParams.op_offload = false;
       ctxParams.flash_attn_typeAsInt =
@@ -3243,7 +3300,13 @@ class LlamaCppService {
     }
 
     params.validate();
+    final nCtxBeforeApplyContextParams = ctxParams.n_ctx;
     final resolvedFlashAttn = applyContextParams(ctxParams, params);
+    if (isGpuDisabled) {
+      ctxParams.flash_attn_typeAsInt =
+          llama_flash_attn_type.LLAMA_FLASH_ATTN_TYPE_DISABLED.value;
+    }
+    final nCtxAfterApplyContextParams = ctxParams.n_ctx;
     if (resolvedFlashAttn != params.flashAttention) {
       LlamaLogger.instance.debug(
         'llama_cpp_service: promoting flash_attn=enabled for non-F16 KV '
@@ -3251,10 +3314,66 @@ class LlamaCppService {
       );
     }
 
+    final resolvedFlashAttnName = () {
+      try {
+        final namePtr = llama_flash_attn_type_name(
+          llama_flash_attn_type.fromValue(ctxParams.flash_attn_typeAsInt),
+        );
+        if (namePtr != nullptr) {
+          return namePtr.cast<Utf8>().toDartString();
+        }
+      } catch (_) {}
+      return switch (ctxParams.flash_attn_typeAsInt) {
+        1 => 'enabled',
+        0 => 'disabled',
+        -1 => 'auto',
+        _ => 'unknown (${ctxParams.flash_attn_typeAsInt})',
+      };
+    }();
+
+    final nCtxBeforeInitFromModel = ctxParams.n_ctx;
     final ctxPtr = llama_init_from_model(model.pointer, ctxParams);
     if (ctxPtr == nullptr) {
       throw Exception("Failed to create context");
     }
+
+    final nativeNCtxImmediatelyAfterInit = llama_n_ctx(ctxPtr);
+
+    lastContextCreateDiagnostics = {
+      'paramsContextSize': incomingParamsContextSize,
+      'defaultNCtx': defaultNCtx,
+      'modelNCtxTrain': modelNCtxTrain,
+      'calculatedNCtx': nCtx,
+      'nCtxImmediatelyAfterAssign': nCtxImmediatelyAfterAssign,
+      'nCtxBeforeApplyContextParams': nCtxBeforeApplyContextParams,
+      'nCtxAfterApplyContextParams': nCtxAfterApplyContextParams,
+      'nCtxBeforeInitFromModel': nCtxBeforeInitFromModel,
+      'nativeNCtxImmediatelyAfterInit': nativeNCtxImmediatelyAfterInit,
+      'flashAttnTypeInt': ctxParams.flash_attn_typeAsInt,
+      'flashAttnTypeName': resolvedFlashAttnName,
+      'nBatch': ctxParams.n_batch,
+      'nUbatch': ctxParams.n_ubatch,
+      'nSeqMax': ctxParams.n_seq_max,
+      'nThreads': ctxParams.n_threads,
+      'nThreadsBatch': ctxParams.n_threads_batch,
+      'typeK': ctxParams.type_kAsInt,
+      'typeV': ctxParams.type_vAsInt,
+      'offloadKqv': ctxParams.offload_kqv,
+      'opOffload': ctxParams.op_offload,
+      'kvUnified': ctxParams.kv_unified,
+    };
+
+    print(
+      '[CONTEXT TRACE][createContext] incomingParams.contextSize=$incomingParamsContextSize, '
+      'defaultNCtx=$defaultNCtx, modelNCtxTrain=$modelNCtxTrain, calculatedNCtx=$nCtx, '
+      'ctxParams.n_ctx(assign)=$nCtxImmediatelyAfterAssign, '
+      'ctxParams.n_ctx(pre-apply)=$nCtxBeforeApplyContextParams, '
+      'ctxParams.n_ctx(post-apply)=$nCtxAfterApplyContextParams, '
+      'ctxParams.n_ctx(pre-init)=$nCtxBeforeInitFromModel, '
+      'llama_n_ctx(post-init)=$nativeNCtxImmediatelyAfterInit, '
+      'flashAttn=$resolvedFlashAttnName (${ctxParams.flash_attn_typeAsInt}), '
+      'n_batch=${ctxParams.n_batch}, n_ubatch=${ctxParams.n_ubatch}, threads=${ctxParams.n_threads}',
+    );
 
     final handle = _getHandle();
     final newCtx = _LlamaContextWrapper(ctxPtr, model);
@@ -3413,6 +3532,7 @@ class LlamaCppService {
 
       // 2. Prepare Resources
       final nCtx = llama_n_ctx(ctx.pointer);
+      print('[CONTEXT TRACE][LlamaCppService.generate] contextHandle=$contextHandle, llama_n_ctx(ctx.pointer)=$nCtx');
       final batch = _batches[contextHandle]!;
       tokensPtr = malloc<Int32>(nCtx);
       pieceBuf = malloc<Uint8>(256);
@@ -3475,6 +3595,7 @@ class LlamaCppService {
         mtpApi: mtpApi,
       );
       promptEvalStopwatch.stop();
+
       ctx.lastPerfPromptEvalMs =
           promptEvalStopwatch.elapsedMicroseconds / 1000.0;
       ctx.lastPerfPromptEvalTokens = initialTokens;
@@ -4239,7 +4360,11 @@ class LlamaCppService {
     malloc.free(promptPtr);
 
     if (nTokens < 0 || nTokens > nCtx) {
-      throw Exception("Tokenization failed or prompt too long");
+      final err = "Tokenization failed or prompt too long: nTokens=$nTokens, nCtx=$nCtx";
+      print('[CONTEXT TRACE][_ingestTextPrompt FAILURE] $err');
+      ctx.lastTerminationReason = err;
+      ctx.lastException = err;
+      throw Exception(err);
     }
 
     ctx.auditTurnNumber++;
@@ -4438,8 +4563,13 @@ class LlamaCppService {
         batch.logits[i] = outputAllLogits || isLastTokenInPrompt ? 1 : 0;
       }
 
-      if (llama_decode(ctx.pointer, batch) != 0) {
-        throw Exception("Initial decode failed");
+      final decodeStatus = llama_decode(ctx.pointer, batch);
+      if (decodeStatus != 0) {
+        ctx.lastDecodeStatus = decodeStatus;
+        final err = "Initial decode failed with status=$decodeStatus";
+        ctx.lastTerminationReason = err;
+        ctx.lastException = err;
+        throw Exception(err);
       }
       if (mtpSession != null &&
           mtpSession != nullptr &&
@@ -4556,18 +4686,106 @@ class LlamaCppService {
     var sampleMicros = 0;
     var evalMicros = 0;
     var generatedTokens = 0;
+    ctx.lastTerminationReason = 'running';
+    ctx.lastDecodeStatus = 0;
+    ctx.lastMatchedStopSequence = null;
+    ctx.lastException = null;
+
+    const int windowSize = 16;
+    ctx.lastPerfDecodeWindows = [];
+    var windowIndex = 1;
+    var windowStartToken = 1;
+    var windowStartKvPos = currentPos;
+    var windowTokens = 0;
+    var windowDecodeMicros = 0;
+    var windowSampleMicros = 0;
+    var windowPieceMicros = 0;
+    var windowPrepMicros = 0;
+    var windowYieldMicros = 0;
+    final windowWallSw = Stopwatch()..start();
+
+    void flushWindow() {
+      if (windowTokens <= 0) return;
+      windowWallSw.stop();
+      final wWallMs = windowWallSw.elapsedMicroseconds / 1000.0;
+      final wDecodeMs = windowDecodeMicros / 1000.0;
+      final wSampleMs = windowSampleMicros / 1000.0;
+      final wPieceMs = windowPieceMicros / 1000.0;
+      final wPrepMs = windowPrepMicros / 1000.0;
+      final wYieldMs = windowYieldMicros / 1000.0;
+      final wDecodeTps = (wDecodeMs > 0) ? (windowTokens / (wDecodeMs / 1000.0)) : 0.0;
+      final wWallTps = (wWallMs > 0) ? (windowTokens / (wWallMs / 1000.0)) : 0.0;
+      final cumDecodeMs = evalMicros / 1000.0;
+      final cumWallMs = evalStopwatch.elapsedMicroseconds / 1000.0;
+      final cumDecodeTps = (cumDecodeMs > 0) ? (generatedTokens / (cumDecodeMs / 1000.0)) : 0.0;
+      final cumWallTps = (cumWallMs > 0) ? (generatedTokens / (cumWallMs / 1000.0)) : 0.0;
+      final modelLayers = (ctx._modelKeepAlive?.pointer != null)
+          ? llama_model_n_layer(ctx._modelKeepAlive!.pointer)
+          : 0;
+      final memBytes = (modelLayers > 0)
+          ? 2 * modelLayers * 8 * 128 * 2 * currentPos
+          : 0;
+
+      final stat = DecodeWindowStat(
+        windowIndex: windowIndex,
+        startToken: windowStartToken,
+        endToken: generatedTokens,
+        tokenCount: windowTokens,
+        startKvPos: windowStartKvPos,
+        endKvPos: currentPos,
+        decodeMs: wDecodeMs,
+        decodeTps: wDecodeTps,
+        sampleMs: wSampleMs,
+        pieceMs: wPieceMs,
+        batchPrepMs: wPrepMs,
+        yieldMs: wYieldMs,
+        totalWallMs: wWallMs,
+        wallTps: wWallTps,
+        cumulativeTokens: generatedTokens,
+        cumulativeDecodeTps: cumDecodeTps,
+        cumulativeWallTps: cumWallTps,
+        memoryBytes: memBytes,
+      );
+      ctx.lastPerfDecodeWindows.add(stat);
+
+      windowIndex++;
+      windowStartToken = generatedTokens + 1;
+      windowStartKvPos = currentPos;
+      windowTokens = 0;
+      windowDecodeMicros = 0;
+      windowSampleMicros = 0;
+      windowPieceMicros = 0;
+      windowPrepMicros = 0;
+      windowYieldMicros = 0;
+      windowWallSw.reset();
+      windowWallSw.start();
+    }
 
     for (int i = 0; i < params.maxTokens; i++) {
-      if (cancelToken.value == 1) break;
-      if (currentPos >= nCtx) break;
+      if (cancelToken.value == 1) {
+        ctx.lastTerminationReason = 'cancelled';
+        break;
+      }
+      if (currentPos >= nCtx) {
+        ctx.lastTerminationReason = 'context_full (currentPos=$currentPos >= nCtx=$nCtx)';
+        break;
+      }
 
-      final sampleTick = Stopwatch()..start();
+      final sStart = evalStopwatch.elapsedMicroseconds;
       final selectedToken = llama_sampler_sample(sampler, ctx.pointer, -1);
-      sampleTick.stop();
-      sampleMicros += sampleTick.elapsedMicroseconds;
-      if (llama_vocab_is_eog(vocab, selectedToken)) break;
+      final sMicros = evalStopwatch.elapsedMicroseconds - sStart;
+      if (i == 0) {
+        ctx.lastPerfFirstTokenSampleMs = sMicros / 1000.0;
+      }
+      sampleMicros += sMicros;
+      windowSampleMicros += sMicros;
 
-      final pieceTick = Stopwatch()..start();
+      if (llama_vocab_is_eog(vocab, selectedToken)) {
+        ctx.lastTerminationReason = 'eos (token=$selectedToken)';
+        break;
+      }
+
+      final pStart = evalStopwatch.elapsedMicroseconds;
       final n = llama_token_to_piece(
         vocab,
         selectedToken,
@@ -4576,36 +4794,80 @@ class LlamaCppService {
         0,
         preservedTokenIds.contains(selectedToken),
       );
-      pieceTick.stop();
-      sampleMicros += pieceTick.elapsedMicroseconds;
+      final pMicros = evalStopwatch.elapsedMicroseconds - pStart;
+      windowPieceMicros += pMicros;
 
       if (n > 0) {
         final bytes = pieceBuf.asTypedList(n).toList();
+        final yStart = evalStopwatch.elapsedMicroseconds;
         yield bytes;
+        final yMicros = evalStopwatch.elapsedMicroseconds - yStart;
+        if (i == 0) {
+          ctx.lastPerfFirstTokenYieldMs = yMicros / 1000.0;
+        }
+        windowYieldMicros += yMicros;
         generatedTokens++;
+        windowTokens++;
 
         if (stopSequences.isNotEmpty) {
+          final prepStart = evalStopwatch.elapsedMicroseconds;
           accumulatedBytes.addAll(bytes);
           if (accumulatedBytes.length > 64) {
             accumulatedBytes.removeRange(0, accumulatedBytes.length - 64);
           }
           final text = utf8.decode(accumulatedBytes, allowMalformed: true);
-          if (stopSequences.any((s) => text.endsWith(s))) break;
+          String? matchedSeq;
+          for (final s in stopSequences) {
+            if (text.endsWith(s)) {
+              matchedSeq = s;
+              break;
+            }
+          }
+          windowPrepMicros += (evalStopwatch.elapsedMicroseconds - prepStart);
+
+          if (matchedSeq != null) {
+            ctx.lastTerminationReason = 'stop_sequence_matched ("$matchedSeq")';
+            ctx.lastMatchedStopSequence = matchedSeq;
+            break;
+          }
         }
       }
 
+      final batchPrepStart = evalStopwatch.elapsedMicroseconds;
       batch.n_tokens = 1;
       batch.token[0] = selectedToken;
       batch.pos[0] = currentPos++;
       batch.n_seq_id[0] = 1;
       batch.seq_id[0][0] = 0;
       batch.logits[0] = 1;
+      windowPrepMicros += (evalStopwatch.elapsedMicroseconds - batchPrepStart);
 
-      final evalTick = Stopwatch()..start();
+      final dStart = evalStopwatch.elapsedMicroseconds;
       final decodeStatus = llama_decode(ctx.pointer, batch);
-      evalTick.stop();
-      evalMicros += evalTick.elapsedMicroseconds;
-      if (decodeStatus != 0) break;
+      final dMicros = evalStopwatch.elapsedMicroseconds - dStart;
+      evalMicros += dMicros;
+      windowDecodeMicros += dMicros;
+      ctx.lastDecodeStatus = decodeStatus;
+      if (decodeStatus != 0) {
+        ctx.lastTerminationReason = 'decode_failure (status=$decodeStatus)';
+        break;
+      }
+
+      if (windowTokens >= windowSize) {
+        flushWindow();
+      }
+    }
+
+    if (windowTokens > 0) {
+      flushWindow();
+    }
+
+    if (ctx.lastTerminationReason == 'running') {
+      if (generatedTokens >= params.maxTokens) {
+        ctx.lastTerminationReason = 'max_tokens_reached ($generatedTokens >= ${params.maxTokens})';
+      } else {
+        ctx.lastTerminationReason = 'completed ($generatedTokens tokens)';
+      }
     }
 
     evalStopwatch.stop();
@@ -4617,6 +4879,18 @@ class LlamaCppService {
     ctx.auditAssistantResponseLength = generatedTokens;
     ctx.auditCachedPromptTokensUpdatedAfterGen = false;
     ctx.auditCachedPromptTokensAfter = ctx.cachedPromptTokens?.length ?? 0;
+    final nativeTps = (generatedTokens > 0 && ctx.lastPerfDecodeMs > 0)
+        ? (generatedTokens / (ctx.lastPerfDecodeMs / 1000.0))
+        : 0.0;
+    print(
+      '[NATIVE INFERENCE STATS] generatedTokens=$generatedTokens, '
+      'decodeMs=${ctx.lastPerfDecodeMs.toStringAsFixed(1)}, '
+      'nativeDecodeTps=${nativeTps.toStringAsFixed(2)}, '
+      'sampleMs=${ctx.lastPerfSampleMs.toStringAsFixed(1)}, '
+      'promptEvalMs=${ctx.lastPerfPromptEvalMs.toStringAsFixed(1)}, '
+      'promptEvalTokens=${ctx.lastPerfPromptEvalTokens}, '
+      'windowsCaptured=${ctx.lastPerfDecodeWindows.length}',
+    );
   }
 
   Stream<List<int>> _runMtpInferenceLoop(
@@ -4681,7 +4955,6 @@ class LlamaCppService {
             preservedTokenIds.contains(selectedToken),
           );
           pieceTick.stop();
-          sampleMicros += pieceTick.elapsedMicroseconds;
           generatedTokens++;
 
           if (n > 0) {
@@ -4858,7 +5131,6 @@ class LlamaCppService {
             preservedTokenIds.contains(token),
           );
           pieceTick.stop();
-          sampleMicros += pieceTick.elapsedMicroseconds;
           generatedTokens++;
 
           if (n > 0) {
@@ -5438,6 +5710,19 @@ class LlamaCppService {
         }
       }
 
+      final propsPtr = malloc<ggml_backend_dev_props>();
+      try {
+        if (_ggmlBackendDevGetProps(dev, propsPtr) && propsPtr.ref.description != nullptr) {
+          final desc = propsPtr.ref.description.cast<Utf8>().toDartString();
+          if (desc.isNotEmpty && desc != devName) {
+            label = '$label: $desc';
+          }
+        }
+      } catch (_) {
+      } finally {
+        malloc.free(propsPtr);
+      }
+
       devices.add(label);
     }
     if (devices.isNotEmpty) {
@@ -5874,7 +6159,15 @@ class LlamaCppService {
     if (contextHandle != null) {
       final ctx = _contexts[contextHandle];
       if (ctx != null && ctx.pointer != nullptr) {
-        contextBytes = llama_state_get_size(ctx.pointer);
+        final nCtx = llama_n_ctx(ctx.pointer);
+        final modelLayers = (ctx._modelKeepAlive?.pointer != null)
+            ? llama_model_n_layer(ctx._modelKeepAlive!.pointer)
+            : 0;
+        if (nCtx > 0 && modelLayers > 0) {
+          // Safe KV cache memory calculation (2 [K & V] * layers * 8 kv_heads * 128 dim * 2 bytes [F16] * n_ctx)
+          // Avoids calling llama_state_get_size which invokes ggml_backend_tensor_get on Metal device buffers.
+          contextBytes = 2 * modelLayers * 8 * 128 * 2 * nCtx;
+        }
       }
     }
     return (modelBytes: modelBytes, contextBytes: contextBytes);
@@ -6076,7 +6369,9 @@ class LlamaCppService {
   int getContextSize(int contextHandle) {
     final ctx = _contexts[contextHandle];
     if (ctx == null) return 0;
-    return llama_n_ctx(ctx.pointer);
+    final n = llama_n_ctx(ctx.pointer);
+    print('[CONTEXT TRACE][LlamaCppService.getContextSize] contextHandle=$contextHandle, llama_n_ctx(ctx.pointer)=$n');
+    return n;
   }
 
   /// Returns native llama.cpp perf timings for [contextHandle].
@@ -6094,6 +6389,9 @@ class LlamaCppService {
     int? speculativeAcceptedDraftTokens,
     double? speculativeDraftMs,
     double? speculativeVerifyMs,
+    double? promptEvalSyncMs,
+    double? firstTokenSampleMs,
+    double? firstTokenYieldMs,
     int turnNumber,
     int incomingPromptTokens,
     int cachedPromptTokensBefore,
@@ -6104,6 +6402,13 @@ class LlamaCppService {
     bool cachedPromptTokensUpdatedAfterGen,
     int cachedPromptTokensAfter,
     int assistantResponseLength,
+    String terminationReason,
+    int decodeStatus,
+    int nCtxTrain,
+    int nCtx,
+    String? matchedStopSequence,
+    String? lastException,
+    List<DecodeWindowStat> decodeWindows,
   })
   getPerformanceContext(int contextHandle) {
     final ctx = _contexts[contextHandle];
@@ -6146,6 +6451,15 @@ class LlamaCppService {
     final speculativeVerifyMs = ctx.lastPerfSpeculativeVerifyMs > 0
         ? ctx.lastPerfSpeculativeVerifyMs
         : null;
+    final promptEvalSyncMs = ctx.lastPerfPromptEvalSyncMs > 0
+        ? ctx.lastPerfPromptEvalSyncMs
+        : null;
+    final firstTokenSampleMs = ctx.lastPerfFirstTokenSampleMs > 0
+        ? ctx.lastPerfFirstTokenSampleMs
+        : null;
+    final firstTokenYieldMs = ctx.lastPerfFirstTokenYieldMs > 0
+        ? ctx.lastPerfFirstTokenYieldMs
+        : null;
 
     return (
       loadMs: perf.t_load_ms,
@@ -6161,6 +6475,9 @@ class LlamaCppService {
       speculativeAcceptedDraftTokens: speculativeAcceptedDraftTokens,
       speculativeDraftMs: speculativeDraftMs,
       speculativeVerifyMs: speculativeVerifyMs,
+      promptEvalSyncMs: promptEvalSyncMs,
+      firstTokenSampleMs: firstTokenSampleMs,
+      firstTokenYieldMs: firstTokenYieldMs,
       turnNumber: () { _debugTimeline += 'getPerfRet(ctx=${ctx.hashCode}, turn=${ctx.auditTurnNumber})'; return ctx.auditTurnNumber; }(),
       incomingPromptTokens: ctx.auditIncomingPromptTokenCount,
       cachedPromptTokensBefore: ctx.auditCachedPromptTokensBefore,
@@ -6171,6 +6488,15 @@ class LlamaCppService {
       cachedPromptTokensUpdatedAfterGen: ctx.auditCachedPromptTokensUpdatedAfterGen,
       cachedPromptTokensAfter: ctx.auditCachedPromptTokensAfter,
       assistantResponseLength: ctx.auditAssistantResponseLength,
+      terminationReason: ctx.lastTerminationReason,
+      decodeStatus: ctx.lastDecodeStatus,
+      nCtxTrain: ctx._modelKeepAlive?.pointer != null
+          ? llama_model_n_ctx_train(ctx._modelKeepAlive!.pointer)
+          : 0,
+      nCtx: llama_n_ctx(ctx.pointer),
+      matchedStopSequence: ctx.lastMatchedStopSequence,
+      lastException: ctx.lastException,
+      decodeWindows: List<DecodeWindowStat>.from(ctx.lastPerfDecodeWindows),
     );
   }
 
@@ -6595,6 +6921,9 @@ class _LlamaContextWrapper {
   double lastPerfDecodeMs = 0;
   double lastPerfSpeculativeDraftMs = 0;
   double lastPerfSpeculativeVerifyMs = 0;
+  double lastPerfPromptEvalSyncMs = 0;
+  double lastPerfFirstTokenSampleMs = 0;
+  double lastPerfFirstTokenYieldMs = 0;
   int lastPerfPromptEvalTokens = 0;
   int lastPerfEvalTokens = 0;
   int lastPerfSampleCount = 0;
@@ -6611,6 +6940,11 @@ class _LlamaContextWrapper {
   bool auditCachedPromptTokensUpdatedAfterGen = false;
   int auditCachedPromptTokensAfter = 0;
   int auditAssistantResponseLength = 0;
+  String lastTerminationReason = 'not_started';
+  int lastDecodeStatus = 0;
+  String? lastMatchedStopSequence;
+  String? lastException;
+  List<DecodeWindowStat> lastPerfDecodeWindows = [];
 
   _LlamaContextWrapper(this.pointer, this._modelKeepAlive) {
     _debugTimeline += 'WrapperConst(ctx=$hashCode) | ';
@@ -6622,11 +6956,19 @@ class _LlamaContextWrapper {
     lastPerfDecodeMs = 0;
     lastPerfSpeculativeDraftMs = 0;
     lastPerfSpeculativeVerifyMs = 0;
+    lastPerfPromptEvalSyncMs = 0;
+    lastPerfFirstTokenSampleMs = 0;
+    lastPerfFirstTokenYieldMs = 0;
     lastPerfPromptEvalTokens = 0;
     lastPerfEvalTokens = 0;
     lastPerfSampleCount = 0;
     lastPerfSpeculativeDraftTokens = 0;
     lastPerfSpeculativeAcceptedDraftTokens = 0;
+    lastTerminationReason = 'not_started';
+    lastDecodeStatus = 0;
+    lastMatchedStopSequence = null;
+    lastException = null;
+    lastPerfDecodeWindows = [];
   }
 
   void dispose() {

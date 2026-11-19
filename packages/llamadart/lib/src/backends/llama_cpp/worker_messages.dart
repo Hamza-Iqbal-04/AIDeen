@@ -5,6 +5,7 @@ import '../../core/models/chat/content_part.dart';
 import '../../core/models/config/gpu_backend.dart';
 import '../../core/models/config/gpu_device_info.dart';
 import '../../core/models/config/log_level.dart';
+import '../backend.dart';
 
 /// Base class for all worker requests.
 abstract class WorkerRequest {
@@ -389,8 +390,11 @@ class HandleResponse {
   /// The unique handle.
   final int handle;
 
+  /// Optional context diagnostics map (e.g. from context creation).
+  final Map<String, dynamic>? diagnostics;
+
   /// Creates a new [HandleResponse].
-  HandleResponse(this.handle);
+  HandleResponse(this.handle, {this.diagnostics});
 }
 
 /// Response containing token bytes.
@@ -552,6 +556,18 @@ class PerformanceContextResponse {
   /// Time spent verifying speculative drafts in ms.
   final double? speculativeVerifyMs;
 
+  /// Time spent in native prompt eval GPU synchronization in ms.
+  final double? promptEvalSyncMs;
+
+  /// Time spent sampling the very first output token in ms.
+  final double? firstTokenSampleMs;
+
+  /// Time spent yielding the very first output token in ms.
+  final double? firstTokenYieldMs;
+
+  /// Windowed performance telemetry capturing throughput over time.
+  final List<DecodeWindowStat> decodeWindows;
+
   /// Creates a new [PerformanceContextResponse].
   PerformanceContextResponse({
     required this.loadMs,
@@ -567,6 +583,10 @@ class PerformanceContextResponse {
     this.speculativeAcceptedDraftTokens,
     this.speculativeDraftMs,
     this.speculativeVerifyMs,
+    this.promptEvalSyncMs,
+    this.firstTokenSampleMs,
+    this.firstTokenYieldMs,
+    this.decodeWindows = const [],
   });
 }
 
@@ -582,6 +602,12 @@ class InferenceAuditResponse extends PerformanceContextResponse {
   final bool cachedPromptTokensUpdatedAfterGen;
   final int cachedPromptTokensAfter;
   final int assistantResponseLength;
+  final String terminationReason;
+  final int decodeStatus;
+  final int nCtxTrain;
+  final int nCtx;
+  final String? matchedStopSequence;
+  final String? lastException;
 
   InferenceAuditResponse({
     required super.loadMs,
@@ -597,6 +623,10 @@ class InferenceAuditResponse extends PerformanceContextResponse {
     super.speculativeAcceptedDraftTokens,
     super.speculativeDraftMs,
     super.speculativeVerifyMs,
+    super.promptEvalSyncMs,
+    super.firstTokenSampleMs,
+    super.firstTokenYieldMs,
+    super.decodeWindows,
     this.turnNumber = 0,
     this.incomingPromptTokens = 0,
     this.cachedPromptTokensBefore = 0,
@@ -607,6 +637,12 @@ class InferenceAuditResponse extends PerformanceContextResponse {
     this.cachedPromptTokensUpdatedAfterGen = false,
     this.cachedPromptTokensAfter = 0,
     this.assistantResponseLength = 0,
+    this.terminationReason = 'none',
+    this.decodeStatus = 0,
+    this.nCtxTrain = 0,
+    this.nCtx = 0,
+    this.matchedStopSequence,
+    this.lastException,
   });
 }
 

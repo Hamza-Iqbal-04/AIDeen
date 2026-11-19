@@ -90,5 +90,29 @@ abstract class ModelRepository {
 
   /// Returns native performance context data from the active inference engine.
   Future<dynamic> getPerformanceContext();
+
+  /// Returns the configured context capacity in tokens.
+  Future<int> getContextSize() async => 0;
+
+  /// Returns the formatted load trace report captured during the most recent model load.
+  String? get lastLoadTraceReport => null;
+
+  /// Returns the raw context diagnostics map captured during the most recent model load.
+  Map<String, dynamic>? get lastContextDiagnostics => null;
+
+  /// Inspects the raw persisted database configuration for [path] without modifying it.
+  Future<Map<String, dynamic>?> inspectPersistedModelConfig(String path) async => null;
+
+  /// Backs up and clears only the model profile row for [path], leaving all other data untouched.
+  Future<void> clearModelProfile(String path) async {}
+
+  /// Persists the user's selected model path to app settings.
+  Future<void> saveLastSelectedModelPath(String path) async {}
+
+  /// Retrieves the user's last selected model path from app settings.
+  Future<String?> getLastSelectedModelPath() async => null;
+
+  /// Clears the last selected model path.
+  Future<void> clearLastSelectedModelPath() async {}
 }
 

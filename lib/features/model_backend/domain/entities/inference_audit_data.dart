@@ -1,3 +1,5 @@
+import 'package:llamadart/llamadart.dart';
+
 /// Separate diagnostic model carrying KV cache instrumentation while leaving BackendPerfContextData unchanged.
 class InferenceAuditData {
   final double loadMs;
@@ -13,6 +15,9 @@ class InferenceAuditData {
   final int? speculativeAcceptedDraftTokens;
   final double? speculativeDraftMs;
   final double? speculativeVerifyMs;
+  final double? promptEvalSyncMs;
+  final double? firstTokenSampleMs;
+  final double? firstTokenYieldMs;
 
   final int turnNumber;
   final int incomingPromptTokens;
@@ -25,6 +30,13 @@ class InferenceAuditData {
   final bool cachedPromptTokensUpdatedAfterGen;
   final int cachedPromptTokensAfter;
   final int assistantResponseLength;
+  final String terminationReason;
+  final int decodeStatus;
+  final int nCtxTrain;
+  final int nCtx;
+  final String? matchedStopSequence;
+  final String? lastException;
+  final List<DecodeWindowStat> decodeWindows;
 
   const InferenceAuditData({
     required this.loadMs,
@@ -40,6 +52,9 @@ class InferenceAuditData {
     this.speculativeAcceptedDraftTokens,
     this.speculativeDraftMs,
     this.speculativeVerifyMs,
+    this.promptEvalSyncMs,
+    this.firstTokenSampleMs,
+    this.firstTokenYieldMs,
     this.turnNumber = 0,
     this.incomingPromptTokens = 0,
     this.cachedPromptTokensBefore = 0,
@@ -50,6 +65,13 @@ class InferenceAuditData {
     this.cachedPromptTokensUpdatedAfterGen = false,
     this.cachedPromptTokensAfter = 0,
     this.assistantResponseLength = 0,
+    this.terminationReason = 'none',
+    this.decodeStatus = 0,
+    this.nCtxTrain = 0,
+    this.nCtx = 0,
+    this.matchedStopSequence,
+    this.lastException,
+    this.decodeWindows = const [],
   });
 
   factory InferenceAuditData.fromBackendPerf(dynamic perf) {
@@ -67,75 +89,94 @@ class InferenceAuditData {
     }
     if (perf is InferenceAuditData) return perf;
 
-    int turnNumber = 0;
-    int incomingPromptTokens = 0;
-    int cachedPromptTokensBefore = 0;
-    int sharedPrefixLength = 0;
-    int promptTokensReused = 0;
-    int promptTokensReevaluated = 0;
-    String memorySeqRmArgs = 'none';
-    bool cachedPromptTokensUpdatedAfterGen = false;
-    int cachedPromptTokensAfter = 0;
-    int assistantResponseLength = 0;
+    dynamic get(String key) {
+      if (perf is Map) {
+        if (key == 'incomingPromptTokens') {
+          return perf['incomingPromptTokens'] ?? perf['incomingPromptTokenCount'];
+        }
+        return perf[key];
+      }
+      try {
+        switch (key) {
+          case 'turnNumber': return (perf as dynamic).turnNumber;
+          case 'incomingPromptTokens': return (perf as dynamic).incomingPromptTokens ?? (perf as dynamic).incomingPromptTokenCount;
+          case 'cachedPromptTokensBefore': return (perf as dynamic).cachedPromptTokensBefore;
+          case 'sharedPrefixLength': return (perf as dynamic).sharedPrefixLength;
+          case 'promptTokensReused': return (perf as dynamic).promptTokensReused;
+          case 'promptTokensReevaluated': return (perf as dynamic).promptTokensReevaluated;
+          case 'memorySeqRmArgs': return (perf as dynamic).memorySeqRmArgs;
+          case 'cachedPromptTokensUpdatedAfterGen': return (perf as dynamic).cachedPromptTokensUpdatedAfterGen;
+          case 'cachedPromptTokensAfter': return (perf as dynamic).cachedPromptTokensAfter;
+          case 'assistantResponseLength': return (perf as dynamic).assistantResponseLength;
+          case 'loadMs': return (perf as dynamic).loadMs;
+          case 'promptEvalMs': return (perf as dynamic).promptEvalMs;
+          case 'evalMs': return (perf as dynamic).evalMs;
+          case 'sampleMs': return (perf as dynamic).sampleMs;
+          case 'decodeMs': return (perf as dynamic).decodeMs;
+          case 'promptEvalTokens': return (perf as dynamic).promptEvalTokens;
+          case 'evalTokens': return (perf as dynamic).evalTokens;
+          case 'sampleCount': return (perf as dynamic).sampleCount;
+          case 'reusedGraphs': return (perf as dynamic).reusedGraphs;
+          case 'speculativeDraftTokens': return (perf as dynamic).speculativeDraftTokens;
+          case 'speculativeAcceptedDraftTokens': return (perf as dynamic).speculativeAcceptedDraftTokens;
+          case 'speculativeDraftMs': return (perf as dynamic).speculativeDraftMs;
+          case 'speculativeVerifyMs': return (perf as dynamic).speculativeVerifyMs;
+          case 'promptEvalSyncMs': return (perf as dynamic).promptEvalSyncMs;
+          case 'firstTokenSampleMs': return (perf as dynamic).firstTokenSampleMs;
+          case 'firstTokenYieldMs': return (perf as dynamic).firstTokenYieldMs;
+          case 'terminationReason': return (perf as dynamic).terminationReason;
+          case 'decodeStatus': return (perf as dynamic).decodeStatus;
+          case 'nCtxTrain': return (perf as dynamic).nCtxTrain;
+          case 'nCtx': return (perf as dynamic).nCtx;
+          case 'matchedStopSequence': return (perf as dynamic).matchedStopSequence;
+          case 'lastException': return (perf as dynamic).lastException;
+          case 'decodeWindows': return (perf as dynamic).decodeWindows;
+        }
+      } catch (_) {}
+      return null;
+    }
 
-    try {
-      turnNumber = (perf as dynamic).turnNumber ?? 0;
-    } catch (_) {}
-    try {
-      incomingPromptTokens = (perf as dynamic).incomingPromptTokens ?? (perf as dynamic).incomingPromptTokenCount ?? 0;
-    } catch (_) {}
-    try {
-      cachedPromptTokensBefore = (perf as dynamic).cachedPromptTokensBefore ?? 0;
-    } catch (_) {}
-    try {
-      sharedPrefixLength = (perf as dynamic).sharedPrefixLength ?? 0;
-    } catch (_) {}
-    try {
-      promptTokensReused = (perf as dynamic).promptTokensReused ?? 0;
-    } catch (_) {}
-    try {
-      promptTokensReevaluated = (perf as dynamic).promptTokensReevaluated ?? 0;
-    } catch (_) {}
-    try {
-      memorySeqRmArgs = (perf as dynamic).memorySeqRmArgs ?? 'none';
-    } catch (_) {}
-    try {
-      cachedPromptTokensUpdatedAfterGen = (perf as dynamic).cachedPromptTokensUpdatedAfterGen ?? false;
-    } catch (_) {}
-    try {
-      cachedPromptTokensAfter = (perf as dynamic).cachedPromptTokensAfter ?? 0;
-    } catch (_) {}
-    try {
-      assistantResponseLength = (perf as dynamic).assistantResponseLength ?? 0;
-    } catch (_) {}
+    final turnNumber = (get('turnNumber') as num?)?.toInt() ?? 0;
+    final incomingPromptTokens = (get('incomingPromptTokens') as num?)?.toInt() ?? 0;
+    final cachedPromptTokensBefore = (get('cachedPromptTokensBefore') as num?)?.toInt() ?? 0;
+    final sharedPrefixLength = (get('sharedPrefixLength') as num?)?.toInt() ?? 0;
+    final promptTokensReused = (get('promptTokensReused') as num?)?.toInt() ?? 0;
+    final promptTokensReevaluated = (get('promptTokensReevaluated') as num?)?.toInt() ?? 0;
+    final memorySeqRmArgs = get('memorySeqRmArgs')?.toString() ?? 'none';
+    final cachedPromptTokensUpdatedAfterGen = get('cachedPromptTokensUpdatedAfterGen') as bool? ?? false;
+    final cachedPromptTokensAfter = (get('cachedPromptTokensAfter') as num?)?.toInt() ?? 0;
+    final assistantResponseLength = (get('assistantResponseLength') as num?)?.toInt() ?? 0;
 
-    double loadMs = 0.0;
-    double promptEvalMs = 0.0;
-    double evalMs = 0.0;
-    double sampleMs = 0.0;
-    double? decodeMs;
-    int promptEvalTokens = 0;
-    int evalTokens = 0;
-    int sampleCount = 0;
-    int reusedGraphs = 0;
-    int? speculativeDraftTokens;
-    int? speculativeAcceptedDraftTokens;
-    double? speculativeDraftMs;
-    double? speculativeVerifyMs;
+    final loadMs = (get('loadMs') as num?)?.toDouble() ?? 0.0;
+    final promptEvalMs = (get('promptEvalMs') as num?)?.toDouble() ?? 0.0;
+    final evalMs = (get('evalMs') as num?)?.toDouble() ?? 0.0;
+    final sampleMs = (get('sampleMs') as num?)?.toDouble() ?? 0.0;
+    final decodeMs = (get('decodeMs') as num?)?.toDouble();
+    final promptEvalTokens = (get('promptEvalTokens') as num?)?.toInt() ?? 0;
+    final evalTokens = (get('evalTokens') as num?)?.toInt() ?? 0;
+    final sampleCount = (get('sampleCount') as num?)?.toInt() ?? 0;
+    final reusedGraphs = (get('reusedGraphs') as num?)?.toInt() ?? 0;
+    final speculativeDraftTokens = (get('speculativeDraftTokens') as num?)?.toInt();
+    final speculativeAcceptedDraftTokens = (get('speculativeAcceptedDraftTokens') as num?)?.toInt();
+    final speculativeDraftMs = (get('speculativeDraftMs') as num?)?.toDouble();
+    final speculativeVerifyMs = (get('speculativeVerifyMs') as num?)?.toDouble();
+    final promptEvalSyncMs = (get('promptEvalSyncMs') as num?)?.toDouble();
+    final firstTokenSampleMs = (get('firstTokenSampleMs') as num?)?.toDouble();
+    final firstTokenYieldMs = (get('firstTokenYieldMs') as num?)?.toDouble();
 
-    try { loadMs = ((perf as dynamic).loadMs as num?)?.toDouble() ?? 0.0; } catch (_) {}
-    try { promptEvalMs = ((perf as dynamic).promptEvalMs as num?)?.toDouble() ?? 0.0; } catch (_) {}
-    try { evalMs = ((perf as dynamic).evalMs as num?)?.toDouble() ?? 0.0; } catch (_) {}
-    try { sampleMs = ((perf as dynamic).sampleMs as num?)?.toDouble() ?? 0.0; } catch (_) {}
-    try { decodeMs = ((perf as dynamic).decodeMs as num?)?.toDouble(); } catch (_) {}
-    try { promptEvalTokens = ((perf as dynamic).promptEvalTokens as num?)?.toInt() ?? 0; } catch (_) {}
-    try { evalTokens = ((perf as dynamic).evalTokens as num?)?.toInt() ?? 0; } catch (_) {}
-    try { sampleCount = ((perf as dynamic).sampleCount as num?)?.toInt() ?? 0; } catch (_) {}
-    try { reusedGraphs = ((perf as dynamic).reusedGraphs as num?)?.toInt() ?? 0; } catch (_) {}
-    try { speculativeDraftTokens = ((perf as dynamic).speculativeDraftTokens as num?)?.toInt(); } catch (_) {}
-    try { speculativeAcceptedDraftTokens = ((perf as dynamic).speculativeAcceptedDraftTokens as num?)?.toInt(); } catch (_) {}
-    try { speculativeDraftMs = ((perf as dynamic).speculativeDraftMs as num?)?.toDouble(); } catch (_) {}
-    try { speculativeVerifyMs = ((perf as dynamic).speculativeVerifyMs as num?)?.toDouble(); } catch (_) {}
+    final terminationReason = get('terminationReason')?.toString() ?? 'none';
+    final decodeStatus = (get('decodeStatus') as num?)?.toInt() ?? 0;
+    final nCtxTrain = (get('nCtxTrain') as num?)?.toInt() ?? 0;
+    final nCtx = (get('nCtx') as num?)?.toInt() ?? 0;
+    final matchedStopSequence = get('matchedStopSequence')?.toString();
+    final lastException = get('lastException')?.toString();
+    List<DecodeWindowStat> decodeWindows = const [];
+    try {
+      final rawWindows = get('decodeWindows');
+      if (rawWindows is List) {
+        decodeWindows = rawWindows.whereType<DecodeWindowStat>().toList();
+      }
+    } catch (_) {}
 
     return InferenceAuditData(
       loadMs: loadMs,
@@ -151,6 +192,9 @@ class InferenceAuditData {
       speculativeAcceptedDraftTokens: speculativeAcceptedDraftTokens,
       speculativeDraftMs: speculativeDraftMs,
       speculativeVerifyMs: speculativeVerifyMs,
+      promptEvalSyncMs: promptEvalSyncMs,
+      firstTokenSampleMs: firstTokenSampleMs,
+      firstTokenYieldMs: firstTokenYieldMs,
       turnNumber: turnNumber,
       incomingPromptTokens: incomingPromptTokens,
       cachedPromptTokensBefore: cachedPromptTokensBefore,
@@ -161,6 +205,13 @@ class InferenceAuditData {
       cachedPromptTokensUpdatedAfterGen: cachedPromptTokensUpdatedAfterGen,
       cachedPromptTokensAfter: cachedPromptTokensAfter,
       assistantResponseLength: assistantResponseLength,
+      terminationReason: terminationReason,
+      decodeStatus: decodeStatus,
+      nCtxTrain: nCtxTrain,
+      nCtx: nCtx,
+      matchedStopSequence: matchedStopSequence,
+      lastException: lastException,
+      decodeWindows: decodeWindows,
     );
   }
 }

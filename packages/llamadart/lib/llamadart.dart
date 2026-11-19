@@ -48,6 +48,7 @@ export 'src/backends/backend.dart'
         BackendRuntimeDiagnostics,
         BackendPerfContextData,
         InferenceAuditData,
+        DecodeWindowStat,
         BackendPerformanceDiagnostics,
 
         BackendEmbeddings,
