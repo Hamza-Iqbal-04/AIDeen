@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../utils/content_parser.dart';
+import '../utils/madhhab_comparison_parser.dart';
 import '../../features/chat/presentation/widgets/ayah_card_widget.dart';
+import '../../features/chat/presentation/widgets/madhhab_comparison_card_widget.dart';
 
 class ContentSegmentRenderer extends StatelessWidget {
   final String text;
@@ -53,6 +55,32 @@ class ContentSegmentRenderer extends StatelessWidget {
         .replaceAll(RegExp(r'\s*\[\s*\]'), '');
 
     if (cleanText.trim().isEmpty) return const SizedBox.shrink();
+
+    final parts = MadhhabComparisonParser.split(cleanText);
+    final List<Widget> widgets = [];
+
+    for (final part in parts) {
+      if (part.type == ContentPartType.comparison && part.comparisonData != null) {
+        widgets.add(MadhhabComparisonCardWidget(data: part.comparisonData!));
+      } else if (part.text != null && part.text!.trim().isNotEmpty) {
+        widgets.addAll(_buildScriptureAndPlainText(context, part.text!));
+      }
+    }
+
+    if (widgets.isEmpty) {
+      return _buildPlainText(textStr);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: widgets,
+    );
+  }
+
+  List<Widget> _buildScriptureAndPlainText(BuildContext context, String rawText) {
+    final cleanText = rawText.trim();
+    if (cleanText.isEmpty) return [];
 
     // Match quoted Arabic scripture blocks: "...", “...”, «...», ﴿...﴾
     // Must have >= 15 Arabic characters and >= 75% Arabic ratio
@@ -107,7 +135,7 @@ class ContentSegmentRenderer extends StatelessWidget {
     }
 
     if (segments.isEmpty) {
-      return _buildPlainText(textStr);
+      return [_buildPlainText(cleanText)];
     }
 
     final List<Widget> widgets = [];
@@ -122,11 +150,7 @@ class ContentSegmentRenderer extends StatelessWidget {
       }
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: widgets,
-    );
+    return widgets;
   }
 
   List<_ParsedSegment> _splitParagraphsForScripture(String text) {

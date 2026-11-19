@@ -22,7 +22,13 @@ class BehavioralPolicyBuilder {
     // Madhhab Mode
     buffer.writeln("\n## PERSPECTIVE & MADHHAB:");
     if (profile.perspectiveMode == 'compare') {
-      buffer.writeln("The user wants to compare scholarly opinions. Present the evidence from all available schools neutrally. Do not declare one school superior.");
+      buffer.writeln("The user wants to compare scholarly opinions across the classical Islamic schools of thought.");
+      buffer.writeln("Present the evidence from all available schools neutrally. Do not declare one school superior.");
+      buffer.writeln("When detailing rulings from the schools, include a clear comparison section titled '### Consensus of the Four Schools' with structured bullet points for each school:");
+      buffer.writeln("- **Hanafi School**: [ruling description] (Verdict: [verdict, e.g. Wājib, Sunnah, Permissible, etc.])");
+      buffer.writeln("- **Maliki School**: [ruling description] (Verdict: [verdict])");
+      buffer.writeln("- **Shafi'i School**: [ruling description] (Verdict: [verdict])");
+      buffer.writeln("- **Hanbali School**: [ruling description] (Verdict: [verdict])");
     } else if (profile.perspectiveMode == 'specific_madhhab' || profile.perspectiveMode == 'strict') {
       buffer.writeln("The user prefers the ${profile.defaultMadhhab} school. Prioritize evidence from this school if available, but do not hide other evidence if provided.");
     } else {
