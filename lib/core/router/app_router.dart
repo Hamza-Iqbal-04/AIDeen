@@ -86,38 +86,22 @@ class MainNavigationShell extends StatelessWidget {
       currentIndex = 1;
     }
 
-    final width = MediaQuery.of(context).size.width;
-    final isWide = width > 600;
-
     return Scaffold(
-      extendBody: true, // Allow content to scroll underneath the floating bar
       body: child,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: Container(
-            margin: EdgeInsets.only(
-              bottom: 8,
-              left: isWide ? 0 : 36,
-              right: isWide ? 0 : 36,
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: AppColors.surfaceOf(context),
+          border: Border(
+            top: BorderSide(
+              color: AppColors.borderOf(context),
+              width: 0.5,
             ),
-            width: isWide ? 420 : null,
-            height: 64,
-            decoration: BoxDecoration(
-              color: AppColors.surface.withOpacity(0.85),
-            borderRadius: BorderRadius.circular(32),
-            border: Border.all(color: AppColors.border, width: 0.5),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.35),
-                blurRadius: 16,
-                offset: const Offset(0, 8),
-              ),
-            ],
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(32),
+        ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 52,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
@@ -144,9 +128,8 @@ class MainNavigationShell extends StatelessWidget {
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildNavItem({
     required BuildContext context,
@@ -158,7 +141,7 @@ class MainNavigationShell extends StatelessWidget {
     required String route,
   }) {
     final isSelected = index == currentIndex;
-    final color = isSelected ? AppColors.primary : AppColors.textMuted;
+    final color = isSelected ? AppColors.primary : AppColors.textMutedOf(context);
 
     return Expanded(
       child: GestureDetector(
@@ -170,15 +153,16 @@ class MainNavigationShell extends StatelessWidget {
             Icon(
               isSelected ? activeIcon : icon,
               color: color,
-              size: 24,
+              size: 22,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 3),
             Text(
               label,
               style: TextStyle(
                 color: color,
                 fontSize: 10,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                letterSpacing: -0.1,
               ),
             ),
           ],

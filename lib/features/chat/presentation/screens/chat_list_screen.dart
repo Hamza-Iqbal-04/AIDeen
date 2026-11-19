@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/responsive_container.dart';
 import '../../presentation/providers/chat_providers.dart';
 import '../../domain/entities/chat_session.dart';
@@ -31,131 +30,161 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
 
     await showCupertinoDialog<void>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Start New Consultation'),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 14.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Set the consultation topic and your name:',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Chat Name',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        return CupertinoAlertDialog(
+          title: const Text('Start New Consultation'),
+          content: Padding(
+            padding: const EdgeInsets.only(top: 14.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Set the consultation topic and your name:',
+                  style: TextStyle(
+                    color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                    fontSize: 13,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              CupertinoTextField(
-                controller: titleController,
-                placeholder: 'e.g. Fiqh of Prayer, Ramadan Inquiries',
-                style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceLight,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.border, width: 0.5),
+                const SizedBox(height: 12),
+                Text(
+                  'Chat Name',
+                  style: TextStyle(
+                    color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Your Name',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 4),
-              CupertinoTextField(
-                controller: userController,
-                placeholder: 'Your Name (e.g. Hamza)',
-                style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceLight,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.border, width: 0.5),
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () async {
-              final chosenTitle = titleController.text.trim().isNotEmpty
-                  ? titleController.text.trim()
-                  : defaultTitle;
-              final chosenUser = userController.text.trim().isNotEmpty
-                  ? userController.text.trim()
-                  : 'User';
-
-              Navigator.pop(ctx);
-
-              setState(() => _isCreating = true);
-              try {
-                final repository = ref.read(chatRepositoryProvider);
-                final session = await repository.createChat(
-                  profile.id,
-                  chosenTitle,
-                  userName: chosenUser,
-                );
-                ref.invalidate(chatListProvider);
-
-                if (mounted) {
-                  context.push('/chats/${session.id}');
-                }
-              } catch (e) {
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Failed to start consultation: $e'),
-                      backgroundColor: AppColors.error,
+                const SizedBox(height: 4),
+                CupertinoTextField(
+                  controller: titleController,
+                  placeholder: 'e.g. Fiqh of Prayer, Ramadan Inquiries',
+                  placeholderStyle: TextStyle(
+                    color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+                    fontSize: 14,
+                  ),
+                  style: TextStyle(
+                    color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                    fontSize: 14,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.darkSurfaceLight : const Color(0xFFE9E9EB),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                      width: 0.5,
                     ),
-                  );
-                }
-              } finally {
-                if (mounted) {
-                  setState(() => _isCreating = false);
-                }
-              }
-            },
-            child: const Text('Start'),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Your Name',
+                  style: TextStyle(
+                    color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                CupertinoTextField(
+                  controller: userController,
+                  placeholder: 'Your Name (e.g. Hamza)',
+                  placeholderStyle: TextStyle(
+                    color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+                    fontSize: 14,
+                  ),
+                  style: TextStyle(
+                    color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                    fontSize: 14,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.darkSurfaceLight : const Color(0xFFE9E9EB),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                      width: 0.5,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ],
-      ),
+          actions: [
+            CupertinoDialogAction(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            CupertinoDialogAction(
+              isDefaultAction: true,
+              onPressed: () async {
+                final chosenTitle = titleController.text.trim().isNotEmpty
+                    ? titleController.text.trim()
+                    : defaultTitle;
+                final chosenUser = userController.text.trim().isNotEmpty
+                    ? userController.text.trim()
+                    : 'User';
+
+                Navigator.pop(ctx);
+
+                setState(() => _isCreating = true);
+                try {
+                  final repository = ref.read(chatRepositoryProvider);
+                  final session = await repository.createChat(
+                    profile.id,
+                    chosenTitle,
+                    userName: chosenUser,
+                  );
+                  ref.invalidate(chatListProvider);
+
+                  if (mounted) {
+                    context.push('/chats/${session.id}');
+                  }
+                } catch (e) {
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Failed to start consultation: $e'),
+                        backgroundColor: AppColors.error,
+                      ),
+                    );
+                  }
+                } finally {
+                  if (mounted) {
+                    setState(() => _isCreating = false);
+                  }
+                }
+              },
+              child: const Text('Start'),
+            ),
+          ],
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final chatsAsync = ref.watch(chatListProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
         title: Text(
           'AIDeen',
-          style: AppTypography.titleMedium.copyWith(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.bold,
+          style: TextStyle(
+            color: AppColors.textPrimaryOf(context),
+            fontWeight: FontWeight.w600,
+            fontSize: 17,
+            letterSpacing: -0.4,
           ),
         ),
         centerTitle: true,
         elevation: 0,
-        backgroundColor: AppColors.background,
-        shape: const Border(
-          bottom: BorderSide(color: AppColors.border, width: 0.5),
+        backgroundColor: AppColors.backgroundOf(context),
+        shape: Border(
+          bottom: BorderSide(color: AppColors.borderOf(context), width: 0.5),
         ),
         actions: [
           IconButton(
@@ -165,7 +194,7 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
                     height: 18,
                     child: CupertinoActivityIndicator(color: AppColors.primary),
                   )
-                : const Icon(CupertinoIcons.square_pencil, color: AppColors.primary),
+                : const Icon(CupertinoIcons.square_pencil, color: AppColors.primary, size: 20),
             tooltip: 'New Consultation',
             onPressed: _isCreating ? null : _handleCreateNewChat,
           ),
@@ -191,43 +220,46 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(22),
+                        padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withAlpha(30),
-                          shape: BoxShape.circle,
+                          color: AppColors.surfaceOf(context),
+                          borderRadius: BorderRadius.circular(22),
                           border: Border.all(
-                            color: AppColors.primary.withAlpha(80),
-                            width: 1.5,
+                            color: AppColors.borderOf(context),
+                            width: 0.5,
                           ),
                         ),
-                        child: const Icon(
-                          CupertinoIcons.sparkles,
-                          color: AppColors.secondary,
-                          size: 48,
+                        child: Icon(
+                          CupertinoIcons.book,
+                          color: AppColors.textSecondaryOf(context),
+                          size: 40,
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 20),
                       Text(
                         'Welcome to AIDeen',
-                        style: AppTypography.titleLarge.copyWith(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.bold,
+                        style: TextStyle(
+                          color: AppColors.textPrimaryOf(context),
+                          fontWeight: FontWeight.w600,
                           fontSize: 20,
+                          letterSpacing: -0.3,
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       Text(
                         'Your private, on-device Islamic AI assistant.\nExplore verified Quran verses, authentic Hadiths, and scholarly jurisprudence.',
                         textAlign: TextAlign.center,
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: AppColors.textSecondary,
-                          height: 1.5,
+                        style: TextStyle(
+                          color: AppColors.textMutedOf(context),
+                          fontSize: 14,
+                          height: 1.45,
                         ),
                       ),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 24),
                       CupertinoButton(
                         color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(16),
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                         onPressed: _isCreating ? null : _handleCreateNewChat,
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -236,14 +268,14 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
                               const CupertinoActivityIndicator(color: Colors.white),
                               const SizedBox(width: 8),
                             ] else ...[
-                              const Icon(CupertinoIcons.chat_bubble_fill, size: 18, color: Colors.white),
+                              const Icon(CupertinoIcons.chat_bubble_fill, size: 16, color: Colors.white),
                               const SizedBox(width: 8),
                             ],
                             const Text(
                               'Start Consultation',
                               style: TextStyle(
                                 color: Colors.white,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w600,
                                 fontSize: 15,
                               ),
                             ),
@@ -261,20 +293,24 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
               padding: const EdgeInsets.only(
                 left: 16,
                 right: 16,
-                top: 12,
-                bottom: 100,
+                top: 14,
+                bottom: 80,
               ),
               child: Column(
                 children: [
-                  // Search Bar
+                  // Clean Apple Search Bar
                   CupertinoSearchTextField(
                     placeholder: 'Search consultations...',
-                    placeholderStyle: AppTypography.bodyMedium.copyWith(
-                      color: AppColors.textMuted,
+                    placeholderStyle: TextStyle(
+                      color: AppColors.textMutedOf(context),
+                      fontSize: 14,
                     ),
-                    style: const TextStyle(color: AppColors.textPrimary),
-                    backgroundColor: AppColors.surface,
-                    borderRadius: BorderRadius.circular(10),
+                    style: TextStyle(
+                      color: AppColors.textPrimaryOf(context),
+                      fontSize: 14,
+                    ),
+                    backgroundColor: AppColors.surfaceOf(context),
+                    borderRadius: BorderRadius.circular(12),
                     onChanged: (val) {
                       setState(() {
                         _searchQuery = val;
@@ -288,29 +324,33 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 40.0),
                       child: Text(
                         'No matching consultations found.',
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: AppColors.textMuted,
+                        style: TextStyle(
+                          color: AppColors.textMutedOf(context),
+                          fontSize: 14,
                         ),
                       ),
                     )
                   else
+                    // Apple Inset Grouped Squircle Card (22px radius)
                     Container(
                       decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(12),
+                        color: AppColors.surfaceOf(context),
+                        borderRadius: BorderRadius.circular(22),
                         border: Border.all(
-                          color: AppColors.border,
+                          color: AppColors.borderOf(context),
                           width: 0.5,
                         ),
                       ),
+                      clipBehavior: Clip.antiAlias,
                       child: ListView.separated(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: filteredChats.length,
-                        separatorBuilder: (context, index) => const Divider(
-                          height: 1,
-                          color: AppColors.border,
-                          indent: 72,
+                        separatorBuilder: (context, index) => Divider(
+                          height: 0.5,
+                          thickness: 0.5,
+                          color: AppColors.borderOf(context),
+                          indent: 64,
                         ),
                         itemBuilder: (context, index) {
                           final chat = filteredChats[index];
@@ -321,38 +361,42 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
                               vertical: 4,
                             ),
                             leading: Container(
-                              width: 48,
-                              height: 48,
+                              width: 42,
+                              height: 42,
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: AppColors.border, width: 0.5),
-                                gradient: const LinearGradient(
-                                  colors: [AppColors.primary, AppColors.secondary],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
+                                color: isDark ? AppColors.darkSurfaceLight : const Color(0xFFF2F2F7),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: AppColors.borderOf(context),
+                                  width: 0.5,
                                 ),
                               ),
-                              child: const Center(
+                              child: Center(
                                 child: Icon(
-                                  CupertinoIcons.sparkles,
-                                  color: Colors.white,
-                                  size: 22,
+                                  CupertinoIcons.chat_bubble_text,
+                                  color: AppColors.textSecondaryOf(context),
+                                  size: 19,
                                 ),
                               ),
                             ),
                             title: Text(
                               chat.title,
-                              style: AppTypography.titleMedium.copyWith(
-                                color: AppColors.textPrimary,
+                              style: TextStyle(
+                                color: AppColors.textPrimaryOf(context),
                                 fontWeight: FontWeight.w600,
+                                fontSize: 15,
+                                letterSpacing: -0.2,
                               ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                             subtitle: Padding(
-                              padding: const EdgeInsets.only(top: 4.0),
+                              padding: const EdgeInsets.only(top: 2.0),
                               child: Text(
                                 'AIDeen · ${DateFormat('MMMd').add_jm().format(chat.updatedAt)}',
-                                style: AppTypography.bodySmall.copyWith(
-                                  color: AppColors.textMuted,
+                                style: TextStyle(
+                                  color: AppColors.textMutedOf(context),
+                                  fontSize: 12,
                                 ),
                               ),
                             ),
@@ -360,10 +404,10 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 IconButton(
-                                  icon: const Icon(
+                                  icon: Icon(
                                     CupertinoIcons.ellipsis_circle,
-                                    size: 20,
-                                    color: AppColors.textMuted,
+                                    size: 19,
+                                    color: AppColors.textMutedOf(context),
                                   ),
                                   onPressed: () => _showChatActionsSheet(
                                     context,
@@ -371,10 +415,10 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
                                     chat,
                                   ),
                                 ),
-                                const Icon(
+                                Icon(
                                   CupertinoIcons.chevron_right,
-                                  size: 14,
-                                  color: AppColors.textMuted,
+                                  size: 13,
+                                  color: AppColors.textMutedOf(context),
                                 ),
                               ],
                             ),
@@ -448,34 +492,42 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
     final controller = TextEditingController(text: chat.title);
     final confirm = await showCupertinoDialog<bool>(
       context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: const Text('Rename Consultation'),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 12.0),
-          child: CupertinoTextField(
-            controller: controller,
-            placeholder: 'Consultation Title',
-            autofocus: true,
-            style: const TextStyle(color: AppColors.textPrimary),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceLight,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.border, width: 0.5),
+      builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        return CupertinoAlertDialog(
+          title: const Text('Rename Consultation'),
+          content: Padding(
+            padding: const EdgeInsets.only(top: 12.0),
+            child: CupertinoTextField(
+              controller: controller,
+              placeholder: 'Consultation Title',
+              autofocus: true,
+              style: TextStyle(
+                color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+              ),
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.darkSurfaceLight : const Color(0xFFE9E9EB),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                  width: 0.5,
+                ),
+              ),
             ),
           ),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
+          actions: [
+            CupertinoDialogAction(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Cancel'),
+            ),
+            CupertinoDialogAction(
+              isDefaultAction: true,
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
     );
 
     if (confirm == true && controller.text.trim().isNotEmpty) {

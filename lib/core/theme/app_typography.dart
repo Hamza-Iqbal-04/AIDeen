@@ -5,13 +5,9 @@ import 'app_colors.dart';
 class AppTypography {
   AppTypography._();
 
-  static TextStyle get _baseInter => GoogleFonts.inter(
-        color: AppColors.textPrimary,
-      );
+  static TextStyle get _baseInter => GoogleFonts.inter();
 
-  static TextStyle get _baseMono => GoogleFonts.jetBrainsMono(
-        color: AppColors.textPrimary,
-      );
+  static TextStyle get _baseMono => GoogleFonts.jetBrainsMono();
 
   static TextStyle get headlineLarge => _baseInter.copyWith(
         fontSize: 32,

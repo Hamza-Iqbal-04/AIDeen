@@ -3,18 +3,60 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  static const Color background = Color(0xFF0B0B0C);
-  static const Color surface = Color(0xFF17181B);
-  static const Color surfaceLight = Color(0xFF1F2024);
-  static const Color border = Color(0xFF2A2B30);
-  
-  static const Color primary = Color(0xFF2E7D32); // Dark Green
-  static const Color secondary = Color(0xFF4CAF50); // Light Green
-  
-  static const Color warning = Color(0xFFFFB74D);
-  static const Color error = Color(0xFFEF5350);
-  
-  static const Color textPrimary = Color(0xFFE8E8EA);
-  static const Color textSecondary = Color(0xFF9A9BA0);
-  static const Color textMuted = Color(0xFF5C5D63);
+  // Apple iOS 27 OLED Dark Palette
+  static const Color darkBackground = Color(0xFF000000);
+  static const Color darkSurface = Color(0xFF1C1C1E);
+  static const Color darkSurfaceLight = Color(0xFF2C2C2E);
+  static const Color darkBorder = Color(0xFF2C2C2E);
+  static const Color darkTextPrimary = Color(0xFFFFFFFF);
+  static const Color darkTextSecondary = Color(0xFFD1D1D6);
+  static const Color darkTextMuted = Color(0xFF8E8E93);
+
+  // Apple iOS 27 Clean Light Palette
+  static const Color lightBackground = Color(0xFFF2F2F7);
+  static const Color lightSurface = Color(0xFFFFFFFF);
+  static const Color lightSurfaceLight = Color(0xFFE5E5EA);
+  static const Color lightBorder = Color(0xFFE5E5EA);
+  static const Color lightTextPrimary = Color(0xFF000000);
+  static const Color lightTextSecondary = Color(0xFF3A3A3C);
+  static const Color lightTextMuted = Color(0xFF8E8E93);
+
+  // Apple System Accents
+  static const Color primary = Color(0xFF007AFF); // Apple System Blue
+  static const Color secondary = Color(0xFF34C759); // Apple System Green
+  static const Color warning = Color(0xFFFF9500); // Apple System Orange
+  static const Color error = Color(0xFFFF3B30); // Apple System Red
+
+  // Backward compatible defaults (Dark Mode)
+  static const Color background = darkBackground;
+  static const Color surface = darkSurface;
+  static const Color surfaceLight = darkSurfaceLight;
+  static const Color border = darkBorder;
+  static const Color textPrimary = darkTextPrimary;
+  static const Color textSecondary = darkTextSecondary;
+  static const Color textMuted = darkTextMuted;
+
+  // Context-aware dynamic resolution
+  static bool isDark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  static Color backgroundOf(BuildContext context) =>
+      isDark(context) ? darkBackground : lightBackground;
+
+  static Color surfaceOf(BuildContext context) =>
+      isDark(context) ? darkSurface : lightSurface;
+
+  static Color surfaceLightOf(BuildContext context) =>
+      isDark(context) ? darkSurfaceLight : lightSurfaceLight;
+
+  static Color borderOf(BuildContext context) =>
+      isDark(context) ? darkBorder : lightBorder;
+
+  static Color textPrimaryOf(BuildContext context) =>
+      isDark(context) ? darkTextPrimary : lightTextPrimary;
+
+  static Color textSecondaryOf(BuildContext context) =>
+      isDark(context) ? darkTextSecondary : lightTextSecondary;
+
+  static Color textMutedOf(BuildContext context) => darkTextMuted;
 }

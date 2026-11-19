@@ -1,3 +1,4 @@
+import '../../../../app.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
@@ -276,6 +277,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
             const SizedBox(height: 32),
 
+            // ─── Appearance Section ───
+            _buildSectionHeader(
+              icon: CupertinoIcons.circle_lefthalf_fill,
+              title: 'Appearance',
+              subtitle: 'System default, clean light, or OLED dark mode',
+            ),
+            const SizedBox(height: 8),
+            _buildAppearanceCard(),
+
+            const SizedBox(height: 32),
+
             // ─── About Section ───
             _buildSectionHeader(
               icon: CupertinoIcons.info,
@@ -297,46 +309,45 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     required String title,
     required String subtitle,
   }) {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppColors.primary.withAlpha(20),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(icon, color: AppColors.primary, size: 20),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, bottom: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
+              Icon(icon, color: AppColors.textSecondaryOf(context), size: 14),
+              const SizedBox(width: 6),
               Text(
-                title,
-                style: AppTypography.titleMedium.copyWith(
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              Text(
-                subtitle,
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.textMuted,
+                title.toUpperCase(),
+                style: TextStyle(
+                  color: AppColors.textMutedOf(context),
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.6,
                 ),
               ),
             ],
           ),
-        ),
-      ],
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            style: TextStyle(
+              color: AppColors.textMutedOf(context),
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildSettingsGroup({required List<Widget> children}) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border, width: 0.5),
+        color: AppColors.surfaceOf(context),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.borderOf(context), width: 0.5),
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -1849,7 +1860,68 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  Widget _buildAppearanceCard() {
+    final currentThemeMode = ref.watch(themeModeProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return _buildSettingsGroup(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Theme Mode',
+                  style: TextStyle(
+                    color: AppColors.textPrimaryOf(context),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Select display appearance',
+                  style: TextStyle(
+                    color: AppColors.textMutedOf(context),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+            CupertinoSlidingSegmentedControl<ThemeMode>(
+              groupValue: currentThemeMode,
+              backgroundColor: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
+              thumbColor: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+              children: {
+                ThemeMode.system: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  child: Text('Auto', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 12)),
+                ),
+                ThemeMode.light: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  child: Text('Light', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 12)),
+                ),
+                ThemeMode.dark: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  child: Text('Dark', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 12)),
+                ),
+              },
+              onValueChanged: (val) {
+                if (val != null) {
+                  ref.read(themeModeProvider.notifier).state = val;
+                }
+              },
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _buildAboutCard() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return _buildSettingsGroup(
       children: [
         Row(
@@ -1857,17 +1929,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.primary, AppColors.secondary],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFF2F2F7),
                 borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.borderOf(context), width: 0.5),
               ),
               child: const Icon(
-                CupertinoIcons.sparkles,
-                color: Colors.white,
-                size: 24,
+                CupertinoIcons.book,
+                color: AppColors.primary,
+                size: 22,
               ),
             ),
             const SizedBox(width: 12),
@@ -1876,15 +1945,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               children: [
                 Text(
                   'AIDeen',
-                  style: AppTypography.titleLarge.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.bold,
+                  style: TextStyle(
+                    color: AppColors.textPrimaryOf(context),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 17,
                   ),
                 ),
                 Text(
-                  'v1.0.0-alpha',
-                  style: AppTypography.monoSmall.copyWith(
-                    color: AppColors.textMuted,
+                  'v1.0.0 · Private Islamic AI',
+                  style: TextStyle(
+                    color: AppColors.textMutedOf(context),
+                    fontSize: 12,
                   ),
                 ),
               ],
@@ -1895,13 +1966,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         Text(
           'Your private, on-device Islamic AI assistant. '
           'Fully offline, powered by verified Quran & Hadith retrieval with scholarly jurisprudence.',
-          style: AppTypography.bodySmall.copyWith(
-            color: AppColors.textSecondary,
-            height: 1.5,
+          style: TextStyle(
+            color: AppColors.textSecondaryOf(context),
+            fontSize: 13,
+            height: 1.45,
           ),
         ),
         const SizedBox(height: 16),
-        const Divider(),
+        Divider(color: AppColors.borderOf(context), height: 1, thickness: 0.5),
         const SizedBox(height: 8),
         _buildInfoRow('Engine', 'llama.cpp (via llama_cpp_dart)'),
         _buildInfoRow('Database', 'SQLite (via Drift) - aideen.sqlite'),

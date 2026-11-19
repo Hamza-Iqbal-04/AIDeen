@@ -2,8 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_typography.dart';
 
 class AyahCardWidget extends StatelessWidget {
   final String arabicText;
@@ -19,10 +17,14 @@ class AyahCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final cleanArabic = arabicText
         .replaceAll('"', '')
         .replaceAll('«', '')
         .replaceAll('»', '')
+        .replaceAll('﴿', '')
+        .replaceAll('﴾', '')
         .trim();
 
     final displayTitle = reference?.trim().isNotEmpty == true
@@ -32,60 +34,50 @@ class AyahCardWidget extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8.0),
       decoration: BoxDecoration(
-        color: const Color(0xFF141F18),
-        borderRadius: BorderRadius.circular(16),
+        color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: const Color(0xFF2E7D32).withAlpha(120),
-          width: 1.2,
+          color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
+          width: 0.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withAlpha(50),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
+            color: Colors.black.withAlpha(isDark ? 89 : 10),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Header Bar
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1B2E22),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(15),
-                topRight: Radius.circular(15),
-              ),
-              border: Border(
-                bottom: BorderSide(
-                  color: const Color(0xFF2E7D32).withAlpha(80),
-                  width: 0.8,
-                ),
-              ),
-            ),
+          // Apple Header Bar
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Icon(
-                  CupertinoIcons.book_fill,
-                  size: 14,
-                  color: Color(0xFF81C784),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    displayTitle.toUpperCase(),
-                    style: const TextStyle(
-                      color: Color(0xFF81C784),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.9,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      CupertinoIcons.book,
+                      size: 14,
+                      color: isDark ? Colors.white : Colors.black,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                    const SizedBox(width: 6),
+                    Text(
+                      displayTitle,
+                      style: TextStyle(
+                        color: isDark ? Colors.white : Colors.black,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                  ],
                 ),
                 InkWell(
                   onTap: () {
@@ -97,23 +89,28 @@ class AyahCardWidget extends StatelessWidget {
                       ),
                     );
                   },
-                  borderRadius: BorderRadius.circular(8),
-                  child: Padding(
-                    padding: const EdgeInsets.all(4.0),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFF2F2F7),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
+                      children: [
                         Icon(
                           CupertinoIcons.doc_on_clipboard,
-                          size: 13,
-                          color: AppColors.textMuted,
+                          size: 12,
+                          color: isDark ? const Color(0xFFD1D1D6) : const Color(0xFF3A3A3C),
                         ),
-                        SizedBox(width: 4),
+                        const SizedBox(width: 4),
                         Text(
                           'Copy',
                           style: TextStyle(
-                            color: AppColors.textMuted,
+                            color: isDark ? const Color(0xFFD1D1D6) : const Color(0xFF3A3A3C),
                             fontSize: 11,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ],
@@ -124,40 +121,62 @@ class AyahCardWidget extends StatelessWidget {
             ),
           ),
 
-          // Arabic Scripture Body
+          // Hairline separator
+          Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
+          ),
+
+          // Arabic Scripture Body (High Contrast in both Dark and Light Mode)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
             child: Directionality(
               textDirection: TextDirection.rtl,
               child: SelectableText(
-                '﴿ $cleanArabic ﴾',
-                textAlign: TextAlign.center,
+                cleanArabic,
+                textAlign: TextAlign.right,
                 style: GoogleFonts.amiri(
-                  fontSize: 20,
-                  height: 1.9,
-                  fontWeight: FontWeight.w500,
-                  color: const Color(0xFFF9F9FB),
+                  fontSize: 23,
+                  height: 2.1,
+                  fontWeight: FontWeight.normal,
+                  color: isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000),
                 ),
               ),
             ),
           ),
 
-          // Optional Translation Section
+          // Translation Section (if present)
           if (englishTranslation != null && englishTranslation!.trim().isNotEmpty) ...[
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              height: 0.8,
-              color: AppColors.border.withAlpha(100),
+            Divider(
+              height: 0.5,
+              thickness: 0.5,
+              color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
             ),
             Padding(
-              padding: const EdgeInsets.all(14),
-              child: SelectableText(
-                englishTranslation!.trim(),
-                style: AppTypography.bodySmall.copyWith(
-                  color: const Color(0xFFD1D1D6),
-                  fontStyle: FontStyle.italic,
-                  height: 1.45,
-                ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SelectableText(
+                    '“${englishTranslation!.trim()}”',
+                    style: TextStyle(
+                      color: isDark ? const Color(0xFFD1D1D6) : const Color(0xFF3A3A3C),
+                      fontSize: 14,
+                      fontStyle: FontStyle.italic,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Translation: Sahih International',
+                    style: TextStyle(
+                      color: isDark ? const Color(0xFF8E8E93) : const Color(0xFF8E8E93),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

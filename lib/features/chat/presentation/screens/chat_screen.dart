@@ -123,51 +123,42 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final charName = _character?.name ?? 'AIDeen';
 
     return Scaffold(
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(CupertinoIcons.back, color: AppColors.primary),
+          icon: const Icon(CupertinoIcons.chevron_back, color: AppColors.primary),
           onPressed: () => Navigator.pop(context),
         ),
         titleSpacing: 0,
         title: Row(
           children: [
             _buildSmallAvatar(_character),
-            const SizedBox(width: 8),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     charName,
-                    style: AppTypography.titleMedium.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.bold,
+                    style: TextStyle(
+                      color: AppColors.textPrimaryOf(context),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                      letterSpacing: -0.3,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
-                  Row(
-                    children: [
-                      if (isGenerating)
-                        Text(
-                          'Generating...',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.primary,
-                            fontSize: 10,
-                          ),
-                        )
-                      else
-                        Text(
-                          loadedModel.isLoaded
-                              ? 'Model: Active'
-                              : 'Model: Disconnected',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textMuted,
-                            fontSize: 10,
-                          ),
-                        ),
-                      const SizedBox(width: 8),
-                      const _ResourceMonitorHeaderBadge(),
-                    ],
+                  const SizedBox(height: 1),
+                  Text(
+                    isGenerating
+                        ? 'Generating...'
+                        : (loadedModel.isLoaded
+                            ? 'Model: Active · 4 Madhhabs'
+                            : 'Model: Standby'),
+                    style: TextStyle(
+                      color: isGenerating ? AppColors.primary : AppColors.textMutedOf(context),
+                      fontSize: 11,
+                    ),
                   ),
                 ],
               ),
@@ -175,9 +166,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ],
         ),
         elevation: 0,
-        backgroundColor: AppColors.background,
-        shape: const Border(
-          bottom: BorderSide(color: AppColors.border, width: 0.5),
+        backgroundColor: AppColors.backgroundOf(context),
+        shape: Border(
+          bottom: BorderSide(color: AppColors.borderOf(context), width: 0.5),
         ),
         actions: [
           if (isGenerating)
@@ -194,7 +185,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           IconButton(
             icon: const Icon(
               CupertinoIcons.ellipsis_circle,
-              color: AppColors.textPrimary,
+              color: AppColors.primary,
+              size: 20,
             ),
             onPressed: () => _showChatMenuSheet(context),
           ),
@@ -202,8 +194,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       ),
       body: Column(
         children: [
-          // Performance Statistics bar when generating
-          if (isGenerating) const _PerformanceBar(),
 
           // Message Stream List
           Expanded(
@@ -297,15 +287,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   Widget _buildSmallAvatar(Character? character) {
     final avatar = character?.avatarBytes;
     if (avatar != null) {
-      return CircleAvatar(radius: 18, backgroundImage: MemoryImage(avatar));
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.memory(avatar, width: 34, height: 34, fit: BoxFit.cover),
+      );
     }
-    return const CircleAvatar(
-      radius: 18,
-      backgroundColor: AppColors.primary,
-      child: Icon(
-        CupertinoIcons.sparkles,
-        size: 16,
-        color: Colors.white,
+    return Container(
+      width: 34,
+      height: 34,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLightOf(context),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.borderOf(context), width: 0.5),
+      ),
+      child: Center(
+        child: Icon(
+          CupertinoIcons.book,
+          size: 16,
+          color: AppColors.textSecondaryOf(context),
+        ),
       ),
     );
   }
@@ -358,6 +358,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               );
             },
             child: const Text('Consultation Stats'),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.pop(context);
+              _showDeveloperResourceMonitorDialog(context, ref);
+            },
+            child: const Text('Resource Monitor'),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
@@ -425,11 +432,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Widget _buildInputBar(bool isGenerating, bool isModelLoaded) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: const BoxDecoration(
-        color: Color(0xFF1C1C1E),
-        border: Border(top: BorderSide(color: Color(0xFF2C2C2E), width: 0.5)),
+      decoration: BoxDecoration(
+        color: AppColors.backgroundOf(context),
+        border: Border(top: BorderSide(color: AppColors.borderOf(context), width: 0.5)),
       ),
       child: SafeArea(
         child: ResponsiveContainer(
@@ -439,11 +447,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFF2C2C2E),
-                    borderRadius: BorderRadius.circular(20),
+                    color: AppColors.surfaceOf(context),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: AppColors.borderOf(context), width: 0.5),
                   ),
                   padding: const EdgeInsets.only(
-                    left: 12,
+                    left: 14,
                     right: 6,
                     top: 2,
                     bottom: 2,
@@ -455,18 +464,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           controller: _inputController,
                           minLines: 1,
                           maxLines: 5,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
+                          style: TextStyle(
+                            color: AppColors.textPrimaryOf(context),
+                            fontSize: 15,
                           ),
-                          decoration: const InputDecoration(
-                            hintText: 'Send a message',
+                          decoration: InputDecoration(
+                            hintText: 'Send a message...',
                             hintStyle: TextStyle(
-                              color: Color(0x8AFFFFFF),
-                              fontSize: 16,
+                              color: AppColors.textMutedOf(context),
+                              fontSize: 15,
                             ),
                             border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(
+                            contentPadding: const EdgeInsets.symmetric(
                               horizontal: 4,
                               vertical: 8,
                             ),
@@ -501,20 +510,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                   )
                                 : Container(
                                     margin: const EdgeInsets.only(left: 6),
-                                    width: 32,
-                                    height: 32,
+                                    width: 30,
+                                    height: 30,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: isEmpty
-                                          ? Colors.transparent
+                                          ? (isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA))
                                           : AppColors.primary,
                                     ),
                                     child: Center(
                                       child: Icon(
                                         CupertinoIcons.arrow_up,
-                                        size: 18,
+                                        size: 16,
                                         color: isEmpty
-                                            ? const Color(0xFF48484A)
+                                            ? AppColors.textMutedOf(context)
                                             : Colors.white,
                                       ),
                                     ),
@@ -728,93 +737,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             child: const Text('Close'),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PerformanceBar extends ConsumerWidget {
-  const _PerformanceBar();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final stats = ref.watch(inferenceStatsProvider);
-    if (stats.tokensPerSecond <= 0) return const SizedBox.shrink();
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      color: AppColors.surfaceLight,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            'Speed: ${stats.tokensPerSecond.toStringAsFixed(1)} tok/s',
-            style: AppTypography.monoSmall.copyWith(
-              color: AppColors.secondary,
-              fontSize: 11,
-            ),
-          ),
-          Text(
-            'TTFT: ${stats.timeToFirstToken.toStringAsFixed(2)}s',
-            style: AppTypography.monoSmall.copyWith(
-              color: AppColors.secondary,
-              fontSize: 11,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ResourceMonitorHeaderBadge extends ConsumerWidget {
-  const _ResourceMonitorHeaderBadge();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final statsAsync = ref.watch(developerResourceStatsProvider);
-    final stats = statsAsync.valueOrNull ?? const DeveloperResourceStats();
-    final loadedModel = ref.watch(loadedModelProvider);
-
-    if (!loadedModel.isLoaded) return const SizedBox.shrink();
-
-    final residentGb = stats.appResidentMemoryBytes / (1024 * 1024 * 1024);
-    final totalGb = stats.totalPhysicalMemoryBytes / (1024 * 1024 * 1024);
-
-    String ramText;
-    if (totalGb > 0.1) {
-      ramText = '${residentGb.toStringAsFixed(1)} / ${totalGb.toStringAsFixed(1)} GB';
-    } else if (residentGb > 0.01) {
-      ramText = '${residentGb.toStringAsFixed(1)} GB';
-    } else {
-      ramText = 'RAM Monitor';
-    }
-
-    final String statusDot = stats.isGenerating ? '🟢' : '🔵';
-
-    return InkWell(
-      onTap: () => _showDeveloperResourceMonitorDialog(context, ref),
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceLight,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.border, width: 0.5),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '$statusDot $ramText',
-              style: AppTypography.monoSmall.copyWith(
-                fontSize: 10,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

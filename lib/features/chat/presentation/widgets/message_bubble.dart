@@ -142,24 +142,33 @@ class MessageBubble extends ConsumerWidget {
       }
     }
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bubbleWidget = isTyping
         ? const CupertinoTypingIndicator()
         : Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
             decoration: BoxDecoration(
-              color: isUser ? AppColors.primary : const Color(0xFF262629),
+              color: isUser
+                  ? AppColors.primary
+                  : (isDark ? const Color(0xFF1C1C1E) : const Color(0xFFE9E9EB)),
+              border: isUser
+                  ? null
+                  : Border.all(
+                      color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
+                      width: 0.5,
+                    ),
               borderRadius: isUser
                   ? const BorderRadius.only(
-                      topLeft: Radius.circular(20),
-                      topRight: Radius.circular(20),
-                      bottomLeft: Radius.circular(20),
-                      bottomRight: Radius.circular(4),
+                      topLeft: Radius.circular(22),
+                      topRight: Radius.circular(22),
+                      bottomLeft: Radius.circular(22),
+                      bottomRight: Radius.circular(6),
                     )
                   : const BorderRadius.only(
-                      topLeft: Radius.circular(20),
-                      topRight: Radius.circular(20),
-                      bottomLeft: Radius.circular(4),
-                      bottomRight: Radius.circular(20),
+                      topLeft: Radius.circular(22),
+                      topRight: Radius.circular(22),
+                      bottomLeft: Radius.circular(6),
+                      bottomRight: Radius.circular(22),
                     ),
             ),
             child: Column(
@@ -169,9 +178,11 @@ class MessageBubble extends ConsumerWidget {
                 ContentSegmentRenderer(
                   text: message.content,
                   baseStyle: TextStyle(
-                    color: isUser ? Colors.white : const Color(0xFFE5E5EA),
+                    color: isUser
+                        ? Colors.white
+                        : (isDark ? Colors.white : Colors.black),
                     fontSize: 15.5,
-                    height: 1.25,
+                    height: 1.35,
                   ),
                 ),
                 if (!isUser && messageCitations.isNotEmpty)

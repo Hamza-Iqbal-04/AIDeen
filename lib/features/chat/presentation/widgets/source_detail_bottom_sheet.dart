@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../prompt_engine/domain/models/citation_record.dart';
 import '../../../qdi/presentation/providers/qdi_providers.dart';
 
@@ -167,6 +166,7 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final citation = widget.citation;
     final bool isQuran = citation.sourceId.toLowerCase().contains('quran') ||
         citation.title.toLowerCase().contains('quran');
@@ -180,9 +180,9 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.85,
       ),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.only(
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF),
+        borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(24),
           topRight: Radius.circular(24),
         ),
@@ -195,11 +195,11 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
             // Handle bar
             Center(
               child: Container(
-                margin: const EdgeInsets.only(top: 12, bottom: 8),
-                width: 40,
+                margin: const EdgeInsets.only(top: 10, bottom: 10),
+                width: 36,
                 height: 5,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: isDark ? const Color(0xFF3A3A3C) : const Color(0xFFD1D1D6),
                   borderRadius: BorderRadius.circular(2.5),
                 ),
               ),
@@ -207,45 +207,54 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
 
             // Header
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withAlpha(40),
+                      color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFF2F2F7),
                       borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: isDark ? const Color(0xFF3A3A3C) : const Color(0xFFE5E5EA),
+                        width: 0.5,
+                      ),
                     ),
-                    child: Icon(
-                      isQuran
-                          ? CupertinoIcons.book
-                          : isHadith
-                              ? CupertinoIcons.doc_text
-                              : CupertinoIcons.sparkles,
-                      color: AppColors.secondary,
-                      size: 24,
+                    child: Center(
+                      child: Icon(
+                        isQuran
+                            ? CupertinoIcons.book
+                            : isHadith
+                                ? CupertinoIcons.doc_text
+                                : CupertinoIcons.bookmark,
+                        color: isDark ? Colors.white : Colors.black,
+                        size: 20,
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           cleanTitle,
-                          style: AppTypography.titleLarge.copyWith(
-                            color: AppColors.textPrimary,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                          style: TextStyle(
+                            color: isDark ? Colors.white : Colors.black,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.3,
                           ),
                         ),
                         if (citation.subtitle != null) ...[
                           const SizedBox(height: 2),
                           Text(
                             citation.subtitle!,
-                            style: AppTypography.bodySmall.copyWith(
-                              color: AppColors.textSecondary,
+                            style: const TextStyle(
+                              color: Color(0xFF8E8E93),
+                              fontSize: 12,
                             ),
                           ),
                         ],
@@ -253,7 +262,7 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(CupertinoIcons.xmark_circle_fill, color: AppColors.textMuted),
+                    icon: const Icon(CupertinoIcons.xmark_circle_fill, color: Color(0xFF8E8E93), size: 22),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -269,25 +278,29 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
                 children: [
                   _buildBadge(
                     label: citation.isVerified ? 'VERIFIED EVIDENCE' : 'UNVERIFIED',
-                    color: citation.isVerified ? const Color(0xFF2E7D32) : AppColors.warning,
+                    color: citation.isVerified ? const Color(0xFF34C759) : const Color(0xFFFF9500),
                     icon: citation.isVerified ? CupertinoIcons.checkmark_seal_fill : CupertinoIcons.exclamationmark_triangle_fill,
                   ),
                   _buildBadge(
                     label: citation.sourceOrigin.toUpperCase(),
-                    color: citation.sourceOrigin == 'web' ? const Color(0xFF0288D1) : const Color(0xFF455A64),
+                    color: const Color(0xFF007AFF),
                     icon: citation.sourceOrigin == 'web' ? CupertinoIcons.globe : CupertinoIcons.device_phone_portrait,
                   ),
                   _buildBadge(
                     label: _formatBadgeLabel(citation.sourceId, citation.title),
-                    color: AppColors.surfaceLight,
-                    textColor: AppColors.textSecondary,
+                    color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFF2F2F7),
+                    textColor: isDark ? Colors.white : Colors.black,
                     icon: CupertinoIcons.tag,
                   ),
                 ],
               ),
             ),
 
-            const Divider(color: AppColors.border, height: 24),
+            Divider(
+              color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
+              height: 20,
+              thickness: 0.5,
+            ),
 
             // Content Scrollable
             Flexible(
@@ -302,18 +315,21 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
                         padding: const EdgeInsets.all(12),
                         margin: const EdgeInsets.only(bottom: 16),
                         decoration: BoxDecoration(
-                          color: AppColors.warning.withAlpha(30),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.warning.withAlpha(100)),
+                          color: const Color(0xFFFF9500).withAlpha(30),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: const Color(0xFFFF9500).withAlpha(100), width: 0.5),
                         ),
                         child: Row(
                           children: [
-                            const Icon(CupertinoIcons.exclamationmark_triangle, color: AppColors.warning, size: 20),
+                            const Icon(CupertinoIcons.exclamationmark_triangle, color: Color(0xFFFF9500), size: 18),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 citation.failureReason!,
-                                style: AppTypography.bodySmall.copyWith(color: AppColors.textPrimary),
+                                style: TextStyle(
+                                  color: isDark ? Colors.white : Colors.black,
+                                  fontSize: 13,
+                                ),
                               ),
                             ),
                           ],
@@ -323,32 +339,36 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
 
                     // Arabic Text block (if present)
                     if (_arabicText.isNotEmpty) ...[
-                      Text(
-                        'ARABIC TEXT',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.textMuted,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.1,
+                      const Text(
+                        'ARABIC SCRIPTURE',
+                        style: TextStyle(
+                          color: Color(0xFF8E8E93),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.5,
                         ),
                       ),
                       const SizedBox(height: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceLight,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.secondary.withAlpha(80)),
+                          color: isDark ? const Color(0xFF000000) : const Color(0xFFF7F7F9),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
+                            width: 0.5,
+                          ),
                         ),
                         child: Directionality(
                           textDirection: TextDirection.rtl,
                           child: SelectableText(
                             _arabicText,
-                            textAlign: TextAlign.center,
+                            textAlign: TextAlign.right,
                             style: GoogleFonts.amiri(
-                              fontSize: 20,
-                              height: 1.9,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.textPrimary,
+                              fontSize: 23,
+                              height: 2.1,
+                              fontWeight: FontWeight.normal,
+                              color: isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000),
                             ),
                           ),
                         ),
@@ -360,24 +380,29 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
                     if (_englishText.isNotEmpty) ...[
                       Text(
                         _arabicText.isNotEmpty ? 'ENGLISH TRANSLATION' : 'SOURCE EVIDENCE & CONTENT',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.textMuted,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.1,
+                        style: const TextStyle(
+                          color: Color(0xFF8E8E93),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.5,
                         ),
                       ),
                       const SizedBox(height: 8),
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceLight,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.border),
+                          color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFF7F7F9),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: isDark ? const Color(0xFF3A3A3C) : const Color(0xFFE5E5EA),
+                            width: 0.5,
+                          ),
                         ),
                         child: SelectableText(
                           _englishText,
-                          style: AppTypography.bodyMedium.copyWith(
-                            color: AppColors.textPrimary,
+                          style: TextStyle(
+                            color: isDark ? const Color(0xFFD1D1D6) : const Color(0xFF3A3A3C),
+                            fontSize: 14.5,
                             height: 1.5,
                           ),
                         ),
@@ -387,26 +412,31 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
 
                     // Evidence Explanation & Context
                     if (_explanationText.isNotEmpty) ...[
-                      Text(
+                      const Text(
                         'EVIDENCE CONTEXT & USAGE',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.textMuted,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.1,
+                        style: TextStyle(
+                          color: Color(0xFF8E8E93),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.5,
                         ),
                       ),
                       const SizedBox(height: 8),
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceLight,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.border),
+                          color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFF7F7F9),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: isDark ? const Color(0xFF3A3A3C) : const Color(0xFFE5E5EA),
+                            width: 0.5,
+                          ),
                         ),
                         child: SelectableText(
                           _explanationText,
-                          style: AppTypography.bodyMedium.copyWith(
-                            color: AppColors.textSecondary,
+                          style: TextStyle(
+                            color: isDark ? const Color(0xFFD1D1D6) : const Color(0xFF3A3A3C),
+                            fontSize: 14,
                             fontStyle: FontStyle.italic,
                             height: 1.5,
                           ),
@@ -419,14 +449,18 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceLight,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.border),
+                          color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFF7F7F9),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: isDark ? const Color(0xFF3A3A3C) : const Color(0xFFE5E5EA),
+                            width: 0.5,
+                          ),
                         ),
                         child: Text(
-                          'Verified reference for $cleanTitle recorded in offline Islamic knowledge repository.',
-                          style: AppTypography.bodyMedium.copyWith(
-                            color: AppColors.textSecondary,
+                          'Verified reference for  recorded in offline Islamic knowledge repository.',
+                          style: TextStyle(
+                            color: isDark ? const Color(0xFFD1D1D6) : const Color(0xFF3A3A3C),
+                            fontSize: 14,
                             height: 1.5,
                           ),
                         ),
@@ -445,24 +479,35 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
               child: Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        side: const BorderSide(color: AppColors.border),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    child: CupertinoButton(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFF2F2F7),
+                      borderRadius: BorderRadius.circular(16),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(CupertinoIcons.doc_on_clipboard, size: 15, color: isDark ? Colors.white : Colors.black),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Copy Citation',
+                            style: TextStyle(
+                              color: isDark ? Colors.white : Colors.black,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
-                      icon: const Icon(CupertinoIcons.doc_on_clipboard, size: 16, color: AppColors.primary),
-                      label: const Text('Copy Citation', style: TextStyle(color: AppColors.primary)),
                       onPressed: () {
                         final buffer = StringBuffer(citation.title);
                         if (_arabicText.isNotEmpty) {
-                          buffer.write('\n\n$_arabicText');
+                          buffer.write('\n\n');
                         }
                         if (_englishText.isNotEmpty) {
-                          buffer.write('\n\nTranslation: $_englishText');
+                          buffer.write('\n\nTranslation: ');
                         }
                         if (_explanationText.isNotEmpty) {
-                          buffer.write('\n\nContext: $_explanationText');
+                          buffer.write('\n\nContext: ');
                         }
                         Clipboard.setData(ClipboardData(text: buffer.toString()));
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -473,13 +518,14 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    child: CupertinoButton(
+                      color: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      borderRadius: BorderRadius.circular(16),
+                      child: const Text(
+                        'Done',
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
                       ),
-                      child: const Text('Done', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ),
@@ -496,13 +542,13 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
     final lowerId = sourceId.toLowerCase();
     if (lowerId.startsWith('quran_')) {
       final parts = lowerId.split('_');
-      if (parts.length >= 3) return 'Quran ${parts[1]}:${parts[2]}';
+      if (parts.length >= 3) return 'Quran :';
     }
     if (lowerId.startsWith('bukhari_')) {
-      return 'Sahih al-Bukhari #${lowerId.substring(8)}';
+      return 'Sahih al-Bukhari #';
     }
     if (lowerId.startsWith('muslim_')) {
-      return 'Sahih Muslim #${lowerId.substring(7)}';
+      return 'Sahih Muslim #';
     }
     if (lowerId.contains('seekers')) return 'SeekersGuidance';
     if (lowerId.contains('islamqa')) return 'IslamQA';
@@ -523,21 +569,22 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withAlpha(200),
-        borderRadius: BorderRadius.circular(8),
+        color: color.withAlpha(45),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withAlpha(100), width: 0.5),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 11, color: textColor),
+          Icon(icon, size: 11, color: color),
           const SizedBox(width: 4),
           Text(
             label,
             style: TextStyle(
-              color: textColor,
+              color: color,
               fontSize: 10.5,
               fontWeight: FontWeight.w600,
-              letterSpacing: 0.5,
+              letterSpacing: 0.3,
             ),
           ),
         ],
