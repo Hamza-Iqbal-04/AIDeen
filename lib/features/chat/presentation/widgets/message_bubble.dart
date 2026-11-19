@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../domain/entities/chat_message.dart';
@@ -231,11 +232,11 @@ class MessageBubble extends ConsumerWidget {
     final bubbleWidget = isTyping
         ? const CupertinoTypingIndicator()
         : Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: isUser
-                  ? AppColors.primary
-                  : (isDark ? const Color(0xFF1C1C1E) : const Color(0xFFE9E9EB)),
+                  ? (isDark ? const Color(0xFF2C2C2E) : const Color(0xFF1C1C1E))
+                  : (isDark ? const Color(0xFF1C1C1E) : Colors.white),
               border: isUser
                   ? null
                   : Border.all(
@@ -255,6 +256,13 @@ class MessageBubble extends ConsumerWidget {
                       bottomLeft: Radius.circular(6),
                       bottomRight: Radius.circular(22),
                     ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(isDark ? 0.3 : 0.03),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,9 +273,9 @@ class MessageBubble extends ConsumerWidget {
                   baseStyle: TextStyle(
                     color: isUser
                         ? Colors.white
-                        : (isDark ? Colors.white : Colors.black),
+                        : (isDark ? Colors.white : const Color(0xFF1C1C1E)),
                     fontSize: 15.5,
-                    height: 1.35,
+                    height: 1.45,
                   ),
                 ),
                 if (!isUser && messageCitations.isNotEmpty)
@@ -410,6 +418,54 @@ class MessageBubble extends ConsumerWidget {
                 ],
               ),
             ),
+
+            // Apple Action Buttons (from ios27_aideen_chat.html)
+            if (!isUser && message.content.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Padding(
+                padding: const EdgeInsets.only(left: 2.0),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildPillAction(
+                      context: context,
+                      label: 'Copy',
+                      onTap: () {
+                        Clipboard.setData(ClipboardData(text: message.content));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Copied to clipboard'),
+                            duration: Duration(seconds: 1),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(width: 6),
+                    _buildPillAction(
+                      context: context,
+                      label: 'Share',
+                      onTap: () {
+                        Clipboard.setData(ClipboardData(text: message.content));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Copied for sharing'),
+                            duration: Duration(seconds: 1),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(width: 6),
+                    _buildPillAction(
+                      context: context,
+                      label: 'Tafsir Context',
+                      onTap: () {
+                        context.go('/quran');
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -423,23 +479,57 @@ class MessageBubble extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: AppColors.surfaceLight.withAlpha(128),
+            color: AppColors.surfaceLightOf(context).withAlpha(128),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.border, width: 0.5),
+            border: Border.all(color: AppColors.borderOf(context), width: 0.5),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(CupertinoIcons.info, size: 12, color: AppColors.textMuted),
+              Icon(CupertinoIcons.info, size: 12, color: AppColors.textMutedOf(context)),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
                   'System instructions pre-loaded (${message.content.length} chars)',
-                  style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted, fontSize: 11),
+                  style: AppTypography.bodySmall.copyWith(color: AppColors.textMutedOf(context), fontSize: 11),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPillAction({
+    required BuildContext context,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceOf(context),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.borderOf(context), width: 0.5),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(isDark ? 0.3 : 0.03),
+              blurRadius: 4,
+              offset: const Offset(0, 1),
+            ),
+          ],
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: AppColors.textPrimaryOf(context),
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),

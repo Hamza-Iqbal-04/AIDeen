@@ -115,21 +115,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         title: Text(
           'Settings',
           style: AppTypography.titleMedium.copyWith(
-            color: AppColors.textPrimary,
+            color: AppColors.textPrimaryOf(context),
             fontWeight: FontWeight.bold,
           ),
         ),
         centerTitle: true,
         elevation: 0,
-        backgroundColor: AppColors.background,
-        shape: const Border(
-          bottom: BorderSide(color: AppColors.border, width: 0.5),
+        backgroundColor: AppColors.backgroundOf(context),
+        shape: Border(
+          bottom: BorderSide(color: AppColors.borderOf(context), width: 0.5),
         ),
         actions: [
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               CupertinoIcons.refresh,
-              color: AppColors.textSecondary,
+              color: AppColors.textSecondaryOf(context),
             ),
             tooltip: 'Refresh Models',
             onPressed: () {
@@ -159,11 +159,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             _buildSettingsGroup(children: [
               const ModelPicker(),
               const SizedBox(height: 16),
-              const Divider(color: AppColors.border, height: 1),
+              Divider(color: AppColors.borderOf(context), height: 1),
               const SizedBox(height: 16),
               _buildIslamicModelPresetsSelector(),
               const SizedBox(height: 16),
-              const Divider(color: AppColors.border, height: 1),
+              Divider(color: AppColors.borderOf(context), height: 1),
               const SizedBox(height: 16),
               _buildModelBackendSelector(),
             ]),
@@ -191,7 +191,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             _buildSettingsGroup(children: [
               _buildDeviceMemoryTierSelector(),
               const SizedBox(height: 16),
-              const Divider(color: AppColors.border, height: 1),
+              Divider(color: AppColors.borderOf(context), height: 1),
               const SizedBox(height: 16),
               const ModelSettingsPanel(),
             ]),
@@ -376,7 +376,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(height: 2),
                   Text(
                     'Automatically reads out assistant responses and Quran/Hadith citations.',
-                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMutedOf(context)),
                   ),
                 ],
               ),
@@ -393,7 +393,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
 
         const SizedBox(height: 16),
-        const Divider(color: AppColors.border, height: 1),
+        Divider(color: AppColors.borderOf(context), height: 1),
         const SizedBox(height: 16),
 
         // Use PocketTTS Feature Flag
@@ -411,7 +411,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(height: 2),
                   Text(
                     'Local neural speech synthesis for high fidelity spoken Arabic and English.',
-                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMutedOf(context)),
                   ),
                 ],
               ),
@@ -435,7 +435,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
 
         const SizedBox(height: 16),
-        const Divider(color: AppColors.border, height: 1),
+        Divider(color: AppColors.borderOf(context), height: 1),
         const SizedBox(height: 16),
 
         // Clean Speech Recitation Setting
@@ -453,7 +453,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(height: 2),
                   Text(
                     'Filters out markdown symbols and asterisks for smooth listening.',
-                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMutedOf(context)),
                   ),
                 ],
               ),
@@ -470,7 +470,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
 
         const SizedBox(height: 16),
-        const Divider(color: AppColors.border, height: 1),
+        Divider(color: AppColors.borderOf(context), height: 1),
         const SizedBox(height: 16),
 
         // Active Voice Profile Selector
@@ -488,7 +488,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(height: 2),
                   Text(
                     'Select the voice profile used for reading Quran, Hadith, and guidance.',
-                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMutedOf(context)),
                   ),
                 ],
               ),
@@ -502,23 +502,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             final customVoices = voicesAsync.valueOrNull ?? [];
 
             final List<DropdownMenuItem<String>> items = [
-              const DropdownMenuItem(
+              DropdownMenuItem(
                 value: 'default_voice',
                 child: Text('AIDeen Natural (Default)'),
               ),
-              const DropdownMenuItem(
+              DropdownMenuItem(
                 value: 'af_bella',
                 child: Text('Bella (Clear Natural Tone)'),
               ),
-              const DropdownMenuItem(
+              DropdownMenuItem(
                 value: 'am_adam',
                 child: Text('Adam (Deep Natural Tone)'),
               ),
-              const DropdownMenuItem(
+              DropdownMenuItem(
                 value: 'af_sarah',
                 child: Text('Sarah (Gentle Tone)'),
               ),
-              const DropdownMenuItem(
+              DropdownMenuItem(
                 value: 'am_michael',
                 child: Text('Michael (Resonant Tone)'),
               ),
@@ -538,16 +538,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceLight,
+                    color: AppColors.surfaceLightOf(context),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.border, width: 0.5),
+                    border: Border.all(color: AppColors.borderOf(context), width: 0.5),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: currentVoice,
                       isExpanded: true,
-                      dropdownColor: AppColors.surface,
-                      style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+                      dropdownColor: AppColors.surfaceOf(context),
+                      style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 14),
                       items: items,
                       onChanged: (val) {
                         if (val != null) {
@@ -592,7 +592,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             height: 16,
                             child: CupertinoActivityIndicator(color: AppColors.primary),
                           )
-                        : const Icon(CupertinoIcons.speaker_2_fill, size: 16),
+                        : Icon(CupertinoIcons.speaker_2_fill, size: 16),
                     label: Text(_isTestingVoice ? 'Playing Sample Voice...' : 'Test Voice Playback'),
                   ),
                 ),
@@ -602,7 +602,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
 
         const SizedBox(height: 16),
-        const Divider(color: AppColors.border, height: 1),
+        Divider(color: AppColors.borderOf(context), height: 1),
         const SizedBox(height: 16),
 
         // Voice Models
@@ -627,7 +627,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           Text(
                             '${(model.totalSizeBytes / 1024 / 1024).toStringAsFixed(1)} MB',
                             style: AppTypography.monoSmall.copyWith(
-                              color: AppColors.textMuted,
+                              color: AppColors.textMutedOf(context),
                             ),
                           ),
                         ],
@@ -668,7 +668,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               ),
                             );
                           },
-                          child: const Text('Download'),
+                          child: Text('Download'),
                         ),
                     ],
                   ),
@@ -681,7 +681,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
 
         const SizedBox(height: 16),
-        const Divider(color: AppColors.border, height: 1),
+        Divider(color: AppColors.borderOf(context), height: 1),
         const SizedBox(height: 16),
 
         // Manage Voice Library Button
@@ -689,8 +689,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           width: double.infinity,
           child: ElevatedButton.icon(
             onPressed: () => context.push('/voice/library'),
-            icon: const Icon(CupertinoIcons.folder_open),
-            label: const Text('Manage Voice Library'),
+            icon: Icon(CupertinoIcons.folder_open),
+            label: Text('Manage Voice Library'),
           ),
         ),
       ],
@@ -794,22 +794,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Jurisprudence (Madhhab)',
                         style: TextStyle(
-                          color: AppColors.textPrimary,
+                          color: AppColors.textPrimaryOf(context),
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
                         'Default school of thought for fiqh queries.',
-                        style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                        style: TextStyle(color: AppColors.textMutedOf(context), fontSize: 12),
                       ),
                     ],
                   ),
@@ -818,34 +818,33 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceLight,
+                    color: AppColors.surfaceLightOf(context),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.border, width: 0.5),
+                    border: Border.all(color: AppColors.borderOf(context), width: 0.5),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
-                      dropdownColor: AppColors.surface,
+                      dropdownColor: AppColors.surfaceOf(context),
                       value: profile.defaultMadhhab,
-                      items: const [
-                        DropdownMenuItem(
+                      items: [DropdownMenuItem(
                           value: 'general',
-                          child: Text('General (All 4 Schools)', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                          child: Text('General (All 4 Schools)', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 13)),
                         ),
                         DropdownMenuItem(
                           value: 'hanafi',
-                          child: Text('Hanafi', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                          child: Text('Hanafi', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 13)),
                         ),
                         DropdownMenuItem(
                           value: 'maliki',
-                          child: Text('Maliki', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                          child: Text('Maliki', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 13)),
                         ),
                         DropdownMenuItem(
                           value: 'shafii',
-                          child: Text('Shafi\'i', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                          child: Text('Shafi\'i', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 13)),
                         ),
                         DropdownMenuItem(
                           value: 'hanbali',
-                          child: Text('Hanbali', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                          child: Text('Hanbali', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 13)),
                         ),
                       ],
                       onChanged: (val) {
@@ -860,29 +859,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
 
             const SizedBox(height: 16),
-            const Divider(color: AppColors.border, height: 1),
+            Divider(color: AppColors.borderOf(context), height: 1),
             const SizedBox(height: 16),
 
             // Perspective Mode
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Perspective Mode',
                         style: TextStyle(
-                          color: AppColors.textPrimary,
+                          color: AppColors.textPrimaryOf(context),
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
                         'Single school adherence vs cross-school comparison.',
-                        style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                        style: TextStyle(color: AppColors.textMutedOf(context), fontSize: 12),
                       ),
                     ],
                   ),
@@ -891,26 +890,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceLight,
+                    color: AppColors.surfaceLightOf(context),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.border, width: 0.5),
+                    border: Border.all(color: AppColors.borderOf(context), width: 0.5),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
-                      dropdownColor: AppColors.surface,
+                      dropdownColor: AppColors.surfaceOf(context),
                       value: profile.perspectiveMode,
-                      items: const [
-                        DropdownMenuItem(
+                      items: [DropdownMenuItem(
                           value: 'general',
-                          child: Text('Balanced', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                          child: Text('Balanced', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 13)),
                         ),
                         DropdownMenuItem(
                           value: 'strict',
-                          child: Text('Strict Single School', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                          child: Text('Strict Single School', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 13)),
                         ),
                         DropdownMenuItem(
                           value: 'compare',
-                          child: Text('Comparative Fiqh', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                          child: Text('Comparative Fiqh', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 13)),
                         ),
                       ],
                       onChanged: (val) {
@@ -925,29 +923,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
 
             const SizedBox(height: 16),
-            const Divider(color: AppColors.border, height: 1),
+            Divider(color: AppColors.borderOf(context), height: 1),
             const SizedBox(height: 16),
 
             // Confidence & Humility Gate
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Epistemic Humility Gate',
                         style: TextStyle(
-                          color: AppColors.textPrimary,
+                          color: AppColors.textPrimaryOf(context),
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
                         'State uncertainty when no direct canonical sources are matched.',
-                        style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                        style: TextStyle(color: AppColors.textMutedOf(context), fontSize: 12),
                       ),
                     ],
                   ),
@@ -956,22 +954,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceLight,
+                    color: AppColors.surfaceLightOf(context),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.border, width: 0.5),
+                    border: Border.all(color: AppColors.borderOf(context), width: 0.5),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
-                      dropdownColor: AppColors.surface,
+                      dropdownColor: AppColors.surfaceOf(context),
                       value: profile.confidenceMode,
-                      items: const [
-                        DropdownMenuItem(
+                      items: [DropdownMenuItem(
                           value: 'when_low',
-                          child: Text('When Evidence is Low', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                          child: Text('When Evidence is Low', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 13)),
                         ),
                         DropdownMenuItem(
                           value: 'always',
-                          child: Text('Always Explicit', style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                          child: Text('Always Explicit', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 13)),
                         ),
                       ],
                       onChanged: (val) {
@@ -988,7 +985,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         );
       },
       loading: () => const Center(child: CupertinoActivityIndicator()),
-      error: (err, _) => Text('Error loading profile: $err', style: const TextStyle(color: AppColors.error)),
+      error: (err, _) => Text('Error loading profile: $err', style: TextStyle(color: AppColors.error)),
     );
   }
 
@@ -1068,7 +1065,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ],
         ),
         const SizedBox(height: 16),
-        const Divider(color: AppColors.border, height: 1),
+        Divider(color: AppColors.borderOf(context), height: 1),
         const SizedBox(height: 16),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1108,7 +1105,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ],
         ),
         const SizedBox(height: 16),
-        const Divider(color: AppColors.border, height: 1),
+        Divider(color: AppColors.borderOf(context), height: 1),
         const SizedBox(height: 16),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1131,7 +1128,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             CupertinoButton(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              color: AppColors.surfaceLight,
+              color: AppColors.surfaceLightOf(context),
               borderRadius: BorderRadius.circular(8),
               onPressed: () {
                 Navigator.of(context).push(
@@ -1176,7 +1173,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(height: 2),
                   Text(
                     'Aligns special delimiter tokens for on-device inference',
-                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMutedOf(context)),
                   ),
                 ],
               ),
@@ -1204,9 +1201,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColors.surfaceLight,
+            color: AppColors.surfaceLightOf(context),
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.border, width: 0.5),
+            border: Border.all(color: AppColors.borderOf(context), width: 0.5),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1215,8 +1212,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: DropdownButton<String>(
                   isExpanded: true,
                   value: activePreset.id,
-                  dropdownColor: AppColors.surface,
-                  icon: const Icon(CupertinoIcons.chevron_down, size: 16, color: AppColors.textPrimary),
+                  dropdownColor: AppColors.surfaceOf(context),
+                  icon: Icon(CupertinoIcons.chevron_down, size: 16, color: AppColors.textPrimaryOf(context)),
                   items: IslamicModelPreset.presets.map((preset) {
                     return DropdownMenuItem<String>(
                       value: preset.id,
@@ -1236,7 +1233,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 6),
               Text(
                 activePreset.description,
-                style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                style: AppTypography.bodySmall.copyWith(color: AppColors.textMutedOf(context)),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -1260,13 +1257,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.surfaceOf(context),
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: AppColors.border, width: 0.5),
+        border: Border.all(color: AppColors.borderOf(context), width: 0.5),
       ),
       child: Text(
         label,
-        style: AppTypography.monoSmall.copyWith(fontSize: 10, color: AppColors.textMuted),
+        style: AppTypography.monoSmall.copyWith(fontSize: 10, color: AppColors.textMutedOf(context)),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -1294,7 +1291,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(height: 2),
                   Text(
                     'Auto-calibrates Metal GPU layers and RAM headroom',
-                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMutedOf(context)),
                   ),
                 ],
               ),
@@ -1322,9 +1319,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColors.surfaceLight,
+            color: AppColors.surfaceLightOf(context),
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.border, width: 0.5),
+            border: Border.all(color: AppColors.borderOf(context), width: 0.5),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1333,8 +1330,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: DropdownButton<DeviceMemoryTier>(
                   isExpanded: true,
                   value: activeTier,
-                  dropdownColor: AppColors.surface,
-                  icon: const Icon(CupertinoIcons.chevron_down, size: 16, color: AppColors.textPrimary),
+                  dropdownColor: AppColors.surfaceOf(context),
+                  icon: Icon(CupertinoIcons.chevron_down, size: 16, color: AppColors.textPrimaryOf(context)),
                   items: DevicePerformanceProfileService.allProfiles.map((p) {
                     return DropdownMenuItem<DeviceMemoryTier>(
                       value: p.tier,
@@ -1354,7 +1351,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 6),
               Text(
                 activeProfile.description,
-                style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                style: AppTypography.bodySmall.copyWith(color: AppColors.textMutedOf(context)),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -1395,7 +1392,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(height: 2),
                   Text(
                     'Select Metal GGUF, Apple MLX native bridge, or local server',
-                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                    style: AppTypography.bodySmall.copyWith(color: AppColors.textMutedOf(context)),
                   ),
                 ],
               ),
@@ -1425,9 +1422,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColors.surfaceLight,
+            color: AppColors.surfaceLightOf(context),
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.border, width: 0.5),
+            border: Border.all(color: AppColors.borderOf(context), width: 0.5),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1436,8 +1433,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: DropdownButton<ModelBackendType>(
                   isExpanded: true,
                   value: activeType,
-                  dropdownColor: AppColors.surface,
-                  icon: const Icon(CupertinoIcons.chevron_down, size: 16, color: AppColors.textPrimary),
+                  dropdownColor: AppColors.surfaceOf(context),
+                  icon: Icon(CupertinoIcons.chevron_down, size: 16, color: AppColors.textPrimaryOf(context)),
                   items: MlxInferenceBridge.allBackends.map((backend) {
                     return DropdownMenuItem<ModelBackendType>(
                       value: backend.type,
@@ -1457,7 +1454,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 6),
               Text(
                 activeBackend.description,
-                style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                style: AppTypography.bodySmall.copyWith(color: AppColors.textMutedOf(context)),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -1493,7 +1490,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         children: [
           Text(
             'Unable to load storage info.',
-            style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+            style: AppTypography.bodySmall.copyWith(color: AppColors.textMutedOf(context)),
           ),
         ],
       );
@@ -1509,14 +1506,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Icon(
                 _getStorageIcon(entry.key),
                 size: 18,
-                color: AppColors.textSecondary,
+                color: AppColors.textSecondaryOf(context),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   entry.key,
                   style: AppTypography.bodyMedium.copyWith(
-                    color: AppColors.textPrimary,
+                    color: AppColors.textPrimaryOf(context),
                   ),
                 ),
               ),
@@ -1525,7 +1522,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ? '${info.fileCount} entries'
                     : '${info.fileCount} ${entry.key == 'App Database' ? 'file' : 'files'}',
                 style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
+                  color: AppColors.textSecondaryOf(context),
                 ),
               ),
               const SizedBox(width: 16),
@@ -1580,22 +1577,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceLight,
+                    color: AppColors.surfaceLightOf(context),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.border, width: 0.5),
+                    border: Border.all(color: AppColors.borderOf(context), width: 0.5),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<PrivacyMode>(
                       isExpanded: true,
-                      dropdownColor: AppColors.surface,
+                      dropdownColor: AppColors.surfaceOf(context),
                       value: settings.mode,
-                      items: const [
-                        DropdownMenuItem(
+                      items: [DropdownMenuItem(
                           value: PrivacyMode.privateOnly,
                           child: Text(
                             'Private Only (100% Offline)',
                             style: TextStyle(
-                              color: AppColors.textPrimary,
+                              color: AppColors.textPrimaryOf(context),
                               fontSize: 13,
                             ),
                           ),
@@ -1605,7 +1601,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           child: Text(
                             'Ask Before Web Search',
                             style: TextStyle(
-                              color: AppColors.textPrimary,
+                              color: AppColors.textPrimaryOf(context),
                               fontSize: 13,
                             ),
                           ),
@@ -1615,7 +1611,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           child: Text(
                             'Web Enabled',
                             style: TextStyle(
-                              color: AppColors.textPrimary,
+                              color: AppColors.textPrimaryOf(context),
                               fontSize: 13,
                             ),
                           ),
@@ -1629,12 +1625,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 if (settings.mode != PrivacyMode.privateOnly) ...[
                   const SizedBox(height: 16),
-                  const Divider(color: AppColors.border, height: 1),
+                  Divider(color: AppColors.borderOf(context), height: 1),
                   const SizedBox(height: 16),
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceLight,
+                      color: AppColors.surfaceLightOf(context),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: AppColors.secondary.withAlpha(80), width: 0.5),
                     ),
@@ -1643,7 +1639,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       children: [
                         Row(
                           children: [
-                            const Icon(CupertinoIcons.checkmark_shield_fill, size: 16, color: AppColors.secondary),
+                            Icon(CupertinoIcons.checkmark_shield_fill, size: 16, color: AppColors.secondary),
                             const SizedBox(width: 6),
                             Text(
                               'DuckDuckGo Islamic Search Active',
@@ -1654,7 +1650,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         const SizedBox(height: 4),
                         Text(
                           '100% Free & Anonymous — No API key or account needed. Queries are automatically restricted to authentic Islamic knowledge sources.',
-                          style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                          style: AppTypography.bodySmall.copyWith(color: AppColors.textMutedOf(context)),
                         ),
                         const SizedBox(height: 10),
                         Text('Trusted Domain Whitelist:', style: AppTypography.labelSmall),
@@ -1680,7 +1676,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                             child: Text(
                               domain,
-                              style: const TextStyle(color: AppColors.secondary, fontSize: 11, fontWeight: FontWeight.w500),
+                              style: TextStyle(color: AppColors.secondary, fontSize: 11, fontWeight: FontWeight.w500),
                             ),
                           )).toList(),
                         ),
@@ -1713,7 +1709,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           status: 'Active & Verified',
           statusColor: AppColors.primary,
         ),
-        const Divider(color: AppColors.border, height: 16),
+        Divider(color: AppColors.borderOf(context), height: 16),
         _buildKnowledgePackItem(
           title: 'Al-Arba\'in An-Nawawiyyah (40 Hadith)',
           subtitle: 'Complete 42 Authentic Prophetic Hadiths',
@@ -1721,7 +1717,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           status: 'Active & Verified',
           statusColor: AppColors.primary,
         ),
-        const Divider(color: AppColors.border, height: 16),
+        Divider(color: AppColors.borderOf(context), height: 16),
         _buildKnowledgePackItem(
           title: 'Sahih al-Bukhari & Muslim Selections',
           subtitle: 'Foundational Hadiths on Creed & Character',
@@ -1733,7 +1729,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         Center(
           child: CupertinoButton(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            color: AppColors.surfaceLight,
+            color: AppColors.surfaceLightOf(context),
             borderRadius: BorderRadius.circular(10),
             onPressed: _verifyingDb
                 ? null
@@ -1773,11 +1769,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 if (_verifyingDb)
                   const CupertinoActivityIndicator(color: AppColors.primary)
                 else
-                  const Icon(CupertinoIcons.checkmark_shield_fill, color: AppColors.primary, size: 16),
+                  Icon(CupertinoIcons.checkmark_shield_fill, color: AppColors.primary, size: 16),
                 const SizedBox(width: 8),
                 Text(
                   _verifyingDb ? 'Verifying...' : 'Verify Knowledge Base Integrity',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
@@ -1821,13 +1817,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 title,
                 style: AppTypography.bodyMedium.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: AppColors.textPrimaryOf(context),
                 ),
               ),
               Text(
                 subtitle,
                 style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.textMuted,
+                  color: AppColors.textMutedOf(context),
                 ),
               ),
             ],
@@ -1958,7 +1954,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: AppColors.borderOf(context), width: 0.5),
               ),
-              child: const Icon(
+              child: Icon(
                 CupertinoIcons.book,
                 color: AppColors.primary,
                 size: 22,
@@ -2016,12 +2012,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         children: [
           Text(
             label,
-            style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+            style: AppTypography.bodySmall.copyWith(color: AppColors.textMutedOf(context)),
           ),
           Text(
             value,
             style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
+              color: AppColors.textSecondaryOf(context),
             ),
           ),
         ],

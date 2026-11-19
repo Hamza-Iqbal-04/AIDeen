@@ -151,7 +151,7 @@ class ModelPicker extends ConsumerWidget {
             Text(
               'Your Local AI Models',
               style: AppTypography.titleLarge.copyWith(
-                color: AppColors.textPrimary,
+                color: AppColors.textPrimaryOf(context),
               ),
             ),
             TextButton.icon(
@@ -168,16 +168,16 @@ class ModelPicker extends ConsumerWidget {
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.folder_open,
-                    color: AppColors.textMuted,
+                    color: AppColors.textMutedOf(context),
                     size: 48,
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'No GGUF models found in Documents/Models.',
                     style: AppTypography.bodyMedium.copyWith(
-                      color: AppColors.textSecondary,
+                      color: AppColors.textSecondaryOf(context),
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -197,7 +197,7 @@ class ModelPicker extends ConsumerWidget {
               children: [
                 Container(
                   decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: AppColors.borderOf(context)),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   clipBehavior: Clip.antiAlias,
@@ -229,13 +229,13 @@ class ModelPicker extends ConsumerWidget {
                                       : FontWeight.normal,
                                   color: isActive
                                       ? AppColors.primary
-                                      : AppColors.textPrimary,
+                                      : AppColors.textPrimaryOf(context),
                                 ),
                               ),
                               subtitle: Text(
                                 '${model.quantization} • ${sizeGb}GB',
                                 style: AppTypography.bodySmall.copyWith(
-                                  color: AppColors.textMuted,
+                                  color: AppColors.textMutedOf(context),
                                 ),
                               ),
                               trailing: Row(
@@ -319,13 +319,16 @@ class ModelPicker extends ConsumerWidget {
                     runSpacing: 8,
                     children: [
                       _buildBadge(
+                        context,
                         'Format: ${loadedModel.activeModel!.quantization}',
                       ),
                       _buildBadge(
+                        context,
                         'Context: ${loadedModel.activeModel!.contextSize}',
                       ),
                       if (loadedModel.activeModel!.parameterCount != null)
                         _buildBadge(
+                          context,
                           'Params: ${loadedModel.activeModel!.parameterCount}',
                         ),
                     ],
@@ -367,7 +370,7 @@ class ModelPicker extends ConsumerWidget {
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.error,
-                side: const BorderSide(color: AppColors.error),
+                side: BorderSide(color: AppColors.error),
               ),
               onPressed: loadedModel.isLoading
                   ? null
@@ -381,13 +384,13 @@ class ModelPicker extends ConsumerWidget {
     );
   }
 
-  Widget _buildBadge(String text) {
+  Widget _buildBadge(BuildContext context, String text) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
+        color: AppColors.surfaceLightOf(context),
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: AppColors.border, width: 0.5),
+        border: Border.all(color: AppColors.borderOf(context), width: 0.5),
       ),
       child: Text(
         text,

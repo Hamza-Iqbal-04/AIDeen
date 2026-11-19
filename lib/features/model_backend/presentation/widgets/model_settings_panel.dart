@@ -28,7 +28,7 @@ class ModelSettingsPanel extends ConsumerWidget {
               style: AppTypography.bodySmall,
             ),
             trailing: DropdownButton<PromptFormat>(
-              dropdownColor: AppColors.surface,
+              dropdownColor: AppColors.surfaceOf(context),
               value: loadedModel.activeModel!.promptFormatOverride,
               hint: Text('Auto', style: AppTypography.bodyMedium),
               style: AppTypography.bodyMedium.copyWith(color: AppColors.primary),
@@ -56,7 +56,7 @@ class ModelSettingsPanel extends ConsumerWidget {
                     },
             ),
           ),
-          const Divider(color: AppColors.border),
+          Divider(color: AppColors.borderOf(context)),
           const SizedBox(height: 8),
 
           if (loadedModel.activeModel!.promptFormatOverride == PromptFormat.custom) ...[
@@ -69,7 +69,7 @@ class ModelSettingsPanel extends ConsumerWidget {
                 ref.invalidate(loadedModelProvider);
               },
             ),
-            const Divider(color: AppColors.border),
+            Divider(color: AppColors.borderOf(context)),
             const SizedBox(height: 8),
           ],
         ],
@@ -128,7 +128,7 @@ class ModelSettingsPanel extends ConsumerWidget {
             style: AppTypography.bodySmall,
           ),
           trailing: DropdownButton<int>(
-            dropdownColor: AppColors.surface,
+            dropdownColor: AppColors.surfaceOf(context),
             value: settings.batchSize,
             underline: const SizedBox(),
             style: AppTypography.bodyMedium.copyWith(color: AppColors.primary),
@@ -253,12 +253,12 @@ class _CustomTemplateEditorState extends State<_CustomTemplateEditor> {
           controller: _controller,
           maxLines: 8,
           minLines: 3,
-          style: AppTypography.monoSmall.copyWith(color: AppColors.textPrimary, fontSize: 12),
-          decoration: const InputDecoration(
+          style: AppTypography.monoSmall.copyWith(color: AppColors.textPrimaryOf(context), fontSize: 12),
+          decoration: InputDecoration(
             hintText: 'Enter Jinja2 template here...',
-            border: OutlineInputBorder(),
+            border: const OutlineInputBorder(),
             filled: true,
-            fillColor: AppColors.surfaceLight,
+            fillColor: AppColors.surfaceLightOf(context),
           ),
           onChanged: (_) {
             if (!_isEditing) setState(() => _isEditing = true);

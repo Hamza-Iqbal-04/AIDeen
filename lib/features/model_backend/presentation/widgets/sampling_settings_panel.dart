@@ -35,8 +35,8 @@ class SamplingSettingsPanel extends ConsumerWidget {
           width: double.infinity,
           child: CupertinoSlidingSegmentedControl<String>(
             groupValue: sampling.presetName,
-            backgroundColor: AppColors.surfaceLight,
-            thumbColor: AppColors.surface,
+            backgroundColor: AppColors.surfaceLightOf(context),
+            thumbColor: AppColors.surfaceOf(context),
             children: {
               for (final name in SamplingPresets.presetNames)
                 name: Padding(
@@ -45,7 +45,7 @@ class SamplingSettingsPanel extends ConsumerWidget {
                     name,
                     style: TextStyle(
                       fontSize: 12.5,
-                      color: sampling.presetName == name ? AppColors.textPrimary : AppColors.textSecondary,
+                      color: sampling.presetName == name ? AppColors.textPrimaryOf(context) : AppColors.textSecondaryOf(context),
                       fontWeight: sampling.presetName == name ? FontWeight.w600 : FontWeight.normal,
                     ),
                   ),
@@ -168,7 +168,7 @@ class SamplingSettingsPanel extends ConsumerWidget {
             style: AppTypography.bodySmall,
           ),
           trailing: DropdownButton<int>(
-            dropdownColor: AppColors.surface,
+            dropdownColor: AppColors.surfaceOf(context),
             value: sampling.topK,
             underline: const SizedBox(),
             style: AppTypography.monoSmall.copyWith(color: AppColors.primary, fontSize: 14),

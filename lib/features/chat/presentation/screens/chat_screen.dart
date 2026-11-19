@@ -213,7 +213,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       child: Text(
                         'Starting conversation...',
                         style: AppTypography.bodyMedium.copyWith(
-                          color: AppColors.textMuted,
+                          color: AppColors.textMutedOf(context),
                         ),
                       ),
                     )
@@ -606,109 +606,143 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Widget _buildInputBar(bool isGenerating, bool isModelLoaded) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isApple = Theme.of(context).platform == TargetPlatform.iOS ||
+        Theme.of(context).platform == TargetPlatform.macOS;
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
         color: AppColors.backgroundOf(context),
         border: Border(top: BorderSide(color: AppColors.borderOf(context), width: 0.5)),
       ),
       child: SafeArea(
+        top: false,
         child: ResponsiveContainer(
           maxWidth: 900,
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Expanded(
+              // 1. Rounded Plus Button (42x42 squircle)
+              GestureDetector(
+                onTap: () => _showChatMenuSheet(context),
                 child: Container(
+                  width: 42,
+                  height: 42,
                   decoration: BoxDecoration(
                     color: AppColors.surfaceOf(context),
-                    borderRadius: BorderRadius.circular(22),
+                    shape: BoxShape.circle,
                     border: Border.all(color: AppColors.borderOf(context), width: 0.5),
-                  ),
-                  padding: const EdgeInsets.only(
-                    left: 14,
-                    right: 6,
-                    top: 2,
-                    bottom: 2,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _inputController,
-                          minLines: 1,
-                          maxLines: 5,
-                          style: TextStyle(
-                            color: AppColors.textPrimaryOf(context),
-                            fontSize: 15,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: 'Send a message...',
-                            hintStyle: TextStyle(
-                              color: AppColors.textMutedOf(context),
-                              fontSize: 15,
-                            ),
-                            border: InputBorder.none,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 8,
-                            ),
-                            isDense: true,
-                          ),
-                          onSubmitted: isGenerating
-                              ? null
-                              : (val) => _handleSend(),
-                        ),
-                      ),
-
-                      // Inside-capsule iOS Send Arrow
-                      ValueListenableBuilder<TextEditingValue>(
-                        valueListenable: _inputController,
-                        builder: (context, value, _) {
-                          final isEmpty = value.text.trim().isEmpty;
-                          return GestureDetector(
-                            onTap: (isGenerating || isEmpty)
-                                ? null
-                                : _handleSend,
-                            child: isGenerating
-                                ? const Padding(
-                                    padding: EdgeInsets.only(left: 6, right: 4),
-                                    child: SizedBox(
-                                      width: 24,
-                                      height: 24,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: AppColors.primary,
-                                      ),
-                                    ),
-                                  )
-                                : Container(
-                                    margin: const EdgeInsets.only(left: 6),
-                                    width: 30,
-                                    height: 30,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: isEmpty
-                                          ? (isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA))
-                                          : AppColors.primary,
-                                    ),
-                                    child: Center(
-                                      child: Icon(
-                                        (Theme.of(context).platform == TargetPlatform.iOS || Theme.of(context).platform == TargetPlatform.macOS)
-                                            ? CupertinoIcons.arrow_up
-                                            : Icons.arrow_upward,
-                                        size: 16,
-                                        color: isEmpty
-                                            ? AppColors.textMutedOf(context)
-                                            : Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                          );
-                        },
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(isDark ? 0.3 : 0.03),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
                       ),
                     ],
                   ),
+                  child: Center(
+                    child: Icon(
+                      isApple ? CupertinoIcons.add : Icons.add,
+                      size: 20,
+                      color: AppColors.textPrimaryOf(context),
+                    ),
+                  ),
                 ),
+              ),
+
+              const SizedBox(width: 8),
+
+              // 2. Input Capsule (Deep 24px curve, 44px height)
+              Expanded(
+                child: Container(
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceOf(context),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: AppColors.borderOf(context), width: 0.5),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(isDark ? 0.3 : 0.02),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  alignment: Alignment.center,
+                  child: TextField(
+                    controller: _inputController,
+                    minLines: 1,
+                    maxLines: 4,
+                    style: TextStyle(
+                      color: AppColors.textPrimaryOf(context),
+                      fontSize: 15.5,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Ask a question...',
+                      hintStyle: TextStyle(
+                        color: AppColors.textMutedOf(context),
+                        fontSize: 15,
+                      ),
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                    onSubmitted: isGenerating ? null : (val) => _handleSend(),
+                  ),
+                ),
+              ),
+
+              const SizedBox(width: 8),
+
+              // 3. Solid Circular Send Button (42x42 circle)
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _inputController,
+                builder: (context, value, _) {
+                  final isEmpty = value.text.trim().isEmpty;
+                  final canSend = !isGenerating && !isEmpty;
+
+                  return GestureDetector(
+                    onTap: canSend ? _handleSend : null,
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isGenerating
+                            ? (isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA))
+                            : (isEmpty
+                                ? (isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA))
+                                : (isDark ? Colors.white : const Color(0xFF1C1C1E))),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(isDark ? 0.3 : 0.04),
+                            blurRadius: 4,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: isGenerating
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.emerald,
+                                ),
+                              )
+                            : Icon(
+                                isApple ? CupertinoIcons.arrow_up : Icons.arrow_upward,
+                                size: 18,
+                                color: isEmpty
+                                    ? AppColors.textMutedOf(context)
+                                    : (isDark ? Colors.black : Colors.white),
+                              ),
+                      ),
+                    ),
+                  );
+                },
               ),
             ],
           ),
@@ -747,7 +781,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             padding: const EdgeInsets.only(top: 10.0),
             child: Text(
               'Privacy Mode is set to "Ask for Permission".\n\nAllow AIDeen to search verified Islamic web sources for evidence regarding:\n\n"$text"?',
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              style: TextStyle(color: AppColors.textSecondaryOf(context), fontSize: 13),
             ),
           ),
           actions: [
@@ -792,11 +826,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           child: CupertinoTextField(
             controller: controller,
             maxLines: null,
-            style: const TextStyle(color: AppColors.textPrimary),
+            style: TextStyle(color: AppColors.textPrimaryOf(context)),
             decoration: BoxDecoration(
-              color: AppColors.surfaceLight,
+              color: AppColors.surfaceLightOf(context),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.border, width: 0.5),
+              border: Border.all(color: AppColors.borderOf(context), width: 0.5),
             ),
           ),
         ),
@@ -871,17 +905,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         content: Padding(
           padding: const EdgeInsets.only(top: 12.0),
           child: timingsText == null
-              ? const Text(
+              ? Text(
                   'No timing breakdown recorded yet.\n\nEnsure Debug Mode is enabled in Settings, then send or regenerate a message to capture timing metrics.',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                  style: TextStyle(color: AppColors.textSecondaryOf(context), fontSize: 13),
                 )
               : Container(
                   constraints: const BoxConstraints(maxHeight: 380),
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: AppColors.surfaceOf(context),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.border, width: 0.5),
+                    border: Border.all(color: AppColors.borderOf(context), width: 0.5),
                   ),
                   child: SingleChildScrollView(
                     child: SelectableText(
@@ -950,7 +984,7 @@ void _showDeveloperResourceMonitorDialog(BuildContext context, WidgetRef ref) {
         }
 
         return Dialog(
-          backgroundColor: AppColors.surface,
+          backgroundColor: AppColors.surfaceOf(context),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: Container(
             constraints: const BoxConstraints(maxWidth: 600, maxHeight: 700),
@@ -963,10 +997,10 @@ void _showDeveloperResourceMonitorDialog(BuildContext context, WidgetRef ref) {
                   children: [
                     Text(
                       'Developer Resource Monitor',
-                      style: AppTypography.titleLarge.copyWith(color: AppColors.textPrimary),
+                      style: AppTypography.titleLarge.copyWith(color: AppColors.textPrimaryOf(context)),
                     ),
                     IconButton(
-                      icon: const Icon(CupertinoIcons.clear_circled, color: AppColors.textMuted),
+                      icon: Icon(CupertinoIcons.clear_circled, color: AppColors.textMutedOf(context)),
                       onPressed: () => Navigator.pop(context),
                     ),
                   ],
@@ -978,6 +1012,7 @@ void _showDeveloperResourceMonitorDialog(BuildContext context, WidgetRef ref) {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildMonitorSection(
+                          context: context,
                           title: 'Model Memory',
                           items: [
                             _MonitorItem('GGUF Model Size (Weights)', formatBytes(stats.ggufModelBytes)),
@@ -994,6 +1029,7 @@ void _showDeveloperResourceMonitorDialog(BuildContext context, WidgetRef ref) {
                         ),
                         const SizedBox(height: 16),
                         _buildMonitorSection(
+                          context: context,
                           title: 'Application Memory',
                           items: [
                             _MonitorItem('Resident Memory (App RAM)', formatBytes(stats.appResidentMemoryBytes)),
@@ -1003,6 +1039,7 @@ void _showDeveloperResourceMonitorDialog(BuildContext context, WidgetRef ref) {
                         ),
                         const SizedBox(height: 16),
                         _buildMonitorSection(
+                          context: context,
                           title: 'System & Hardware Health',
                           items: [
                             _MonitorItem('Available System RAM', formatBytes(stats.availableSystemMemoryBytes)),
@@ -1012,6 +1049,7 @@ void _showDeveloperResourceMonitorDialog(BuildContext context, WidgetRef ref) {
                         ),
                         const SizedBox(height: 16),
                         _buildMonitorSection(
+                          context: context,
                           title: 'Build & Engine Info',
                           items: [
                             _MonitorItem('App Version / Build', '${stats.appVersion}+${stats.buildNumber}'),
@@ -1023,6 +1061,7 @@ void _showDeveloperResourceMonitorDialog(BuildContext context, WidgetRef ref) {
                         ),
                         const SizedBox(height: 16),
                         _buildMonitorSection(
+                          context: context,
                           title: 'Real-Time Performance',
                           items: [
                             _MonitorItem('Generation Speed', '${stats.tokensPerSecond.toStringAsFixed(1)} tok/s'),
@@ -1039,14 +1078,14 @@ void _showDeveloperResourceMonitorDialog(BuildContext context, WidgetRef ref) {
                         if (history.isEmpty)
                           Text(
                             'No completed generations yet.',
-                            style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+                            style: AppTypography.bodySmall.copyWith(color: AppColors.textMutedOf(context)),
                           )
                         else
                           ListView.separated(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             itemCount: history.length,
-                            separatorBuilder: (context, idx) => const Divider(color: AppColors.border, height: 12),
+                            separatorBuilder: (context, idx) => Divider(color: AppColors.borderOf(context), height: 12),
                             itemBuilder: (context, i) {
                               final h = history[i];
                               return Row(
@@ -1054,7 +1093,7 @@ void _showDeveloperResourceMonitorDialog(BuildContext context, WidgetRef ref) {
                                 children: [
                                   Text(
                                     '#${history.length - i}: ${h.tokensPerSecond.toStringAsFixed(1)} tok/s • TTFT: ${h.timeToFirstTokenSeconds.toStringAsFixed(2)}s',
-                                    style: AppTypography.monoSmall.copyWith(color: AppColors.textPrimary, fontSize: 11),
+                                    style: AppTypography.monoSmall.copyWith(color: AppColors.textPrimaryOf(context), fontSize: 11),
                                   ),
                                   Text(
                                     'Peak: ${formatBytes(h.peakMemoryBytes)}',
@@ -1091,14 +1130,14 @@ void _showDeveloperResourceMonitorDialog(BuildContext context, WidgetRef ref) {
                           constraints: const BoxConstraints(maxHeight: 180),
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: AppColors.background,
+                            color: AppColors.backgroundOf(context),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: AppColors.border, width: 0.5),
+                            border: Border.all(color: AppColors.borderOf(context), width: 0.5),
                           ),
                           child: stats.diagnosticLogs.isEmpty
                               ? Text(
                                   'Waiting for first poll cycle...',
-                                  style: AppTypography.monoSmall.copyWith(color: AppColors.textMuted, fontSize: 11),
+                                  style: AppTypography.monoSmall.copyWith(color: AppColors.textMutedOf(context), fontSize: 11),
                                 )
                               : SingleChildScrollView(
                                   reverse: true,
@@ -1125,13 +1164,13 @@ void _showDeveloperResourceMonitorDialog(BuildContext context, WidgetRef ref) {
   );
 }
 
-Widget _buildMonitorSection({required String title, required List<_MonitorItem> items}) {
+Widget _buildMonitorSection({required BuildContext context, required String title, required List<_MonitorItem> items}) {
   return Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: AppColors.background,
+      color: AppColors.backgroundOf(context),
       borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: AppColors.border, width: 0.5),
+      border: Border.all(color: AppColors.borderOf(context), width: 0.5),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1150,20 +1189,20 @@ Widget _buildMonitorSection({required String title, required List<_MonitorItem> 
                 children: [
                   Text(
                     it.label,
-                    style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                    style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondaryOf(context)),
                   ),
                   if (it.tooltip != null) ...[
                     const SizedBox(width: 4),
                     Tooltip(
                       message: it.tooltip!,
-                      child: const Icon(CupertinoIcons.info_circle, size: 14, color: AppColors.textMuted),
+                      child: Icon(CupertinoIcons.info_circle, size: 14, color: AppColors.textMutedOf(context)),
                     ),
                   ],
                 ],
               ),
               Text(
                 it.value,
-                style: AppTypography.monoSmall.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
+                style: AppTypography.monoSmall.copyWith(color: AppColors.textPrimaryOf(context), fontWeight: FontWeight.w600),
               ),
             ],
           ),
