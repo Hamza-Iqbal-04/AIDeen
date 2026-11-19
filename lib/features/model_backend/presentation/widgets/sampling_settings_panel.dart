@@ -245,7 +245,7 @@ class SamplingSettingsPanel extends ConsumerWidget {
         const SizedBox(height: 6),
         SizedBox(
           width: double.infinity,
-          child: CupertinoSlider(
+          child: Slider.adaptive(
             value: value,
             min: min,
             max: max,

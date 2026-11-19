@@ -382,9 +382,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            CupertinoSwitch(
+            Switch.adaptive(
               value: chatDefaults.autoPlayTts,
-              activeColor: AppColors.primary,
+              activeTrackColor: AppColors.primary,
               onChanged: (val) {
                 defaultsNotifier.updateAutoPlayTts(val);
               },
@@ -420,9 +420,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             Consumer(
               builder: (context, ref, child) {
                 final usePocketTts = ref.watch(usePocketTtsProvider);
-                return CupertinoSwitch(
+                return Switch.adaptive(
                   value: usePocketTts,
-                  activeColor: AppColors.primary,
+                  activeTrackColor: AppColors.primary,
                   onChanged: (val) {
                     ref
                         .read(usePocketTtsProvider.notifier)
@@ -459,9 +459,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            CupertinoSwitch(
+            Switch.adaptive(
               value: chatDefaults.skipAnnotationText,
-              activeColor: AppColors.primary,
+              activeTrackColor: AppColors.primary,
               onChanged: (val) {
                 defaultsNotifier.updateSkipRoleplayNarration(val);
               },
@@ -1022,7 +1022,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         const SizedBox(height: 6),
         SizedBox(
           width: double.infinity,
-          child: CupertinoSlider(
+          child: Slider.adaptive(
             value: value,
             min: min,
             max: max,
@@ -1058,9 +1058,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ],
               ),
             ),
-            CupertinoSwitch(
+            Switch.adaptive(
               value: debugMode,
-              activeColor: AppColors.primary,
+              activeTrackColor: AppColors.primary,
               onChanged: (val) {
                 notifier.setDebugMode(val);
               },
@@ -1094,9 +1094,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 final isExperimental = ref
                     .watch(chatDefaultsProvider)
                     .experimentalPromptLayout;
-                return CupertinoSwitch(
+                return Switch.adaptive(
                   value: isExperimental,
-                  activeColor: AppColors.primary,
+                  activeTrackColor: AppColors.primary,
                   onChanged: (val) {
                     ref
                         .read(chatDefaultsProvider.notifier)
@@ -1863,6 +1863,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget _buildAppearanceCard() {
     final currentThemeMode = ref.watch(themeModeProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isApple = Theme.of(context).platform == TargetPlatform.iOS ||
+        Theme.of(context).platform == TargetPlatform.macOS;
 
     return _buildSettingsGroup(
       children: [
@@ -1890,30 +1892,53 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ],
             ),
-            CupertinoSlidingSegmentedControl<ThemeMode>(
-              groupValue: currentThemeMode,
-              backgroundColor: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
-              thumbColor: isDark ? const Color(0xFF1C1C1E) : Colors.white,
-              children: {
-                ThemeMode.system: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  child: Text('Auto', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 12)),
-                ),
-                ThemeMode.light: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  child: Text('Light', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 12)),
-                ),
-                ThemeMode.dark: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  child: Text('Dark', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 12)),
-                ),
-              },
-              onValueChanged: (val) {
-                if (val != null) {
-                  ref.read(themeModeProvider.notifier).state = val;
-                }
-              },
-            ),
+            isApple
+                ? CupertinoSlidingSegmentedControl<ThemeMode>(
+                    groupValue: currentThemeMode,
+                    backgroundColor: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
+                    thumbColor: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+                    children: {
+                      ThemeMode.system: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        child: Text('Auto', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 12)),
+                      ),
+                      ThemeMode.light: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        child: Text('Light', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 12)),
+                      ),
+                      ThemeMode.dark: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        child: Text('Dark', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 12)),
+                      ),
+                    },
+                    onValueChanged: (val) {
+                      if (val != null) {
+                        ref.read(themeModeProvider.notifier).state = val;
+                      }
+                    },
+                  )
+                : SegmentedButton<ThemeMode>(
+                    selected: {currentThemeMode},
+                    style: SegmentedButton.styleFrom(
+                      backgroundColor: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
+                      selectedBackgroundColor: AppColors.primary,
+                      selectedForegroundColor: Colors.white,
+                      foregroundColor: AppColors.textPrimaryOf(context),
+                      side: BorderSide.none,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    segments: const [
+                      ButtonSegment(value: ThemeMode.system, label: Text('Auto', style: TextStyle(fontSize: 11))),
+                      ButtonSegment(value: ThemeMode.light, label: Text('Light', style: TextStyle(fontSize: 11))),
+                      ButtonSegment(value: ThemeMode.dark, label: Text('Dark', style: TextStyle(fontSize: 11))),
+                    ],
+                    onSelectionChanged: (val) {
+                      if (val.isNotEmpty) {
+                        ref.read(themeModeProvider.notifier).state = val.first;
+                      }
+                    },
+                  ),
           ],
         ),
       ],

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -179,7 +178,7 @@ class ModelSettingsPanel extends ConsumerWidget {
         const SizedBox(height: 6),
         SizedBox(
           width: double.infinity,
-          child: CupertinoSlider(
+          child: Slider.adaptive(
             value: value,
             min: min,
             max: max,

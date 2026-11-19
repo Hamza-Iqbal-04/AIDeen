@@ -86,6 +86,9 @@ class MainNavigationShell extends StatelessWidget {
       currentIndex = 1;
     }
 
+    final isApple = Theme.of(context).platform == TargetPlatform.iOS ||
+        Theme.of(context).platform == TargetPlatform.macOS;
+
     return Scaffold(
       body: child,
       bottomNavigationBar: Container(
@@ -109,8 +112,8 @@ class MainNavigationShell extends StatelessWidget {
                   context: context,
                   index: 0,
                   currentIndex: currentIndex,
-                  icon: CupertinoIcons.chat_bubble_2,
-                  activeIcon: CupertinoIcons.chat_bubble_2_fill,
+                  icon: isApple ? CupertinoIcons.chat_bubble_2 : Icons.chat_bubble_outline_rounded,
+                  activeIcon: isApple ? CupertinoIcons.chat_bubble_2_fill : Icons.chat_bubble_rounded,
                   label: 'Consultations',
                   route: '/chats',
                 ),
@@ -118,8 +121,8 @@ class MainNavigationShell extends StatelessWidget {
                   context: context,
                   index: 1,
                   currentIndex: currentIndex,
-                  icon: CupertinoIcons.gear_alt,
-                  activeIcon: CupertinoIcons.gear_alt_fill,
+                  icon: isApple ? CupertinoIcons.gear_alt : Icons.settings_outlined,
+                  activeIcon: isApple ? CupertinoIcons.gear_alt_fill : Icons.settings_rounded,
                   label: 'Settings',
                   route: '/settings',
                 ),

@@ -58,51 +58,136 @@ class MessageBubble extends ConsumerWidget {
   });
 
   void _showMessageActionSheet(BuildContext context) {
-    showCupertinoModalPopup(
-      context: context,
-      builder: (ctx) => CupertinoActionSheet(
-        title: const Text('Message Actions'),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Clipboard.setData(ClipboardData(text: message.content));
-            },
-            child: const Text('Copy Text'),
+    final isApple = Theme.of(context).platform == TargetPlatform.iOS ||
+        Theme.of(context).platform == TargetPlatform.macOS;
+
+    if (isApple) {
+      showCupertinoModalPopup(
+        context: context,
+        builder: (ctx) => CupertinoActionSheet(
+          title: const Text('Message Actions'),
+          actions: [
+            CupertinoActionSheetAction(
+              onPressed: () {
+                Navigator.pop(ctx);
+                Clipboard.setData(ClipboardData(text: message.content));
+              },
+              child: const Text('Copy Text'),
+            ),
+            if (onEdit != null)
+              CupertinoActionSheetAction(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  onEdit!();
+                },
+                child: const Text('Edit Message'),
+              ),
+            if (onRegenerate != null && message.role == 'assistant')
+              CupertinoActionSheetAction(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  onRegenerate!();
+                },
+                child: const Text('Regenerate Message'),
+              ),
+            if (onDelete != null)
+              CupertinoActionSheetAction(
+                isDestructiveAction: true,
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  onDelete!();
+                },
+                child: const Text('Delete Message'),
+              ),
+          ],
+          cancelButton: CupertinoActionSheetAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
           ),
-          if (onEdit != null)
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(ctx);
-                onEdit!();
-              },
-              child: const Text('Edit Message'),
-            ),
-          if (onRegenerate != null && message.role == 'assistant')
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(ctx);
-                onRegenerate!();
-              },
-              child: const Text('Regenerate Message'),
-            ),
-          if (onDelete != null)
-            CupertinoActionSheetAction(
-              isDestructiveAction: true,
-              onPressed: () {
-                Navigator.pop(ctx);
-                onDelete!();
-              },
-              child: const Text('Delete Message'),
-            ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          isDefaultAction: true,
-          onPressed: () => Navigator.pop(ctx),
-          child: const Text('Cancel'),
         ),
-      ),
-    );
+      );
+    } else {
+      showModalBottomSheet(
+        context: context,
+        backgroundColor: Colors.transparent,
+        builder: (ctx) => Container(
+          decoration: BoxDecoration(
+            color: AppColors.surfaceOf(ctx),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.borderOf(ctx),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Message Actions',
+                      style: TextStyle(
+                        color: AppColors.textPrimaryOf(ctx),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                ListTile(
+                  leading: const Icon(Icons.copy_rounded, color: AppColors.primary),
+                  title: Text('Copy Text', style: TextStyle(color: AppColors.textPrimaryOf(ctx))),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    Clipboard.setData(ClipboardData(text: message.content));
+                  },
+                ),
+                if (onEdit != null)
+                  ListTile(
+                    leading: const Icon(Icons.edit_outlined, color: AppColors.primary),
+                    title: Text('Edit Message', style: TextStyle(color: AppColors.textPrimaryOf(ctx))),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      onEdit!();
+                    },
+                  ),
+                if (onRegenerate != null && message.role == 'assistant')
+                  ListTile(
+                    leading: const Icon(Icons.refresh_rounded, color: AppColors.primary),
+                    title: Text('Regenerate Message', style: TextStyle(color: AppColors.textPrimaryOf(ctx))),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      onRegenerate!();
+                    },
+                  ),
+                if (onDelete != null)
+                  ListTile(
+                    leading: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
+                    title: const Text('Delete Message', style: TextStyle(color: AppColors.error)),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      onDelete!();
+                    },
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
   }
 
   @override

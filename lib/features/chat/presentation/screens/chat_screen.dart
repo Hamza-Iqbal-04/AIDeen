@@ -126,7 +126,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(CupertinoIcons.chevron_back, color: AppColors.primary),
+          icon: Icon(
+            (Theme.of(context).platform == TargetPlatform.iOS || Theme.of(context).platform == TargetPlatform.macOS)
+                ? CupertinoIcons.chevron_back
+                : Icons.arrow_back,
+            color: AppColors.primary,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         titleSpacing: 0,
@@ -183,10 +188,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               },
             ),
           IconButton(
-            icon: const Icon(
-              CupertinoIcons.ellipsis_circle,
+            icon: Icon(
+              (Theme.of(context).platform == TargetPlatform.iOS || Theme.of(context).platform == TargetPlatform.macOS)
+                  ? CupertinoIcons.ellipsis_circle
+                  : Icons.more_vert,
               color: AppColors.primary,
-              size: 20,
+              size: (Theme.of(context).platform == TargetPlatform.iOS || Theme.of(context).platform == TargetPlatform.macOS)
+                  ? 20
+                  : 24,
             ),
             onPressed: () => _showChatMenuSheet(context),
           ),
@@ -311,124 +320,288 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   void _showChatMenuSheet(BuildContext context) {
-    showCupertinoModalPopup(
-      context: context,
-      builder: (context) => CupertinoActionSheet(
-        title: const Text('Consultation Options'),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(context);
-              _showUserNameDialog();
-            },
-            child: const Text('Your Name / Addressing'),
+    final isApple = Theme.of(context).platform == TargetPlatform.iOS ||
+        Theme.of(context).platform == TargetPlatform.macOS;
+
+    if (isApple) {
+      showCupertinoModalPopup(
+        context: context,
+        builder: (context) => CupertinoActionSheet(
+          title: const Text('Consultation Options'),
+          actions: [
+            CupertinoActionSheetAction(
+              onPressed: () {
+                Navigator.pop(context);
+                _showUserNameDialog();
+              },
+              child: const Text('Your Name / Addressing'),
+            ),
+            CupertinoActionSheetAction(
+              onPressed: () {
+                Navigator.pop(context);
+                context.push('/chats/${widget.chatId}/inspector');
+              },
+              child: const Text('Prompt & Evidence Inspector'),
+            ),
+            CupertinoActionSheetAction(
+              onPressed: () {
+                Navigator.pop(context);
+                _showGenerationTimingsDialog();
+              },
+              child: const Text('Generation Timings'),
+            ),
+            CupertinoActionSheetAction(
+              onPressed: () {
+                Navigator.pop(context);
+                context.push('/chats/${widget.chatId}/context');
+              },
+              child: const Text('Context Manager'),
+            ),
+            CupertinoActionSheetAction(
+              onPressed: () {
+                Navigator.pop(context);
+                ref
+                    .read(chatMessagesProvider(widget.chatId).notifier)
+                    .updateSessionStats();
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (_) => SessionStatsPanel(chatId: widget.chatId),
+                );
+              },
+              child: const Text('Consultation Stats'),
+            ),
+            CupertinoActionSheetAction(
+              onPressed: () {
+                Navigator.pop(context);
+                _showDeveloperResourceMonitorDialog(context, ref);
+              },
+              child: const Text('Resource Monitor'),
+            ),
+          ],
+          cancelButton: CupertinoActionSheetAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
           ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(context);
-              context.push('/chats/${widget.chatId}/inspector');
-            },
-            child: const Text('Prompt & Evidence Inspector'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(context);
-              _showGenerationTimingsDialog();
-            },
-            child: const Text('Generation Timings'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(context);
-              context.push('/chats/${widget.chatId}/context');
-            },
-            child: const Text('Context Manager'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(context);
-              ref
-                  .read(chatMessagesProvider(widget.chatId).notifier)
-                  .updateSessionStats();
-              showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: Colors.transparent,
-                builder: (_) => SessionStatsPanel(chatId: widget.chatId),
-              );
-            },
-            child: const Text('Consultation Stats'),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(context);
-              _showDeveloperResourceMonitorDialog(context, ref);
-            },
-            child: const Text('Resource Monitor'),
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          isDefaultAction: true,
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
         ),
-      ),
-    );
+      );
+    } else {
+      showModalBottomSheet(
+        context: context,
+        backgroundColor: Colors.transparent,
+        builder: (context) => Container(
+          decoration: BoxDecoration(
+            color: AppColors.surfaceOf(context),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.borderOf(context),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Consultation Options',
+                      style: TextStyle(
+                        color: AppColors.textPrimaryOf(context),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                ListTile(
+                  leading: const Icon(Icons.person_outline, color: AppColors.primary),
+                  title: Text('Your Name / Addressing', style: TextStyle(color: AppColors.textPrimaryOf(context))),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _showUserNameDialog();
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.find_in_page_outlined, color: AppColors.primary),
+                  title: Text('Prompt & Evidence Inspector', style: TextStyle(color: AppColors.textPrimaryOf(context))),
+                  onTap: () {
+                    Navigator.pop(context);
+                    context.push('/chats/${widget.chatId}/inspector');
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.timer_outlined, color: AppColors.primary),
+                  title: Text('Generation Timings', style: TextStyle(color: AppColors.textPrimaryOf(context))),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _showGenerationTimingsDialog();
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.tune_outlined, color: AppColors.primary),
+                  title: Text('Context Manager', style: TextStyle(color: AppColors.textPrimaryOf(context))),
+                  onTap: () {
+                    Navigator.pop(context);
+                    context.push('/chats/${widget.chatId}/context');
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.bar_chart_outlined, color: AppColors.primary),
+                  title: Text('Consultation Stats', style: TextStyle(color: AppColors.textPrimaryOf(context))),
+                  onTap: () {
+                    Navigator.pop(context);
+                    ref
+                        .read(chatMessagesProvider(widget.chatId).notifier)
+                        .updateSessionStats();
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (_) => SessionStatsPanel(chatId: widget.chatId),
+                    );
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.memory_outlined, color: AppColors.primary),
+                  title: Text('Resource Monitor', style: TextStyle(color: AppColors.textPrimaryOf(context))),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _showDeveloperResourceMonitorDialog(context, ref);
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
   }
 
   void _showUserNameDialog() {
     if (_chatSession == null) return;
 
     final controller = TextEditingController(text: _chatSession!.userName);
+    final isApple = Theme.of(context).platform == TargetPlatform.iOS ||
+        Theme.of(context).platform == TargetPlatform.macOS;
 
-    showCupertinoDialog(
-      context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: const Text('Your Name'),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 12.0),
-          child: CupertinoTextField(
-            controller: controller,
-            placeholder: 'e.g. Abdullah, Fatima',
-            autofocus: true,
-            style: const TextStyle(color: AppColors.textPrimary),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceLight,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.border, width: 0.5),
+    if (isApple) {
+      showCupertinoDialog(
+        context: context,
+        builder: (context) => CupertinoAlertDialog(
+          title: const Text('Your Name'),
+          content: Padding(
+            padding: const EdgeInsets.only(top: 12.0),
+            child: CupertinoTextField(
+              controller: controller,
+              placeholder: 'e.g. Abdullah, Fatima',
+              autofocus: true,
+              style: TextStyle(color: AppColors.textPrimaryOf(context)),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceLightOf(context),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppColors.borderOf(context), width: 0.5),
+              ),
             ),
           ),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () async {
-              final newName = controller.text.trim();
-              if (newName.isNotEmpty && newName != _chatSession!.userName) {
-                final repo = ref.read(chatRepositoryProvider);
-                final updatedSession = _chatSession!.copyWith(
-                  userName: newName,
-                );
-                await repo.updateChat(updatedSession);
+          actions: [
+            CupertinoDialogAction(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            CupertinoDialogAction(
+              isDefaultAction: true,
+              onPressed: () async {
+                final newName = controller.text.trim();
+                if (newName.isNotEmpty && newName != _chatSession!.userName) {
+                  final repo = ref.read(chatRepositoryProvider);
+                  final updatedSession = _chatSession!.copyWith(
+                    userName: newName,
+                  );
+                  await repo.updateChat(updatedSession);
 
-                if (mounted) {
-                  setState(() {
-                    _chatSession = updatedSession;
-                  });
+                  if (mounted) {
+                    setState(() {
+                      _chatSession = updatedSession;
+                    });
+                  }
                 }
-              }
-              if (!context.mounted) return;
-              Navigator.pop(context);
-            },
-            child: const Text('Save'),
+                if (!context.mounted) return;
+                Navigator.pop(context);
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      );
+    } else {
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          backgroundColor: AppColors.surfaceOf(context),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          title: Text('Your Name', style: TextStyle(color: AppColors.textPrimaryOf(context))),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 14),
+            decoration: InputDecoration(
+              hintText: 'e.g. Abdullah, Fatima',
+              filled: true,
+              fillColor: AppColors.surfaceLightOf(context),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: AppColors.borderOf(context), width: 0.5),
+              ),
+            ),
           ),
-        ],
-      ),
-    );
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text('Cancel', style: TextStyle(color: AppColors.textMutedOf(context))),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () async {
+                final newName = controller.text.trim();
+                if (newName.isNotEmpty && newName != _chatSession!.userName) {
+                  final repo = ref.read(chatRepositoryProvider);
+                  final updatedSession = _chatSession!.copyWith(
+                    userName: newName,
+                  );
+                  await repo.updateChat(updatedSession);
+
+                  if (mounted) {
+                    setState(() {
+                      _chatSession = updatedSession;
+                    });
+                  }
+                }
+                if (!context.mounted) return;
+                Navigator.pop(context);
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      );
+    }
   }
 
   Widget _buildInputBar(bool isGenerating, bool isModelLoaded) {
@@ -520,7 +693,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                     ),
                                     child: Center(
                                       child: Icon(
-                                        CupertinoIcons.arrow_up,
+                                        (Theme.of(context).platform == TargetPlatform.iOS || Theme.of(context).platform == TargetPlatform.macOS)
+                                            ? CupertinoIcons.arrow_up
+                                            : Icons.arrow_upward,
                                         size: 16,
                                         color: isEmpty
                                             ? AppColors.textMutedOf(context)
