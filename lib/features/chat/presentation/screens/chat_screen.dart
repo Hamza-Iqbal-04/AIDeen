@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
@@ -121,97 +122,188 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     });
 
     final charName = _character?.name ?? 'AIDeen';
+    final chatTitle = (_chatSession?.title.trim().isNotEmpty == true)
+        ? _chatSession!.title
+        : charName;
+    final isDark = AppColors.isDark(context);
+    final isApple = Theme.of(context).platform == TargetPlatform.iOS ||
+        Theme.of(context).platform == TargetPlatform.macOS;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundOf(context),
-      appBar: AppBar(
-        leading: IconButton(
-          icon: Icon(
-            (Theme.of(context).platform == TargetPlatform.iOS || Theme.of(context).platform == TargetPlatform.macOS)
-                ? CupertinoIcons.chevron_back
-                : Icons.arrow_back,
-            color: AppColors.primary,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        titleSpacing: 0,
-        title: Row(
-          children: [
-            _buildSmallAvatar(_character),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    charName,
-                    style: TextStyle(
-                      color: AppColors.textPrimaryOf(context),
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                      letterSpacing: -0.3,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 1),
-                  Text(
-                    isGenerating
-                        ? 'Generating...'
-                        : (loadedModel.isLoaded
-                            ? 'Model: Active · 4 Madhhabs'
-                            : 'Model: Standby'),
-                    style: TextStyle(
-                      color: isGenerating ? AppColors.primary : AppColors.textMutedOf(context),
-                      fontSize: 11,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        elevation: 0,
-        backgroundColor: AppColors.backgroundOf(context),
-        shape: Border(
-          bottom: BorderSide(color: AppColors.borderOf(context), width: 0.5),
-        ),
-        actions: [
-          if (isGenerating)
-            IconButton(
-              icon: const Icon(
-                CupertinoIcons.stop_circle,
-                color: AppColors.error,
-              ),
-              tooltip: 'Stop Generation',
-              onPressed: () {
-                ref.read(chatMessagesProvider(widget.chatId).notifier).stop();
-              },
-            ),
-          IconButton(
-            icon: Icon(
-              (Theme.of(context).platform == TargetPlatform.iOS || Theme.of(context).platform == TargetPlatform.macOS)
-                  ? CupertinoIcons.ellipsis_circle
-                  : Icons.more_vert,
-              color: AppColors.primary,
-              size: (Theme.of(context).platform == TargetPlatform.iOS || Theme.of(context).platform == TargetPlatform.macOS)
-                  ? 20
-                  : 24,
-            ),
-            onPressed: () => _showChatMenuSheet(context),
-          ),
-        ],
-      ),
       body: Column(
         children: [
+          // Adaptive Frosted Top Navigation Bar
+          ClipRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+              child: Container(
+                decoration: BoxDecoration(
+                  color:
+                      (isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7))
+                          .withValues(alpha: 0.90),
+                  border: Border(
+                    bottom: BorderSide(
+                      color: AppColors.borderOf(context),
+                      width: 0.5,
+                    ),
+                  ),
+                ),
+                child: SafeArea(
+                  bottom: false,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final textScale =
+                          MediaQuery.textScalerOf(context).scale(1.0);
+                      final String backLabel;
+                      if (constraints.maxWidth >= 430 && textScale <= 1.1) {
+                        backLabel = 'Consultations';
+                      } else if (constraints.maxWidth >= 320 &&
+                          textScale <= 1.35) {
+                        backLabel = 'Chats';
+                      } else {
+                        backLabel = '';
+                      }
+
+                      final headerHeight =
+                          (52.0 * textScale.clamp(1.0, 1.35)).ceilToDouble();
+
+                      return SizedBox(
+                        height: headerHeight,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 4,
+                          ),
+                          child: NavigationToolbar(
+                            centerMiddle: true,
+                            middleSpacing: 6,
+                            leading: Semantics(
+                              button: true,
+                              label: 'Back to Consultations',
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(18),
+                                onTap: () => Navigator.pop(context),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 8,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        isApple
+                                            ? CupertinoIcons.chevron_back
+                                            : Icons.arrow_back,
+                                        size: 20,
+                                        color: AppColors.primary,
+                                      ),
+                                      if (backLabel.isNotEmpty) ...[
+                                        const SizedBox(width: 2),
+                                        Text(
+                                          backLabel,
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          overflow: TextOverflow.fade,
+                                          style: const TextStyle(
+                                            color: AppColors.primary,
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w500,
+                                            letterSpacing: -0.2,
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            middle: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  chatTitle,
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: AppColors.textPrimaryOf(context),
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 16,
+                                    letterSpacing: -0.3,
+                                  ),
+                                ),
+                                const SizedBox(height: 1),
+                                Text(
+                                  isGenerating
+                                      ? 'Generating...'
+                                      : (loadedModel.isLoaded
+                                          ? 'Model: Active · 4 Madhhabs'
+                                          : 'Model: Standby'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: isGenerating
+                                        ? AppColors.primary
+                                        : AppColors.textMutedOf(context),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (isGenerating)
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    icon: const Icon(
+                                      CupertinoIcons.stop_circle,
+                                      color: AppColors.error,
+                                    ),
+                                    tooltip: 'Stop Generation',
+                                    onPressed: () {
+                                      ref
+                                          .read(
+                                            chatMessagesProvider(widget.chatId)
+                                                .notifier,
+                                          )
+                                          .stop();
+                                    },
+                                  ),
+                                IconButton(
+                                  visualDensity: VisualDensity.compact,
+                                  icon: Icon(
+                                    isApple
+                                        ? CupertinoIcons.ellipsis_circle
+                                        : Icons.more_vert,
+                                    color: AppColors.primary,
+                                    size: isApple ? 21 : 23,
+                                  ),
+                                  onPressed: () => _showChatMenuSheet(context),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
 
           // Message Stream List
           Expanded(
             child: ResponsiveContainer(
-              maxWidth: 900,
+              maxWidth: 680,
               child: messages.isEmpty
                   ? Center(
                       child: Text(
-                        'Starting conversation...',
+                        'Starting consultation...',
                         style: AppTypography.bodyMedium.copyWith(
                           color: AppColors.textMutedOf(context),
                         ),
@@ -219,7 +311,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     )
                   : ListView.builder(
                       controller: _scrollController,
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
                       itemCount: messages.length,
                       itemBuilder: (context, idx) {
                         final msg = messages[idx];
@@ -289,32 +381,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           // Message input bar
           _buildInputBar(isGenerating, loadedModel.isLoaded),
         ],
-      ),
-    );
-  }
-
-  Widget _buildSmallAvatar(Character? character) {
-    final avatar = character?.avatarBytes;
-    if (avatar != null) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: Image.memory(avatar, width: 34, height: 34, fit: BoxFit.cover),
-      );
-    }
-    return Container(
-      width: 34,
-      height: 34,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLightOf(context),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.borderOf(context), width: 0.5),
-      ),
-      child: Center(
-        child: Icon(
-          CupertinoIcons.book,
-          size: 16,
-          color: AppColors.textSecondaryOf(context),
-        ),
       ),
     );
   }
@@ -609,142 +675,155 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final isApple = Theme.of(context).platform == TargetPlatform.iOS ||
         Theme.of(context).platform == TargetPlatform.macOS;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.backgroundOf(context),
-        border: Border(top: BorderSide(color: AppColors.borderOf(context), width: 0.5)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: ResponsiveContainer(
-          maxWidth: 900,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // 1. Rounded Plus Button (42x42 squircle)
-              GestureDetector(
-                onTap: () => _showChatMenuSheet(context),
-                child: Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceOf(context),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.borderOf(context), width: 0.5),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(isDark ? 0.3 : 0.03),
-                        blurRadius: 4,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Icon(
-                      isApple ? CupertinoIcons.add : Icons.add,
-                      size: 20,
-                      color: AppColors.textPrimaryOf(context),
-                    ),
-                  ),
-                ),
-              ),
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final horizontalInset = screenWidth < 360 ? 12.0 : 16.0;
 
-              const SizedBox(width: 8),
-
-              // 2. Input Capsule (Deep 24px curve, 44px height)
-              Expanded(
-                child: Container(
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceOf(context),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: AppColors.borderOf(context), width: 0.5),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(isDark ? 0.3 : 0.02),
-                        blurRadius: 4,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  alignment: Alignment.center,
-                  child: TextField(
-                    controller: _inputController,
-                    minLines: 1,
-                    maxLines: 4,
-                    style: TextStyle(
-                      color: AppColors.textPrimaryOf(context),
-                      fontSize: 15.5,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: 'Ask a question...',
-                      hintStyle: TextStyle(
-                        color: AppColors.textMutedOf(context),
-                        fontSize: 15,
-                      ),
-                      border: InputBorder.none,
-                      isDense: true,
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                    onSubmitted: isGenerating ? null : (val) => _handleSend(),
-                  ),
-                ),
-              ),
-
-              const SizedBox(width: 8),
-
-              // 3. Solid Circular Send Button (42x42 circle)
-              ValueListenableBuilder<TextEditingValue>(
-                valueListenable: _inputController,
-                builder: (context, value, _) {
-                  final isEmpty = value.text.trim().isEmpty;
-                  final canSend = !isGenerating && !isEmpty;
-
-                  return GestureDetector(
-                    onTap: canSend ? _handleSend : null,
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: horizontalInset,
+            vertical: 10,
+          ),
+          decoration: BoxDecoration(
+            color: (isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7))
+                .withValues(alpha: 0.94),
+            border: Border(top: BorderSide(color: AppColors.borderOf(context), width: 0.5)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: ResponsiveContainer(
+              maxWidth: 680,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  // 1. Rounded Plus Button (42x42 circle)
+                  GestureDetector(
+                    onTap: () => _showChatMenuSheet(context),
                     child: Container(
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
+                        color: AppColors.surfaceOf(context),
                         shape: BoxShape.circle,
-                        color: isGenerating
-                            ? (isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA))
-                            : (isEmpty
-                                ? (isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA))
-                                : (isDark ? Colors.white : const Color(0xFF1C1C1E))),
+                        border: Border.all(color: AppColors.borderOf(context), width: 0.5),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(isDark ? 0.3 : 0.04),
+                            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.03),
                             blurRadius: 4,
                             offset: const Offset(0, 1),
                           ),
                         ],
                       ),
                       child: Center(
-                        child: isGenerating
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppColors.emerald,
-                                ),
-                              )
-                            : Icon(
-                                isApple ? CupertinoIcons.arrow_up : Icons.arrow_upward,
-                                size: 18,
-                                color: isEmpty
-                                    ? AppColors.textMutedOf(context)
-                                    : (isDark ? Colors.black : Colors.white),
-                              ),
+                        child: Icon(
+                          isApple ? CupertinoIcons.add : Icons.add,
+                          size: 20,
+                          color: AppColors.textPrimaryOf(context),
+                        ),
                       ),
                     ),
-                  );
-                },
+                  ),
+
+                  const SizedBox(width: 10),
+
+                  // 2. Input Capsule (22px pill, auto-grows cleanly up to 4 lines)
+                  Expanded(
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 42, maxHeight: 132),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceOf(context),
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: AppColors.borderOf(context), width: 0.5),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.02),
+                            blurRadius: 4,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                      child: TextField(
+                        controller: _inputController,
+                        minLines: 1,
+                        maxLines: 4,
+                        style: TextStyle(
+                          color: AppColors.textPrimaryOf(context),
+                          fontSize: 16,
+                          height: 1.35,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: 'Ask a question...',
+                          hintStyle: TextStyle(
+                            color: AppColors.textMutedOf(context),
+                            fontSize: 15.5,
+                          ),
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          filled: false,
+                          isDense: true,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                        onSubmitted: isGenerating ? null : (val) => _handleSend(),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(width: 10),
+
+                  // 3. Solid Circular Send Button (42x42 circle)
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _inputController,
+                    builder: (context, value, _) {
+                      final isEmpty = value.text.trim().isEmpty;
+                      final canSend = !isGenerating && !isEmpty;
+
+                      return GestureDetector(
+                        onTap: canSend ? _handleSend : null,
+                        child: Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: isGenerating || isEmpty
+                                ? AppColors.surfaceLightOf(context)
+                                : (isDark ? Colors.white : const Color(0xFF1C1C1E)),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
+                                blurRadius: 4,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: isGenerating
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AppColors.emerald,
+                                    ),
+                                  )
+                                : Icon(
+                                    isApple ? CupertinoIcons.arrow_up : Icons.arrow_upward,
+                                    size: 18,
+                                    color: isEmpty
+                                        ? AppColors.textMutedOf(context)
+                                        : (isDark ? Colors.black : Colors.white),
+                                  ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -971,13 +1050,13 @@ void _showDeveloperResourceMonitorDialog(BuildContext context, WidgetRef ref) {
         String formatThermalState(int state) {
           switch (state) {
             case 0:
-              return '0: Nominal (🟢)';
+              return 'Nominal';
             case 1:
-              return '1: Fair (🟡)';
+              return 'Fair';
             case 2:
-              return '2: Serious (🟠)';
+              return 'Serious';
             case 3:
-              return '3: Critical (🔴)';
+              return 'Critical';
             default:
               return 'N/A';
           }
@@ -1066,7 +1145,7 @@ void _showDeveloperResourceMonitorDialog(BuildContext context, WidgetRef ref) {
                           items: [
                             _MonitorItem('Generation Speed', '${stats.tokensPerSecond.toStringAsFixed(1)} tok/s'),
                             _MonitorItem('Time To First Token (TTFT)', '${stats.timeToFirstTokenSeconds.toStringAsFixed(2)} s'),
-                            _MonitorItem('Status', stats.isGenerating ? '🟢 Generating' : '⚪ Idle'),
+                            _MonitorItem('Status', stats.isGenerating ? 'Generating' : 'Idle'),
                           ],
                         ),
                         const SizedBox(height: 16),

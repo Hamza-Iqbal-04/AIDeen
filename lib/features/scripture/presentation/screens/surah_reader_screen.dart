@@ -213,7 +213,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                           ),
                         ),
                         const SizedBox(width: 4),
-                        const Icon(CupertinoIcons.sparkles, size: 13, color: AppColors.emerald),
+                        const Icon(CupertinoIcons.book, size: 13, color: AppColors.emerald),
                       ],
                     ),
                   ],

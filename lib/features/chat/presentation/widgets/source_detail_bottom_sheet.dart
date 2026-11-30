@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../prompt_engine/domain/models/citation_record.dart';
 import '../../../qdi/presentation/providers/qdi_providers.dart';
 
@@ -457,7 +456,7 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
                           ),
                         ),
                         child: Text(
-                          'Verified reference for  recorded in offline Islamic knowledge repository.',
+                          'Verified reference for ${citation.title} recorded in offline Islamic knowledge repository.',
                           style: TextStyle(
                             color: isDark ? const Color(0xFFD1D1D6) : const Color(0xFF3A3A3C),
                             fontSize: 14,
@@ -501,13 +500,13 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
                       onPressed: () {
                         final buffer = StringBuffer(citation.title);
                         if (_arabicText.isNotEmpty) {
-                          buffer.write('\n\n');
+                          buffer.write('\n\n$_arabicText');
                         }
                         if (_englishText.isNotEmpty) {
-                          buffer.write('\n\nTranslation: ');
+                          buffer.write('\n\nTranslation: $_englishText');
                         }
                         if (_explanationText.isNotEmpty) {
-                          buffer.write('\n\nContext: ');
+                          buffer.write('\n\nContext: $_explanationText');
                         }
                         Clipboard.setData(ClipboardData(text: buffer.toString()));
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -519,12 +518,16 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
                   const SizedBox(width: 12),
                   Expanded(
                     child: CupertinoButton(
-                      color: AppColors.primary,
+                      color: isDark ? Colors.white : const Color(0xFF1C1C1E),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       borderRadius: BorderRadius.circular(16),
-                      child: const Text(
+                      child: Text(
                         'Done',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+                        style: TextStyle(
+                          color: isDark ? Colors.black : Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
                       ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
@@ -542,13 +545,15 @@ class _SourceDetailBottomSheetState extends ConsumerState<SourceDetailBottomShee
     final lowerId = sourceId.toLowerCase();
     if (lowerId.startsWith('quran_')) {
       final parts = lowerId.split('_');
-      if (parts.length >= 3) return 'Quran :';
+      if (parts.length >= 3) return 'Quran ${parts[1]}:${parts[2]}';
     }
     if (lowerId.startsWith('bukhari_')) {
-      return 'Sahih al-Bukhari #';
+      final num = lowerId.replaceFirst('bukhari_', '');
+      return 'Sahih al-Bukhari #$num';
     }
     if (lowerId.startsWith('muslim_')) {
-      return 'Sahih Muslim #';
+      final num = lowerId.replaceFirst('muslim_', '');
+      return 'Sahih Muslim #$num';
     }
     if (lowerId.contains('seekers')) return 'SeekersGuidance';
     if (lowerId.contains('islamqa')) return 'IslamQA';

@@ -127,13 +127,13 @@ class ContextManagerScreen extends ConsumerWidget {
 
               // Knowledge Header
               Text(
-                'Extracted Story Knowledge',
-                style: AppTypography.titleSmall.copyWith(color: AppColors.textPrimary),
+                'Extracted Consultation Memory',
+                style: AppTypography.titleSmall.copyWith(color: AppColors.textPrimaryOf(context)),
               ),
               const SizedBox(height: 4),
               Text(
-                'These facts are extracted dynamically from truncated messages and injected into the prompt when relevant keywords are mentioned.',
-                style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                'Facts extracted dynamically from earlier messages and injected into the prompt when relevant keywords appear.',
+                style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondaryOf(context)),
               ),
               const SizedBox(height: 12),
 
@@ -142,22 +142,36 @@ class ContextManagerScreen extends ConsumerWidget {
                 child: knowledgeAsync.when(
                   data: (entries) {
                     if (entries.isEmpty) {
-                      return const Center(child: Text('No story knowledge extracted yet.'));
+                      return Center(
+                        child: Text(
+                          'No extracted context memory yet.',
+                          style: TextStyle(color: AppColors.textSecondaryOf(context)),
+                        ),
+                      );
                     }
                     return ListView.builder(
                       itemCount: entries.length,
                       itemBuilder: (context, index) {
                         final entry = entries[index];
                         return Card(
-                          color: AppColors.surface,
+                          color: AppColors.surfaceOf(context),
                           margin: const EdgeInsets.only(bottom: 8),
                           child: ListTile(
-                            title: Text(entry.title, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+                            title: Text(
+                              entry.title,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textPrimaryOf(context),
+                              ),
+                            ),
                             subtitle: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const SizedBox(height: 4),
-                                Text(entry.content, style: TextStyle(color: Colors.white.withValues(alpha: 0.8))),
+                                Text(
+                                  entry.content,
+                                  style: TextStyle(color: AppColors.textSecondaryOf(context)),
+                                ),
                                 const SizedBox(height: 8),
                                 Row(
                                   children: [
@@ -185,35 +199,43 @@ class ContextManagerScreen extends ConsumerWidget {
   }
 
   Widget _buildMetricCard(String label, String value, {Color? valueColor}) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.border, width: 0.5),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted)),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: AppTypography.titleMedium.copyWith(color: valueColor ?? AppColors.primary, fontWeight: FontWeight.bold),
-          ),
-        ],
+    return Builder(
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceOf(context),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.borderOf(context), width: 0.5),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: AppTypography.bodySmall.copyWith(color: AppColors.textMutedOf(context))),
+            const SizedBox(height: 4),
+            Text(
+              value,
+              style: AppTypography.titleMedium.copyWith(color: valueColor ?? AppColors.primary, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildChip(String label, String value) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: Colors.black45,
-        borderRadius: BorderRadius.circular(4),
+    return Builder(
+      builder: (context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceInsetOf(context),
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: AppColors.borderOf(context), width: 0.5),
+        ),
+        child: Text(
+          '$label: $value',
+          style: TextStyle(fontSize: 10, color: AppColors.textSecondaryOf(context)),
+        ),
       ),
-      child: Text('$label: $value', style: const TextStyle(fontSize: 10, color: Colors.white70)),
     );
   }
 }

@@ -7,12 +7,14 @@ class AyahCardWidget extends StatelessWidget {
   final String arabicText;
   final String? englishTranslation;
   final String? reference;
+  final VoidCallback? onRecite;
 
   const AyahCardWidget({
     super.key,
     required this.arabicText,
     this.englishTranslation,
     this.reference,
+    this.onRecite,
   });
 
   @override
@@ -32,7 +34,7 @@ class AyahCardWidget extends StatelessWidget {
         : 'Ayat al-Quran';
 
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8.0),
+      margin: const EdgeInsets.symmetric(vertical: 10.0),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(24),
@@ -55,61 +57,69 @@ class AyahCardWidget extends StatelessWidget {
         children: [
           // Apple Header Bar
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      CupertinoIcons.book,
-                      size: 14,
-                      color: isDark ? Colors.white : Colors.black,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      displayTitle,
-                      style: TextStyle(
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        CupertinoIcons.book,
+                        size: 14,
                         color: isDark ? Colors.white : Colors.black,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.2,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          displayTitle,
+                          style: TextStyle(
+                            color: isDark ? Colors.white : Colors.black,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.2,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 InkWell(
-                  onTap: () {
-                    Clipboard.setData(ClipboardData(text: cleanArabic));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Ayah copied to clipboard'),
-                        duration: Duration(seconds: 2),
-                      ),
-                    );
-                  },
-                  borderRadius: BorderRadius.circular(12),
+                  onTap: onRecite ??
+                      () {
+                        Clipboard.setData(ClipboardData(text: cleanArabic));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Ayah copied to clipboard'),
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
+                      },
+                  borderRadius: BorderRadius.circular(14),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
                       color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFF2F2F7),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          CupertinoIcons.doc_on_clipboard,
-                          size: 12,
-                          color: isDark ? const Color(0xFFD1D1D6) : const Color(0xFF3A3A3C),
+                          onRecite != null
+                              ? CupertinoIcons.play_fill
+                              : CupertinoIcons.doc_on_clipboard,
+                          size: 11,
+                          color: isDark ? Colors.white : Colors.black,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 5),
                         Text(
-                          'Copy',
+                          onRecite != null ? 'Recite' : 'Copy',
                           style: TextStyle(
-                            color: isDark ? const Color(0xFFD1D1D6) : const Color(0xFF3A3A3C),
-                            fontSize: 11,
+                            color: isDark ? Colors.white : Colors.black,
+                            fontSize: 12,
                             fontWeight: FontWeight.w500,
                           ),
                         ),

@@ -245,7 +245,7 @@ class _ScriptureScreenState extends State<ScriptureScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(CupertinoIcons.sparkles, color: AppColors.emerald, size: 16),
+                  const Icon(CupertinoIcons.search, color: AppColors.emerald, size: 16),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -505,7 +505,7 @@ class _ScriptureScreenState extends State<ScriptureScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Row(
           children: [
-            const Icon(CupertinoIcons.sparkles, color: AppColors.emerald, size: 20),
+            const Icon(CupertinoIcons.search, color: AppColors.emerald, size: 20),
             const SizedBox(width: 8),
             Text('Semantic Topic Finder', style: TextStyle(color: AppColors.textPrimaryOf(context), fontSize: 17)),
           ],

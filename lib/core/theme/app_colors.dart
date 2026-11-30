@@ -47,6 +47,9 @@ class AppColors {
   static Color surfaceOf(BuildContext context) =>
       isDark(context) ? darkSurface : lightSurface;
 
+  static Color surfaceInsetOf(BuildContext context) =>
+      isDark(context) ? const Color(0xFF161618) : const Color(0xFFF7F7F9);
+
   static Color surfaceLightOf(BuildContext context) =>
       isDark(context) ? darkSurfaceLight : lightSurfaceLight;
 

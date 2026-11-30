@@ -77,7 +77,7 @@ class SamplingSettingsPanel extends ConsumerWidget {
         // Max Output Tokens
         _buildSamplerSlider(
           title: 'Max Output Tokens',
-          description: 'Maximum tokens to generate for normal RP responses.',
+          description: 'Maximum tokens to generate per consultation response.',
           value: sampling.maxTokens.toDouble(),
           min: 128.0,
           max: 400.0,

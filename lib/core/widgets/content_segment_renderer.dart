@@ -5,6 +5,7 @@ import '../utils/content_parser.dart';
 import '../utils/madhhab_comparison_parser.dart';
 import '../../features/chat/presentation/widgets/ayah_card_widget.dart';
 import '../../features/chat/presentation/widgets/madhhab_comparison_card_widget.dart';
+import '../theme/app_colors.dart';
 
 class ContentSegmentRenderer extends StatelessWidget {
   final String text;
@@ -37,7 +38,7 @@ class ContentSegmentRenderer extends StatelessWidget {
               child: Text(
                 linkText,
                 style: baseStyle.copyWith(
-                  color: Colors.lightBlueAccent,
+                  color: AppColors.primary,
                   decoration: TextDecoration.underline,
                 ),
               ),
