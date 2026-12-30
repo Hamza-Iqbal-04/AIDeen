@@ -1,165 +1,62 @@
 # AIDeen
 
-AIDeen is an offline, privacy-first Islamic AI assistant developed with Flutter and Dart. Engineered for local execution across iOS, Android, and desktop targets, the system pairs quantized on-device Large Language Models (LLMs) with a domain-specific Retrieval-Augmented Generation (RAG) pipeline to provide reliable, verifiable Islamic knowledge consultation grounded in canonical Quranic text and Hadith collections.
+AIDeen is an offline Islamic AI app built with Flutter and Dart. It runs quantized LLMs directly on the device through `llama.cpp` and pairs them with a local Quran and Hadith RAG pipeline stored in SQLite (Drift), so normal queries never leave the phone or laptop.
 
-All model inference, vector scoring, and data persistence occur entirely on the user's physical device without outbound network telemetry.
+I built this because most AI chat wrappers send user questions to cloud APIs and make up citations. AIDeen keeps everything local by default, checks answers against local source tables before answering, and only hits the web if you explicitly turn web search on.
 
----
+## What's inside
 
-## Architectural Overview
+- **Local LLM inference (`packages/llamadart`)**: Dart FFI bindings around `llama.cpp`. Uses Metal on Apple devices and Vulkan or CPU elsewhere. Supports FlashAttention and quantized KV caching (`Q8_0` / `F16`) to cut RAM usage, and sets `streamBatchTokenThreshold: 1` so token/sec stats aren't skewed by batching or prompt prefill time (TTFT). Context sizes are clamped between 512 and 32,768 tokens.
+- **Hybrid RAG and RRF (`lib/features/prompt_engine`, `lib/features/qdi`)**: Before building a prompt, the query analyzer pulls out explicit references (like `Quran 2:255` or `Bukhari 1`) and runs concurrent lookups across local full-text search, precomputed embeddings, and fiqh tables. Results are merged using Reciprocal Rank Fusion (`k = 60`) and trimmed by a context pruner so system instructions and direct citations don't get pushed out of the window.
+- **Source checks and Madhhab handling**: Retrieved context is checked against the local database (114 Surahs / 6,236 Ayahs and Sahih Hadith collections). `ContradictionDetector` flags differences of opinion across Hanafi, Maliki, Shafi'i, and Hanbali rulings so they aren't flattened into a single answer. When web mode is enabled, `WebEvidenceVerifier` checks external snippets against local scripture before injecting them into the prompt.
+- **Streaming TTS (`lib/features/voice`, `packages/pocket_tts_coreml`)**: `SpeechChunkAccumulator` buffers incoming tokens, skips markdown, and flushes at sentence breaks (or after a timeout) so speech plays while text is still generating. A mutex (`_synthesisMutex`) serializes native synthesis calls, and audio handles are dropped when the app backgrounds or hits memory pressure.
+- **Scripture, prayer times, and local DB (`lib/database`, `lib/features/deen`, `lib/features/scripture`)**: Drift SQLite at schema version 18 covering Surahs, Ayahs, Hadith collections, Tafsir, chat history, entity caches, voice settings, and citations, plus offline prayer time calculations and reader screens.
+- **Evaluation harness (`lib/features/evaluation`)**: Local tests and scoring scripts for checking citation accuracy, Madhhab comparison output, retrieval quality, and formatting alignment.
 
-The application follows Clean Architecture principles separated into presentation, domain, and data layers, managed via Riverpod state containers:
+## Project layout
 
-```mermaid
-flowchart TD
-    subgraph UI["Presentation Layer"]
-        Views["Flutter UI / Chat & Reference Views"]
-        Notifiers["Riverpod StateNotifiers & Providers"]
-    end
-
-    subgraph RAG["Retrieval-Augmented Generation Pipeline"]
-        Analyzer["Islamic Query Analyzer & Synonym Expander"]
-        HybridRetriever["Multi-Channel Retrieval Engine"]
-        RRF["Reciprocal Rank Fusion (RRF)"]
-        Verifier["Citation Verifier & Contradiction Detector"]
-        Pruner["Context Pruner & Budget Assembler"]
-    end
-
-    subgraph Native["Native Infrastructure & Storage"]
-        DB[("Drift / SQLite Store (Schema v18)")]
-        LlamaEngine["llamadart / llama.cpp Native Core"]
-        Audio["Streaming Neural TTS / Audio Playback"]
-    end
-
-    Views --> Notifiers
-    Notifiers --> Analyzer
-    Analyzer --> HybridRetriever
-    HybridRetriever --> DB
-    HybridRetriever --> RRF
-    RRF --> Verifier
-    Verifier --> Pruner
-    Pruner --> LlamaEngine
-    LlamaEngine --> Views
-    LlamaEngine --> Audio
+```text
+lib/
+  core/              shared constants, errors, layout helpers, theme
+  database/          Drift SQLite schema (v18), generated code, tables
+  features/
+    assistant/       user preferences and Madhhab settings
+    chat/            chat UI, session controllers, streaming state
+    deen/            prayer times and daily utilities
+    entity_detection/ reference/entity resolution and cache
+    evaluation/      benchmarking and citation scoring
+    hardware/        device capability and memory checks
+    history/         saved sessions
+    model_backend/   llamadart datasource and GGUF handling
+    prompt_engine/   RRF, context pruning, citation and contradiction checks
+    qdi/             Quran/Hadith database seeders and repositories
+    scripture/       Surah reader and reference views
+    session_stats/   tokens/sec and TTFT tracking
+    settings/        app configuration
+    voice/           streaming TTS and audio cache
+    web_search/      optional web search and evidence verification
+packages/
+  llamadart/         embedded llama.cpp Dart FFI package
+  pocket_tts_coreml/ Apple CoreML TTS plugin
+docs/                TTS voice pipeline and format notes
+test/                unit and harness tests (retrieval, evaluation, prayer times, web mode)
 ```
 
----
+## Running locally
 
-## Key Subsystems
-
-### 1. On-Device LLM Inference (`packages/llamadart`)
-
-AIDeen wraps `llama.cpp` through low-level Dart FFI bindings (`llamadart`) with targeted platform optimizations:
-
-- **GPU Acceleration**: Direct Metal pipeline integration on Apple platforms and Vulkan/CPU fallbacks on Android and desktop environments.
-- **Attention & Quantization**: Supports `FlashAttention` and quantized KV caching (`Q8_0` and `F16`), reducing inference memory footprints by over 50% compared to unquantized runtimes.
-- **Streamlined Hot Decode Loop**: Bypasses runtime heap allocations inside the token generator loop, computing delta timings directly against base stopwatch offsets.
-- **Throughput Instrumentation**: Emits 1:1 token deltas (`streamBatchTokenThreshold: 1`) to decouple true token-generation rate (tokens/second) from prompt prefill latency (TTFT) and avoid batching distortion artifacts.
-- **Execution Safety**: Enforces strict context bounds (512 to 32,768 tokens) and isolates native memory deallocations to prevent host process aborts under memory pressure.
-
-### 2. Hybrid Retrieval & Reciprocal Rank Fusion
-
-To avoid hallucination and ensure theological rigor, retrieval operates across multiple channels prior to prompt assembly:
-
-1. **Query Analysis**: Extracts references, transliterations, and theological entities (e.g., `Quran 2:255`, `Bukhari 1`).
-2. **Multi-Source Retrieval**: Queries local full-text search (FTS) indexes, pre-computed vector embeddings, and jurisprudence tables concurrently.
-3. **Reciprocal Rank Fusion (RRF)**: Merges ranked candidate lists into a unified score using standard RRF:
-   $$\text{RRF Score} = \sum_{m \in M} \frac{w_m}{k + r_m(d)}$$
-   where $k = 60$ and $w_m$ represents channel-specific confidence weights.
-4. **Context Pruner**: Selectively fits the highest-scoring entries into model context limits while strictly preserving core system instructions and canonical anchors.
-
-### 3. Canonical Verification & Jurisprudence Detection
-
-- **Canonical Verification**: Incoming context snippets are cross-referenced against an embedded canonical database containing all 114 Surahs (6,236 Ayahs) and primary Sahih Hadith collections.
-- **Contradiction Detection (`ContradictionDetector`)**: Identifies jurisprudential variance (*Ikhtilaf*) across the major Sunni legal schools (Hanafi, Maliki, Shafi'i, Hanbali) and tags conflicting rulings explicitly in the synthesized prompt context.
-- **Web Evidence Verification (`WebEvidenceVerifier`)**: If online search is enabled by the user, external web snippets must match verified local scripture anchors before being passed to the model prompt.
-
-### 4. Streaming Neural Audio Pipeline (`lib/features/voice`)
-
-The audio synthesis subsystem converts live token streams into natural speech with zero audible stutter:
-
-- **`SpeechChunkAccumulator`**: Buffers partial token chunks, handles quotation state boundaries, strips markdown formatting, and flushes output at grammatical sentence breaks or configurable timeouts (1,500ms flush, 300ms grace window).
-- **Concurrency Serialization**: Uses an internal mutex lock (`_synthesisMutex.protect`) to guard hardware acceleration units from concurrent synthesis calls.
-- **Lifecycle Safety**: Monitors application lifecycle states and system memory warnings, releasing native audio model handles when the app is placed in the background.
-
-### 5. Local Storage & Schema Migrations
-
-AIDeen relies on **Drift** (SQLite) with an automated linear migration system:
-- Schema Version: **18**
-- Fully structured tables for Surahs, Ayahs, Hadith collections, Tafsir, chat histories, entity caches, voice settings, and verified citations.
-- Explicit schema check pragmas prevent data loss during version upgrades.
-
----
-
-## Repository Layout
-
-```
-AIDeen/
-├── lib/
-│   ├── core/                      # Constants, error models, responsive layouts, theme tokens
-│   ├── database/                  # Drift SQLite database, table definitions, migration strategy
-│   ├── features/
-│   │   ├── assistant/             # User preferences, Madhhab configuration
-│   │   ├── chat/                  # Chat session controllers, message streaming, UI widgets
-│   │   ├── entity_detection/      # Entity resolution and in-memory caching
-│   │   ├── model_backend/         # llamadart datasource, GGUF parser, hardware monitors
-│   │   ├── prompt_engine/         # RRF, context pruning, prompt formatting, citation verifiers
-│   │   ├── qdi/                   # Quran/Hadith database seeders and repositories
-│   │   ├── voice/                 # Progressive TTS engines, audio caching, chunk accumulators
-│   │   └── web_search/            # Web search integrations and canonical evidence verification
-│   ├── app.dart                   # Application root widget
-│   └── main.dart                  # Process entry point and ProviderScope bootstrap
-├── packages/
-│   └── llamadart/                 # Embedded C++ llama.cpp Dart FFI bridge
-├── test/                          # Unit and integration test suite (55 tests)
-│   ├── citation_verification_test.dart
-│   ├── evaluation_harness_test.dart
-│   ├── knowledge_packs_test.dart
-│   ├── madhhab_modes_test.dart
-│   ├── mlx_backend_bridge_test.dart
-│   ├── mobile_optimization_test.dart
-│   ├── model_formatting_alignment_test.dart
-│   ├── semantic_retrieval_test.dart
-│   └── web_mode_test.dart
-└── pubspec.yaml                   # Package dependencies and asset manifests
-```
-
----
-
-## Development & Verification
-
-### Prerequisites
-
-- Flutter SDK: `^3.6.0` (stable channel)
-- Dart SDK: `^3.6.0`
-- C/C++ build tools (Clang / MSVC / GCC) for native library compilation
-
-### Environment Setup
+Requirements:
+- Flutter and Dart (`sdk: ^3.11.5` in `pubspec.yaml`)
+- C/C++ toolchain (Clang, MSVC, or GCC) for the native libraries
+- Your own GGUF model file (not committed to git)
 
 ```bash
-# Clone the repository
 git clone https://github.com/Hamza-Iqbal-04/AIDeen.git
 cd AIDeen
-
-# Install dependencies
 flutter pub get
-
-# Generate Drift database code and Freezed models
 dart run build_runner build --delete-conflicting-outputs
-```
-
-### Running Tests
-
-The test suite validates the prompt assembler, RRF ranking, citation verifier, and hardware inference components:
-
-```bash
 flutter test
 ```
 
-All 55 unit and integration test suites pass in the automated testing environment.
-
----
-
 ## License
 
-This software is released under the MIT License. Canonical Quran and Hadith source data are compiled from authenticated public-domain scholarship archives.
+MIT. Quran and Hadith source datasets come from public-domain archives.

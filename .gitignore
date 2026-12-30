@@ -54,3 +54,7 @@ app.*.map.json
 
 # Large Model Files
 *.gguf
+
+# Local analyzer dumps
+analyze_output.txt
+analyzer_output.txt
