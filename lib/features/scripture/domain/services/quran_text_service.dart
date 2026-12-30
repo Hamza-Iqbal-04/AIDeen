@@ -1,6 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import '../../../qdi/data/datasources/canonical_quran_pack.dart';
 
+@immutable
 class QuranVerse {
   final int surahNumber;
   final int ayahNumber;
@@ -15,10 +19,30 @@ class QuranVerse {
   });
 }
 
+@immutable
+class QuranSearchMatch {
+  final SurahSeedData surah;
+  final int ayahNumber;
+  final String arabic;
+  final String english;
+
+  const QuranSearchMatch({
+    required this.surah,
+    required this.ayahNumber,
+    required this.arabic,
+    required this.english,
+  });
+}
+
 class QuranTextService {
   QuranTextService._();
 
   static Map<String, dynamic>? _cachedCompactData;
+
+  @visibleForTesting
+  static void setCompactDataForTesting(Map<String, dynamic>? data) {
+    _cachedCompactData = data;
+  }
 
   static Future<Map<String, dynamic>> _loadData() async {
     if (_cachedCompactData != null) return _cachedCompactData!;
@@ -27,6 +51,14 @@ class QuranTextService {
       _cachedCompactData = jsonDecode(jsonStr) as Map<String, dynamic>;
       return _cachedCompactData!;
     } catch (_) {
+      try {
+        final file = File('assets/data/quran_compact.json');
+        if (await file.exists()) {
+          final content = await file.readAsString();
+          _cachedCompactData = jsonDecode(content) as Map<String, dynamic>;
+          return _cachedCompactData!;
+        }
+      } catch (_) {}
       return {};
     }
   }
@@ -50,7 +82,7 @@ class QuranTextService {
       }
     }
 
-    // Fallback if compact json doesn't contain all (or for special test cases)
+    // Fallback if compact json isn't present in a minimal widget test environment
     if (verses.isEmpty) {
       if (surahNumber == 1) {
         verses.addAll(const [
@@ -75,5 +107,98 @@ class QuranTextService {
     }
 
     return verses;
+  }
+
+  /// Searches all 6,236 ayahs offline by exact `S:A` reference, English substring, or Arabic text.
+  static Future<List<QuranSearchMatch>> searchVerses(
+    String rawQuery, {
+    int limit = 40,
+  }) async {
+    final query = rawQuery.trim();
+    if (query.isEmpty) return const [];
+
+    final data = await _loadData();
+    if (data.isEmpty) return const [];
+
+    final surahMap = {
+      for (final s in CanonicalQuranPack.surahs) s.id: s,
+    };
+
+    final lower = query.toLowerCase();
+    final refMatch = RegExp(r'^(\d{1,3})\s*:\s*(\d{1,3})$').firstMatch(query);
+    if (refMatch != null) {
+      final surahId = int.tryParse(refMatch.group(1) ?? '');
+      final ayahNum = int.tryParse(refMatch.group(2) ?? '');
+      if (surahId != null && ayahNum != null) {
+        final key = '$surahId:$ayahNum';
+        final pair = data[key];
+        final surah = surahMap[surahId];
+        if (pair is List && pair.length >= 2 && surah != null) {
+          return [
+            QuranSearchMatch(
+              surah: surah,
+              ayahNumber: ayahNum,
+              arabic: pair[0].toString(),
+              english: pair[1].toString(),
+            ),
+          ];
+        }
+      }
+    }
+
+    final normalizedArabicQuery = _normalizeArabic(query);
+    final tokens = lower
+        .split(RegExp(r'\s+'))
+        .where((t) => t.length >= 2)
+        .toList();
+
+    final List<QuranSearchMatch> results = [];
+    for (final entry in data.entries) {
+      final pair = entry.value;
+      if (pair is! List || pair.length < 2) continue;
+
+      final arabic = pair[0].toString();
+      final english = pair[1].toString();
+      final englishLower = english.toLowerCase();
+
+      bool matched = englishLower.contains(lower);
+      if (!matched && tokens.length > 1) {
+        matched = tokens.every(englishLower.contains);
+      }
+      if (!matched && normalizedArabicQuery.isNotEmpty) {
+        matched = _normalizeArabic(arabic).contains(normalizedArabicQuery);
+      }
+
+      if (matched) {
+        final parts = entry.key.split(':');
+        if (parts.length == 2) {
+          final surahId = int.tryParse(parts[0]);
+          final ayahNum = int.tryParse(parts[1]);
+          final surah = surahId != null ? surahMap[surahId] : null;
+          if (surah != null && ayahNum != null) {
+            results.add(
+              QuranSearchMatch(
+                surah: surah,
+                ayahNumber: ayahNum,
+                arabic: arabic,
+                english: english,
+              ),
+            );
+            if (results.length >= limit) break;
+          }
+        }
+      }
+    }
+
+    return results;
+  }
+
+  static String _normalizeArabic(String input) {
+    return input
+        .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u06D6-\u06ED]'), '')
+        .replaceAll('ٱ', 'ا')
+        .replaceAll('أ', 'ا')
+        .replaceAll('إ', 'ا')
+        .replaceAll('آ', 'ا');
   }
 }

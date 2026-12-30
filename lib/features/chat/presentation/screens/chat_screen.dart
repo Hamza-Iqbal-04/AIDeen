@@ -26,8 +26,13 @@ import '../../../web_search/presentation/providers/web_search_providers.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   final String chatId;
+  final String? initialPrompt;
 
-  const ChatScreen({super.key, required this.chatId});
+  const ChatScreen({
+    super.key,
+    required this.chatId,
+    this.initialPrompt,
+  });
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -43,6 +48,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialPrompt != null && widget.initialPrompt!.trim().isNotEmpty) {
+      _inputController.text = widget.initialPrompt!.trim();
+    }
     // Resolve character once after first frame
     WidgetsBinding.instance.addPostFrameCallback((_) => _resolveCharacter());
   }

@@ -8,6 +8,8 @@ import '../../core/theme/app_colors.dart';
 // Screens
 import '../../features/chat/presentation/screens/chat_list_screen.dart';
 import '../../features/chat/presentation/screens/chat_screen.dart';
+import '../../features/deen/presentation/screens/deen_dashboard_screen.dart';
+import '../../features/scripture/presentation/screens/scripture_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/prompt_engine/presentation/screens/prompt_inspector_screen.dart';
 import '../../features/prompt_engine/presentation/screens/context_manager_screen.dart';
@@ -36,7 +38,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 parentNavigatorKey: _rootNavigatorKey,
                 builder: (context, state) {
                   final id = state.pathParameters['id']!;
-                  return ChatScreen(chatId: id);
+                  final initialPrompt = state.uri.queryParameters['prompt'];
+                  return ChatScreen(
+                    chatId: id,
+                    initialPrompt: initialPrompt,
+                  );
                 },
                 routes: [
                   GoRoute(
@@ -58,6 +64,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ],
               ),
             ],
+          ),
+          GoRoute(
+            path: '/deen',
+            builder: (context, state) => const DeenDashboardScreen(),
+          ),
+          GoRoute(
+            path: '/scripture',
+            builder: (context, state) => const ScriptureScreen(),
           ),
           GoRoute(
             path: '/settings',
@@ -82,7 +96,16 @@ class MainNavigationShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.toString();
-    final int currentIndex = location.startsWith('/settings') ? 1 : 0;
+    final int currentIndex;
+    if (location.startsWith('/deen')) {
+      currentIndex = 1;
+    } else if (location.startsWith('/scripture')) {
+      currentIndex = 2;
+    } else if (location.startsWith('/settings')) {
+      currentIndex = 3;
+    } else {
+      currentIndex = 0;
+    }
     final isDark = AppColors.isDark(context);
     final isApple = Theme.of(context).platform == TargetPlatform.iOS ||
         Theme.of(context).platform == TargetPlatform.macOS;
@@ -129,6 +152,32 @@ class MainNavigationShell extends StatelessWidget {
                       _buildNavItem(
                         context: context,
                         index: 1,
+                        currentIndex: currentIndex,
+                        icon: isApple
+                            ? CupertinoIcons.compass_fill
+                            : Icons.explore_rounded,
+                        inactiveIcon: isApple
+                            ? CupertinoIcons.compass
+                            : Icons.explore_outlined,
+                        label: 'Deen',
+                        route: '/deen',
+                      ),
+                      _buildNavItem(
+                        context: context,
+                        index: 2,
+                        currentIndex: currentIndex,
+                        icon: isApple
+                            ? CupertinoIcons.book_fill
+                            : Icons.menu_book_rounded,
+                        inactiveIcon: isApple
+                            ? CupertinoIcons.book
+                            : Icons.menu_book_outlined,
+                        label: 'Scripture',
+                        route: '/scripture',
+                      ),
+                      _buildNavItem(
+                        context: context,
+                        index: 3,
                         currentIndex: currentIndex,
                         icon: isApple
                             ? CupertinoIcons.gear_alt_fill
